@@ -104,13 +104,16 @@ onBeforeUnmount(() => {
       <h2 class="font-medium">document.ts</h2>
       <span
         class="ml-auto rounded border px-1.5 py-0.5 text-[10px] text-muted-foreground"
-        >TypeScript</span
       >
+        TypeScript
+      </span>
       <IconButton
         @click="copyText(code)"
         :label="t(copied ? 'copied' : 'copyCode')"
-        ><Check v-if="copied" /><Copy v-else
-      /></IconButton>
+      >
+        <Check v-if="copied" />
+        <Copy v-else />
+      </IconButton>
     </div>
     <p
       v-if="copyError"
@@ -140,7 +143,8 @@ onBeforeUnmount(() => {
           v-if="!editorError"
           class="flex items-center gap-2 px-4 pt-3 text-xs text-muted-foreground"
         >
-          <LoaderCircle class="size-3 animate-spin" />{{ t('loadingEditor') }}
+          <LoaderCircle class="size-3 animate-spin" />
+          {{ t('loadingEditor') }}
         </p>
         <textarea
           v-model="code"
@@ -153,8 +157,9 @@ onBeforeUnmount(() => {
     <div
       class="flex h-10 shrink-0 items-center gap-2 border-t px-4 text-xs text-muted-foreground"
     >
-      <Keyboard class="size-3.5" />{{ t('runHint')
-      }}<kbd class="ml-auto text-[10px]">Ctrl / ⌘ ↵</kbd>
+      <Keyboard class="size-3.5" />
+      {{ t('runHint') }}
+      <kbd class="ml-auto text-[10px]">Ctrl / ⌘ ↵</kbd>
     </div>
   </section>
 </template>

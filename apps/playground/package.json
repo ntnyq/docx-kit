@@ -14,22 +14,22 @@
     "@docxkit/preset-academic": "workspace:*",
     "@docxkit/preset-classic": "workspace:*",
     "@docxkit/preset-modern": "workspace:*",
-    "@lucide/vue": "^1.70.0",
-    "@ntnyq/utils": "^0.25.0",
-    "@vueuse/core": "^15.0.0",
+    "@lucide/vue": "^1.80.0",
+    "@ntnyq/utils": "^0.27.0",
+    "@vueuse/core": "^15.1.0",
     "acorn": "^8.19.0",
-    "docx": "^9.15.3",
+    "docx": "^9.16.0",
     "docx-kit": "workspace:*",
-    "monaco-editor": "^0.57.0",
+    "monaco-editor": "^0.58.0",
     "sucrase": "3.35.1",
-    "vue": "^3.5.45",
-    "vue-i18n": "^11.4.18"
+    "vue": "^3.5.46",
+    "vue-i18n": "^11.4.23"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-vue": "^6.0.10",
+    "@vitejs/plugin-vue": "^6.0.11",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.3.6",
+    "vite": "^8.3.8",
     "vue-tsc": "^3.3.14"
   }
 }

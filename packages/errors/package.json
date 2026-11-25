@@ -33,6 +33,6 @@
     "dev": "tsdown --watch"
   },
   "dependencies": {
-    "nostics": "1.3.0"
+    "nostics": "1.4.0"
   }
 }

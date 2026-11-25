@@ -84,9 +84,9 @@ function adjustZoom(delta: number) {
       <FileText class="hidden size-4 shrink-0 sm:block" />
       <h2 class="min-w-0 truncate font-medium">{{ t('documentPreview') }}</h2>
       <Popover>
-        <PopoverTrigger as-child
-          ><IconButton :label="t('previewInfo')"><Info /></IconButton
-        ></PopoverTrigger>
+        <PopoverTrigger as-child>
+          <IconButton :label="t('previewInfo')"><Info /></IconButton>
+        </PopoverTrigger>
         <PopoverContent
           align="start"
           class="w-80 max-w-[calc(100vw-2rem)] space-y-2 text-xs leading-relaxed"
@@ -100,8 +100,9 @@ function adjustZoom(delta: number) {
           <label
             for="auto-preview"
             class="mr-1 hidden text-muted-foreground sm:inline"
-            >{{ t('autoPreview') }}</label
           >
+            {{ t('autoPreview') }}
+          </label>
           <Switch
             v-model="autoPreview"
             :aria-label="t('autoPreview')"
@@ -111,15 +112,17 @@ function adjustZoom(delta: number) {
             @click="emit('refresh')"
             :label="t('renderPreview')"
             :disabled="loading"
-            ><RefreshCw :class="loading ? 'animate-spin' : ''"
-          /></IconButton>
+          >
+            <RefreshCw :class="loading ? 'animate-spin' : ''" />
+          </IconButton>
         </template>
         <IconButton
           @click="emit('download')"
           :label="t('downloadWord')"
           :disabled="!blob || loading || stale"
-          ><Download
-        /></IconButton>
+        >
+          <Download />
+        </IconButton>
       </div>
     </div>
     <div
@@ -135,7 +138,8 @@ function adjustZoom(delta: number) {
         role="alert"
       >
         <p class="mb-3 flex items-center gap-2 font-medium text-destructive">
-          <CircleAlert class="size-4" />{{ t('failed') }}
+          <CircleAlert class="size-4" />
+          {{ t('failed') }}
         </p>
         <pre
           class="max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-xs"
@@ -150,8 +154,9 @@ function adjustZoom(delta: number) {
           class="mt-4"
           size="sm"
           variant="outline"
-          >{{ t('renderPreview') }}</Button
         >
+          {{ t('renderPreview') }}
+        </Button>
       </div>
       <div
         v-if="!blob && !error"
@@ -161,7 +166,8 @@ function adjustZoom(delta: number) {
         <LoaderCircle
           v-if="isBusy"
           class="size-8 animate-spin text-primary"
-        /><FileText
+        />
+        <FileText
           v-else
           class="size-10 stroke-1"
         />
@@ -189,8 +195,12 @@ function adjustZoom(delta: number) {
           class="ruler mx-auto mb-4 h-4 max-w-full text-[9px] text-muted-foreground"
           aria-hidden="true"
         >
-          0<span>40</span><span>80</span><span>120</span><span>160</span
-          ><span>mm</span>
+          0
+          <span>40</span>
+          <span>80</span>
+          <span>120</span>
+          <span>160</span>
+          <span>mm</span>
         </div>
         <div
           ref="previewContainer"
@@ -209,9 +219,8 @@ function adjustZoom(delta: number) {
         class="sticky bottom-3 mx-auto flex w-fit items-center gap-2 rounded-md border bg-background px-3 py-2 text-xs shadow-sm"
         role="status"
       >
-        <LoaderCircle class="size-3.5 animate-spin" />{{
-          t('refreshingPreview')
-        }}
+        <LoaderCircle class="size-3.5 animate-spin" />
+        {{ t('refreshingPreview') }}
       </p>
       <div
         v-if="renderError"
@@ -236,36 +245,40 @@ function adjustZoom(delta: number) {
         @click="adjustZoom(-0.1)"
         :label="t('zoomOut')"
         :disabled="scale <= 0.25"
-        ><Minus
-      /></IconButton>
+      >
+        <Minus />
+      </IconButton>
       <DropdownMenu>
-        <DropdownMenuTrigger as-child
-          ><Button
+        <DropdownMenuTrigger as-child>
+          <Button
             :aria-label="t('previewZoom')"
             variant="ghost"
             size="sm"
             class="min-w-24 text-xs text-muted-foreground"
-            >{{ zoomLabel }}</Button
-          ></DropdownMenuTrigger
-        >
+          >
+            {{ zoomLabel }}
+          </Button>
+        </DropdownMenuTrigger>
         <DropdownMenuContent align="center">
-          <DropdownMenuItem @select="zoom = 'fit'">{{
-            t('fitWidth')
-          }}</DropdownMenuItem>
+          <DropdownMenuItem @select="zoom = 'fit'">
+            {{ t('fitWidth') }}
+          </DropdownMenuItem>
           <DropdownMenuItem
             @select="zoom = value"
             v-for="value in zoomOptions"
             :key="value"
-            >{{ value * 100 }}%</DropdownMenuItem
           >
+            {{ value * 100 }}%
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <IconButton
         @click="adjustZoom(0.1)"
         :label="t('zoomIn')"
         :disabled="scale >= 2"
-        ><Plus
-      /></IconButton>
+      >
+        <Plus />
+      </IconButton>
     </div>
   </section>
 </template>

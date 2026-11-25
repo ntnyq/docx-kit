@@ -57,14 +57,15 @@ const colorGroups = computed(() => {
       <IconButton
         @click="emit('hide')"
         :label="t('hideInspector')"
-        ><PanelLeftClose
-      /></IconButton>
+      >
+        <PanelLeftClose />
+      </IconButton>
     </div>
     <div class="shrink-0 border-b px-4 pb-4">
       <div class="flex items-center justify-between gap-2">
         <h3 class="truncate font-medium">
-          {{ theme.name
-          }}<span
+          {{ theme.name }}
+          <span
             v-if="hasEdits"
             :aria-label="t('edited')"
             class="ml-2 inline-block size-1.5 rounded-full bg-primary"
@@ -73,8 +74,9 @@ const colorGroups = computed(() => {
         <IconButton
           @click="emit('editMetadata')"
           :label="t('editDetails')"
-          ><Pencil
-        /></IconButton>
+        >
+          <Pencil />
+        </IconButton>
       </div>
       <p
         class="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground"
@@ -92,22 +94,28 @@ const colorGroups = computed(() => {
         <TabsTrigger
           value="colors"
           class="text-xs data-[state=active]:bg-accent data-[state=active]:text-primary"
-          >{{ t('colors') }}</TabsTrigger
-        ><TabsTrigger
+        >
+          {{ t('colors') }}
+        </TabsTrigger>
+        <TabsTrigger
           value="typography"
           class="text-xs data-[state=active]:bg-accent data-[state=active]:text-primary"
-          >{{ t('typography') }}</TabsTrigger
-        ><TabsTrigger
+        >
+          {{ t('typography') }}
+        </TabsTrigger>
+        <TabsTrigger
           value="spacing"
           class="text-xs data-[state=active]:bg-accent data-[state=active]:text-primary"
-          >{{ t('spacing') }}</TabsTrigger
         >
+          {{ t('spacing') }}
+        </TabsTrigger>
       </TabsList>
       <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
         <TabsContent
           value="colors"
           class="space-y-7"
-          ><ThemeTokenGroup
+        >
+          <ThemeTokenGroup
             @update-token="
               (category, key, value) =>
                 emit('updateToken', category, key, value)
@@ -117,18 +125,22 @@ const colorGroups = computed(() => {
             :title="group.title"
             :tokens="group.tokens"
             category="colors"
-        /></TabsContent>
+          />
+        </TabsContent>
         <TabsContent
           value="typography"
           class="space-y-7"
-          ><ThemeTokenGroup
+        >
+          <ThemeTokenGroup
             @update-token="
               (category, key, value) =>
                 emit('updateToken', category, key, value)
             "
             :title="t('fontRoles')"
             :tokens="theme.fonts"
-            category="fonts" /><ThemeTokenGroup
+            category="fonts"
+          />
+          <ThemeTokenGroup
             @update-token="
               (category, key, value) =>
                 emit('updateToken', category, key, value)
@@ -136,9 +148,10 @@ const colorGroups = computed(() => {
             :title="t('typeScale')"
             :tokens="theme.fontSize"
             category="fontSize"
-        /></TabsContent>
-        <TabsContent value="spacing"
-          ><ThemeTokenGroup
+          />
+        </TabsContent>
+        <TabsContent value="spacing">
+          <ThemeTokenGroup
             @update-token="
               (category, key, value) =>
                 emit('updateToken', category, key, value)
@@ -146,11 +159,13 @@ const colorGroups = computed(() => {
             :title="t('spacingScale')"
             :tokens="theme.spacing"
             category="spacing"
-        /></TabsContent>
+          />
+        </TabsContent>
         <p
           class="mt-7 flex gap-2 border-t pt-4 text-xs leading-relaxed text-muted-foreground"
         >
-          <Info class="mt-0.5 size-3.5 shrink-0" />{{ t('appearanceHint') }}
+          <Info class="mt-0.5 size-3.5 shrink-0" />
+          {{ t('appearanceHint') }}
         </p>
       </div>
     </Tabs>

@@ -52,7 +52,8 @@ const swatches = [
 <template>
   <section class="space-y-3">
     <h3 class="flex items-center justify-between text-xs text-muted-foreground">
-      {{ title }}<span>{{ orderedTokens.length }}</span>
+      {{ title }}
+      <span>{{ orderedTokens.length }}</span>
     </h3>
     <div
       v-for="token in orderedTokens"
@@ -71,18 +72,20 @@ const swatches = [
           :for="`${category}-${token.key}`"
           :title="token.key"
           class="truncate text-xs"
-          >{{ token.key }}</label
         >
+          {{ token.key }}
+        </label>
         <Popover v-if="category === 'colors'">
-          <PopoverTrigger as-child
-            ><button
+          <PopoverTrigger as-child>
+            <button
               :aria-label="t('colorPicker', { key: token.key })"
               :style="{
                 backgroundColor: normalizeColorInput(String(token.value)),
               }"
               type="button"
               class="size-7 rounded border shadow-xs"
-          /></PopoverTrigger>
+            />
+          </PopoverTrigger>
           <PopoverContent
             side="right"
             align="start"
@@ -120,8 +123,9 @@ const swatches = [
             <label
               :for="`picker-${token.key}`"
               class="field-label"
-              >{{ t('colorHex') }}</label
             >
+              {{ t('colorHex') }}
+            </label>
             <Input
               @update:model-value="
                 emit('updateToken', category, token.key, String($event))

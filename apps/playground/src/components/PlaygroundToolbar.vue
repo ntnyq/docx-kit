@@ -73,14 +73,17 @@ function onSearchKeydown(event: KeyboardEvent) {
 <template>
   <div class="workspace-toolbar">
     <DropdownMenu @update:open="search = ''">
-      <DropdownMenuTrigger as-child
-        ><Button
+      <DropdownMenuTrigger as-child>
+        <Button
           :aria-label="t('examples')"
           variant="outline"
           size="sm"
-          ><LayoutGrid />{{ exampleLabel(activePreset.label)
-          }}<ChevronDown /></Button
-      ></DropdownMenuTrigger>
+        >
+          <LayoutGrid />
+          {{ exampleLabel(activePreset.label) }}
+          <ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
         class="w-64"
@@ -96,10 +99,10 @@ function onSearchKeydown(event: KeyboardEvent) {
           @select="emit('loadPreset', preset)"
           v-for="preset in filteredPresets"
           :key="preset.id"
-          ><Check :class="activePreset.id === preset.id ? '' : 'invisible'" />{{
-            exampleLabel(preset.label)
-          }}</DropdownMenuItem
         >
+          <Check :class="activePreset.id === preset.id ? '' : 'invisible'" />
+          {{ exampleLabel(preset.label) }}
+        </DropdownMenuItem>
         <p
           v-if="!filteredPresets.length"
           class="p-3 text-xs text-muted-foreground"
@@ -108,36 +111,39 @@ function onSearchKeydown(event: KeyboardEvent) {
         </p>
       </DropdownMenuContent>
     </DropdownMenu>
-    <span class="hidden text-xs text-muted-foreground sm:inline">{{
-      t('styleLabel')
-    }}</span>
+    <span class="hidden text-xs text-muted-foreground sm:inline">
+      {{ t('styleLabel') }}
+    </span>
     <DropdownMenu>
-      <DropdownMenuTrigger as-child
-        ><Button
+      <DropdownMenuTrigger as-child>
+        <Button
           :aria-label="t('selectStyle')"
           variant="outline"
           size="sm"
-          >{{
+        >
+          {{
             activeStylePreset
               ? styleTitle(activeStylePreset.id, activeStylePreset.name)
               : t('none')
-          }}<ChevronDown /></Button
-      ></DropdownMenuTrigger>
+          }}
+          <ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
         class="w-72"
       >
-        <DropdownMenuItem @select="emit('selectStylePreset', null)"
-          ><Check :class="activeStylePreset ? 'invisible' : ''" />{{
-            t('none')
-          }}</DropdownMenuItem
-        >
+        <DropdownMenuItem @select="emit('selectStylePreset', null)">
+          <Check :class="activeStylePreset ? 'invisible' : ''" />
+          {{ t('none') }}
+        </DropdownMenuItem>
         <DropdownMenuItem
           @select="emit('selectStylePreset', preset)"
           v-for="preset in stylePresets"
           :key="preset.id"
           class="items-start"
-          ><Check
+        >
+          <Check
             :class="activeStylePreset?.id === preset.id ? '' : 'invisible'"
             class="mt-0.5"
           />
@@ -146,29 +152,34 @@ function onSearchKeydown(event: KeyboardEvent) {
             <p class="mt-1 text-xs text-muted-foreground">
               {{ styleDescription(preset.id, preset.description ?? '') }}
             </p>
-          </div></DropdownMenuItem
-        >
+          </div>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
     <div class="ml-auto flex items-center gap-2">
       <IconButton
         @click="emit('reset')"
         :label="t('resetCodeTitle')"
-        ><RotateCcw
-      /></IconButton>
+      >
+        <RotateCcw />
+      </IconButton>
       <Button
         @click="emit('run')"
         :disabled="loading"
         size="sm"
-        ><LoaderCircle
+      >
+        <LoaderCircle
           v-if="loading"
           class="animate-spin"
-        /><Play v-else />{{ t(loading ? 'running' : 'runAction')
-        }}<kbd
+        />
+        <Play v-else />
+        {{ t(loading ? 'running' : 'runAction') }}
+        <kbd
           class="ml-1 hidden rounded border border-current/30 px-1 py-0.5 text-[10px] sm:inline"
-          >⌘ ↵</kbd
-        ></Button
-      >
+        >
+          ⌘ ↵
+        </kbd>
+      </Button>
     </div>
   </div>
 </template>

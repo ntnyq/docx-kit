@@ -26,6 +26,7 @@ export function ${identifier}Plugin() {
     name: '${pluginName}',
     render(options, context) {
       const styles = createPluginStyle(context.style)
+
       // TODO: implement plugin rendering
       return new Paragraph(styles.paragraph({ text: options.text }))
     },

@@ -26,6 +26,7 @@ describe('${identifier}Plugin', () => {
 
   it('renders a paragraph', async () => {
     const result = await renderPlugin(plugin, { text: 'Hello' })
+
     expect(() => assertRendersParagraph(result, 'Hello')).not.toThrow()
   })
 })

@@ -16,8 +16,9 @@ const docsUrl = computed(() =>
     <code
       v-if="diagnostic.diagnosticCode || diagnostic.code"
       class="break-all"
-      >{{ diagnostic.diagnosticCode || diagnostic.code }}</code
     >
+      {{ diagnostic.diagnosticCode || diagnostic.code }}
+    </code>
     <p
       v-if="diagnostic.fix"
       class="whitespace-pre-wrap"
@@ -30,7 +31,8 @@ const docsUrl = computed(() =>
       target="_blank"
       rel="noopener noreferrer"
       class="inline-block text-primary underline underline-offset-4"
-      >{{ t('errorSolution') }}</a
     >
+      {{ t('errorSolution') }}
+    </a>
   </div>
 </template>

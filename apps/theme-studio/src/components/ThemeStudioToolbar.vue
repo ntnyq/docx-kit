@@ -48,60 +48,73 @@ const { layoutDescription, layoutTitle, themeTitle } = useToolI18n()
 
 <template>
   <div class="workspace-toolbar">
-    <span class="hidden text-xs text-muted-foreground sm:inline">{{
-      t('baseTheme')
-    }}</span>
+    <span class="hidden text-xs text-muted-foreground sm:inline">
+      {{ t('baseTheme') }}
+    </span>
     <DropdownMenu>
-      <DropdownMenuTrigger as-child
-        ><Button
+      <DropdownMenuTrigger as-child>
+        <Button
           :aria-label="t('baseTheme')"
           variant="outline"
           size="sm"
-          ><span
+        >
+          <span
             :style="{
               background: themes.find(theme => theme.id === themeId)?.colors
                 ?.accent,
             }"
-            class="size-3 rounded-sm" />{{ themeTitle(themeId, themeId)
-          }}<ChevronDown /></Button
-      ></DropdownMenuTrigger>
+            class="size-3 rounded-sm"
+          />
+          {{ themeTitle(themeId, themeId) }}
+          <ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
         class="w-64"
-        ><DropdownMenuItem
+      >
+        <DropdownMenuItem
           @select="emit('selectTheme', theme.id)"
           v-for="theme in themes"
           :key="theme.id"
-          ><span
+        >
+          <span
             :style="{ background: theme.colors?.accent }"
-            class="size-4 rounded-sm border" /><span>{{
-            themeTitle(theme.id, theme.name)
-          }}</span
-          ><Check
+            class="size-4 rounded-sm border"
+          />
+          <span>{{ themeTitle(theme.id, theme.name) }}</span>
+          <Check
             v-if="theme.id === themeId"
-            class="ml-auto" /></DropdownMenuItem
-      ></DropdownMenuContent>
+            class="ml-auto"
+          />
+        </DropdownMenuItem>
+      </DropdownMenuContent>
     </DropdownMenu>
-    <span class="hidden text-xs text-muted-foreground sm:inline">{{
-      t('layout')
-    }}</span>
+    <span class="hidden text-xs text-muted-foreground sm:inline">
+      {{ t('layout') }}
+    </span>
     <DropdownMenu>
-      <DropdownMenuTrigger as-child
-        ><Button
+      <DropdownMenuTrigger as-child>
+        <Button
           :aria-label="t('documentLayout')"
           variant="outline"
           size="sm"
-          >{{ layoutTitle(layoutId, layoutId) }}<ChevronDown /></Button
-      ></DropdownMenuTrigger>
+        >
+          {{ layoutTitle(layoutId, layoutId) }}
+          <ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
         class="w-72"
-        ><DropdownMenuItem
+      >
+        <DropdownMenuItem
           @select="emit('selectLayout', layout.preset.id)"
           v-for="layout in layouts"
           :key="layout.preset.id"
           class="items-start"
-          ><Check
+        >
+          <Check
             :class="layoutId === layout.preset.id ? '' : 'invisible'"
             class="mt-0.5"
           />
@@ -110,22 +123,26 @@ const { layoutDescription, layoutTitle, themeTitle } = useToolI18n()
             <p class="mt-1 text-xs text-muted-foreground">
               {{ layoutDescription(layout.preset.id, layout.description) }}
             </p>
-          </div></DropdownMenuItem
-        ></DropdownMenuContent
-      >
+          </div>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
     </DropdownMenu>
     <div class="ml-auto flex items-center gap-2">
       <IconButton
         @click="emit('reset')"
         :label="t('reset')"
-        ><RotateCcw /></IconButton
-      ><Button
+      >
+        <RotateCcw />
+      </IconButton>
+      <Button
         @click="emit('export')"
         :disabled="invalid"
         size="sm"
-        ><Code2 /><span class="hidden sm:inline">{{ t('exportTheme') }}</span
-        ><span class="sm:hidden">{{ t('export') }}</span></Button
       >
+        <Code2 />
+        <span class="hidden sm:inline">{{ t('exportTheme') }}</span>
+        <span class="sm:hidden">{{ t('export') }}</span>
+      </Button>
     </div>
   </div>
 </template>

@@ -26,18 +26,14 @@ function confirm() {
 <template>
   <AlertDialog v-model:open="open">
     <AlertDialogContent>
-      <AlertDialogHeader
-        ><AlertDialogTitle>{{ title }}</AlertDialogTitle
-        ><AlertDialogDescription>{{
-          description
-        }}</AlertDialogDescription></AlertDialogHeader
-      >
-      <AlertDialogFooter
-        ><AlertDialogCancel>{{ t('keepChanges') }}</AlertDialogCancel
-        ><Button @click="confirm">{{
-          t('confirmReset')
-        }}</Button></AlertDialogFooter
-      >
+      <AlertDialogHeader>
+        <AlertDialogTitle>{{ title }}</AlertDialogTitle>
+        <AlertDialogDescription>{{ description }}</AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>{{ t('keepChanges') }}</AlertDialogCancel>
+        <Button @click="confirm">{{ t('confirmReset') }}</Button>
+      </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
 </template>

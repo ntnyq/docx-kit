@@ -40,6 +40,7 @@ describe('Markdown document integration', () => {
       '```',
       '',
       '- parent',
+      '',
       '  3. nested start',
       '',
       '---',

@@ -58,16 +58,14 @@ function download(format: 'json' | 'ts') {
 <template>
   <Sheet v-model:open="open">
     <SheetContent class="w-full gap-0 sm:max-w-xl">
-      <SheetHeader class="shrink-0 p-6"
-        ><SheetTitle>{{ t('exportTheme') }}</SheetTitle
-        ><SheetDescription>{{
-          t('exportDescription')
-        }}</SheetDescription></SheetHeader
-      >
+      <SheetHeader class="shrink-0 p-6">
+        <SheetTitle>{{ t('exportTheme') }}</SheetTitle>
+        <SheetDescription>{{ t('exportDescription') }}</SheetDescription>
+      </SheetHeader>
       <div class="flex min-h-0 flex-1 flex-col gap-3 px-6 pb-4">
         <div class="flex justify-between text-xs text-muted-foreground">
-          <span class="rounded border px-2 py-1">theme.ts</span
-          ><span>TypeScript</span>
+          <span class="rounded border px-2 py-1">theme.ts</span>
+          <span>TypeScript</span>
         </div>
         <ThemeCodePreview
           :active="open"
@@ -97,24 +95,31 @@ function download(format: 'json' | 'ts') {
       </div>
       <SheetFooter
         class="flex-row flex-wrap justify-end gap-2 border-t bg-muted/30 p-4"
-        ><Button
+      >
+        <Button
           @click="download('json')"
           variant="outline"
           size="sm"
-          >{{ t('downloadJson') }}</Button
-        ><Button
+        >
+          {{ t('downloadJson') }}
+        </Button>
+        <Button
           @click="download('ts')"
           variant="outline"
           size="sm"
-          ><Download />theme.ts</Button
-        ><Button
+        >
+          <Download />
+          theme.ts
+        </Button>
+        <Button
           @click="copyText(snippet)"
           size="sm"
-          ><Check v-if="copied" /><Copy v-else />{{
-            t(copied ? 'copied' : 'copyTheme')
-          }}</Button
-        ></SheetFooter
-      >
+        >
+          <Check v-if="copied" />
+          <Copy v-else />
+          {{ t(copied ? 'copied' : 'copyTheme') }}
+        </Button>
+      </SheetFooter>
     </SheetContent>
   </Sheet>
 </template>

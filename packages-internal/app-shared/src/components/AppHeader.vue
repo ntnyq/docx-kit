@@ -68,26 +68,28 @@ const siblingTitle = computed(() =>
       <a
         :href="documentationUrl"
         class="font-semibold"
-        >docx-kit</a
       >
+        docx-kit
+      </a>
       <h1 class="mt-0.5 text-xs text-muted-foreground">
         {{ app === 'playground' ? 'Playground' : 'Theme Studio' }}
       </h1>
     </div>
     <span
       class="ml-2 hidden border-l pl-4 text-xs text-muted-foreground md:inline"
-      >{{
-        t(app === 'playground' ? 'appTaglinePlayground' : 'appTaglineStudio')
-      }}</span
     >
+      {{
+        t(app === 'playground' ? 'appTaglinePlayground' : 'appTaglineStudio')
+      }}
+    </span>
     <nav
       :aria-label="t('otherApps')"
       class="ml-auto flex items-center gap-1"
     >
       <DropdownMenu>
-        <DropdownMenuTrigger as-child
-          ><IconButton :label="t('language')"><Languages /></IconButton
-        ></DropdownMenuTrigger>
+        <DropdownMenuTrigger as-child>
+          <IconButton :label="t('language')"><Languages /></IconButton>
+        </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>{{ t('language') }}</DropdownMenuLabel>
           <DropdownMenuItem
@@ -95,26 +97,28 @@ const siblingTitle = computed(() =>
             v-for="language in languages"
             :key="language.id"
           >
-            <Check :class="locale === language.id ? '' : 'invisible'" />{{
-              language.label
-            }}
+            <Check :class="locale === language.id ? '' : 'invisible'" />
+            {{ language.label }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <DropdownMenu>
-        <DropdownMenuTrigger as-child
-          ><IconButton :label="t('appearance')"
-            ><Sun v-if="colorMode === 'light'" /><Moon
-              v-else-if="colorMode === 'dark'" /><Monitor v-else /></IconButton
-        ></DropdownMenuTrigger>
+        <DropdownMenuTrigger as-child>
+          <IconButton :label="t('appearance')">
+            <Sun v-if="colorMode === 'light'" />
+            <Moon v-else-if="colorMode === 'dark'" />
+            <Monitor v-else />
+          </IconButton>
+        </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
             @select="colorMode = mode.id"
             v-for="mode in modes"
             :key="mode.id"
           >
-            <component :is="mode.icon" />{{ mode.label
-            }}<Check
+            <component :is="mode.icon" />
+            {{ mode.label }}
+            <Check
               v-if="colorMode === mode.id"
               class="ml-auto"
             />
@@ -122,34 +126,37 @@ const siblingTitle = computed(() =>
         </DropdownMenuContent>
       </DropdownMenu>
       <DropdownMenu>
-        <DropdownMenuTrigger as-child
-          ><IconButton :label="t('otherApps')"><BookOpen /></IconButton
-        ></DropdownMenuTrigger>
+        <DropdownMenuTrigger as-child>
+          <IconButton :label="t('otherApps')"><BookOpen /></IconButton>
+        </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem as-child
-            ><a
+          <DropdownMenuItem as-child>
+            <a
               :href="documentationUrl"
               target="_blank"
               rel="noopener noreferrer"
-              >{{ t('docs') }}</a
-            ></DropdownMenuItem
-          >
+            >
+              {{ t('docs') }}
+            </a>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem as-child
-            ><a
+          <DropdownMenuItem as-child>
+            <a
               :href="siblingUrl"
               target="_blank"
               rel="noopener noreferrer"
-              >{{ siblingTitle }}</a
-            ></DropdownMenuItem
-          >
+            >
+              {{ siblingTitle }}
+            </a>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <IconButton
         @click="emit('help')"
         :label="t('help')"
-        ><HelpCircle
-      /></IconButton>
+      >
+        <HelpCircle />
+      </IconButton>
     </nav>
   </header>
 </template>

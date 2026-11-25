@@ -4,6 +4,12 @@ import { defineESLintConfig } from '@ntnyq/eslint-config'
 
 export default defineESLintConfig(
   {
+    ntnyq: {
+      overrides: {
+        // Keep the repository's existing statement spacing.
+        'ntnyq/padding-line-between-statements': 'off',
+      },
+    },
     perfectionist: {
       all: true,
     },

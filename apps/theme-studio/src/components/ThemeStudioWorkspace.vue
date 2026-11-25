@@ -133,8 +133,9 @@ onMounted(() => {
             isMobile ? (mobileInspectorOpen = true) : (inspectorVisible = true)
           "
           :label="t('showInspector')"
-          ><PanelLeftOpen
-        /></IconButton>
+        >
+          <PanelLeftOpen />
+        </IconButton>
       </div>
       <div class="min-w-0 flex-1">
         <DocumentPreview
@@ -183,21 +184,24 @@ onMounted(() => {
       :theme="editableTheme"
       :snippet="studio.generatedSnippet.value"
     />
-    <Sheet v-model:open="mobileInspectorOpen"
-      ><SheetContent
+    <Sheet v-model:open="mobileInspectorOpen">
+      <SheetContent
         :show-close-button="false"
         side="left"
         class="w-[320px] max-w-[calc(100vw-1rem)] gap-0 p-0"
-        ><SheetTitle class="sr-only">{{ t('inspectorTitle') }}</SheetTitle
-        ><SheetDescription class="sr-only">{{
-          t('appearanceHint')
-        }}</SheetDescription
-        ><ThemeInspector
+      >
+        <SheetTitle class="sr-only">{{ t('inspectorTitle') }}</SheetTitle>
+        <SheetDescription class="sr-only">
+          {{ t('appearanceHint') }}
+        </SheetDescription>
+        <ThemeInspector
           @hide="mobileInspectorOpen = false"
           @edit-metadata="editMetadata"
           @update-token="studio.setToken"
           :theme="editableTheme"
-          :has-edits /></SheetContent
-    ></Sheet>
+          :has-edits
+        />
+      </SheetContent>
+    </Sheet>
   </div>
 </template>

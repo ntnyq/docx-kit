@@ -115,15 +115,18 @@ onMounted(() => {
         <ResizablePanel
           :default-size="50"
           :min-size="isMobile ? 25 : 28"
-          ><CodeEditor
+        >
+          <CodeEditor
             @run="playground.run"
             v-model="code"
-        /></ResizablePanel>
+          />
+        </ResizablePanel>
         <ResizableHandle with-handle />
         <ResizablePanel
           :default-size="50"
           :min-size="isMobile ? 25 : 28"
-          ><DocumentPreview
+        >
+          <DocumentPreview
             @download="playground.download"
             @refresh="playground.run"
             v-model:zoom="zoom"
@@ -132,7 +135,8 @@ onMounted(() => {
             :diagnostic="playgroundDiagnostic"
             :loading
             :stale
-        /></ResizablePanel>
+          />
+        </ResizablePanel>
       </ResizablePanelGroup>
     </main>
     <WorkspaceStatus

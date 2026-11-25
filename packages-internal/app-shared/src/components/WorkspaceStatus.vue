@@ -40,9 +40,10 @@ const { locale } = useI18n()
       />
       <span class="truncate">{{ label }}</span>
     </span>
-    <span class="flex shrink-0 gap-3"
-      ><span class="hidden sm:inline">TypeScript</span
-      ><span class="hidden sm:inline">UTF-8</span>{{ locale }}</span
-    >
+    <span class="flex shrink-0 gap-3">
+      <span class="hidden sm:inline">TypeScript</span>
+      <span class="hidden sm:inline">UTF-8</span>
+      {{ locale }}
+    </span>
   </footer>
 </template>

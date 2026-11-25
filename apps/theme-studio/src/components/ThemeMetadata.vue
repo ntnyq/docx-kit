@@ -38,13 +38,11 @@ function save() {
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent
-      ><DialogHeader
-        ><DialogTitle>{{ t('themeDetails') }}</DialogTitle
-        ><DialogDescription>{{
-          t('identityHint')
-        }}</DialogDescription></DialogHeader
-      >
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle>{{ t('themeDetails') }}</DialogTitle>
+        <DialogDescription>{{ t('identityHint') }}</DialogDescription>
+      </DialogHeader>
       <form
         @submit.prevent="save"
         class="space-y-4"
@@ -53,8 +51,10 @@ function save() {
           <label
             for="theme-name"
             class="field-label"
-            >{{ t('name') }}</label
-          ><Input
+          >
+            {{ t('name') }}
+          </label>
+          <Input
             v-model="nameDraft"
             id="theme-name"
             required
@@ -64,25 +64,30 @@ function save() {
           <label
             for="theme-description"
             class="field-label"
-            >{{ t('description') }}</label
-          ><Textarea
+          >
+            {{ t('description') }}
+          </label>
+          <Textarea
             v-model="descriptionDraft"
             id="theme-description"
             rows="3"
           />
         </div>
-        <DialogFooter
-          ><Button
+        <DialogFooter>
+          <Button
             @click="open = false"
             variant="outline"
             type="button"
-            >{{ t('keepChanges') }}</Button
-          ><Button
+          >
+            {{ t('keepChanges') }}
+          </Button>
+          <Button
             :disabled="!nameDraft.trim()"
             type="submit"
-            >{{ t('save') }}</Button
-          ></DialogFooter
-        >
+          >
+            {{ t('save') }}
+          </Button>
+        </DialogFooter>
       </form>
     </DialogContent>
   </Dialog>

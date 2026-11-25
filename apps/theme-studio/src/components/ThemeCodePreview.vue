@@ -38,9 +38,21 @@ watch(
 </script>
 
 <template>
-  <pre
+  <div
     :aria-label="t('themeCode')"
-    class="min-h-0 flex-1 overflow-auto rounded-md border bg-muted/50 p-4 font-mono text-xs leading-6"
+    class="min-h-0 flex-1 overflow-auto rounded-md border bg-muted/50 p-4 font-mono text-xs leading-6 whitespace-pre"
     tabindex="0"
-  ><code v-if="tokens"><span v-for="(token, index) in tokens" :key="index" :style="token.htmlStyle" class="text-(--shiki-light) dark:text-(--shiki-dark)">{{ token.content }}</span></code><code v-else>{{ code }}</code></pre>
+  >
+    <code v-if="tokens">
+      <span
+        v-for="(token, index) in tokens"
+        :key="index"
+        :style="token.htmlStyle"
+        class="text-(--shiki-light) dark:text-(--shiki-dark)"
+      >
+        {{ token.content }}
+      </span>
+    </code>
+    <code v-else>{{ code }}</code>
+  </div>
 </template>

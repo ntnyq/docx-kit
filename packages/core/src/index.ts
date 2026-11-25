@@ -18,11 +18,11 @@ export { defineStyles } from './style/defineStyles'
 
 export { validateManifest } from './loader/manifest'
 
-export { definePlugin } from './builder/definePlugin'
 export { dataUrlToUint8Array } from './utils/dataUrl'
-
 export { createPluginStyle } from './style/pluginStyle'
+
 export { createDocx, renderDocx } from './builder/createDocx'
+export { definePlugin, type DocxPlugin } from './builder/definePlugin'
 // ---------- Loader ----------
 export { createPluginLoader, PluginLoader } from './loader/PluginLoader'
 
@@ -82,7 +82,6 @@ export type {
   Dict,
   DocumentMetadata,
   DocxKitConfig,
-  DocxPlugin,
   DocxPreset,
   DocxStyleRule,
   DocxTheme,

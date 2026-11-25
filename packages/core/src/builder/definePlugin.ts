@@ -1,4 +1,11 @@
-import type { DocxPlugin } from '@docxkit/types'
+import type { DocxPlugin as SharedDocxPlugin } from '@docxkit/types'
+
+/** Keeps inferred plugin declarations tied to the public core entry point. */
+export type DocxPlugin<
+  TName extends string = string,
+  TOptions = unknown,
+  TRender = unknown,
+> = SharedDocxPlugin<TName, TOptions, TRender>
 
 /**
  * Define a type-safe plugin with full inference.
