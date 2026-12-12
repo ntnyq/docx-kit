@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import IconButton from '@docxkit/app-shared/components/IconButton.vue'
+import { useAppPreferences } from '@docxkit/app-shared/composables/useAppPreferences'
 import { useCopy } from '@docxkit/app-shared/composables/useCopy'
-import { Check, Copy, Keyboard, LoaderCircle } from '@lucide/vue'
-import { useColorMode } from '@vueuse/core'
+import { Check, Copy, LoaderCircle } from '@lucide/vue'
 import {
   onBeforeUnmount,
   onMounted,
@@ -17,7 +17,7 @@ const emit = defineEmits<{ run: [] }>()
 const code = defineModel<string>({ required: true })
 const { t } = useI18n()
 const { copied, copyError, copyText } = useCopy()
-const colorMode = useColorMode({ storageKey: 'docx-kit:appearance' })
+const { colorMode } = useAppPreferences()
 const editorContainer = useTemplateRef<HTMLElement>('editorContainer')
 const ready = shallowRef(false)
 const editorError = shallowRef('')
@@ -25,6 +25,25 @@ let editor: Monaco.editor.IStandaloneCodeEditor | undefined
 let model: Monaco.editor.ITextModel | undefined
 let monacoInstance: typeof Monaco | undefined
 let disposed = false
+
+function resolveEditorTheme(monaco: typeof Monaco) {
+  if (colorMode.state.value !== 'dark') {
+    return 'vs'
+  }
+  const background = getComputedStyle(document.documentElement)
+    .getPropertyValue('--background')
+    .trim()
+  monaco.editor.defineTheme('docx-kit-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [],
+    colors: {
+      'editor.background': background,
+      'editorGutter.background': background,
+    },
+  })
+  return 'docx-kit-dark'
+}
 
 onMounted(async () => {
   try {
@@ -58,7 +77,7 @@ onMounted(async () => {
       padding: { bottom: 20, top: 20 },
       scrollBeyondLastLine: false,
       tabSize: 2,
-      theme: colorMode.value === 'dark' ? 'vs-dark' : 'vs',
+      theme: resolveEditorTheme(monaco),
       wordWrap: 'on',
     })
     editor.onDidChangeModelContent(() => {
@@ -80,8 +99,14 @@ watch(code, value => {
     editor.setValue(value)
   }
 })
-watch(colorMode, value =>
-  monacoInstance?.editor.setTheme(value === 'dark' ? 'vs-dark' : 'vs'),
+watch(
+  colorMode.state,
+  () => {
+    if (monacoInstance) {
+      monacoInstance.editor.setTheme(resolveEditorTheme(monacoInstance))
+    }
+  },
+  { flush: 'post' },
 )
 watch(
   () => t('editorAriaLabel'),
@@ -153,13 +178,6 @@ onBeforeUnmount(() => {
           spellcheck="false"
         />
       </div>
-    </div>
-    <div
-      class="flex h-10 shrink-0 items-center gap-2 border-t px-4 text-xs text-muted-foreground"
-    >
-      <Keyboard class="size-3.5" />
-      {{ t('runHint') }}
-      <kbd class="ml-auto text-[10px]">Ctrl / ⌘ ↵</kbd>
     </div>
   </section>
 </template>

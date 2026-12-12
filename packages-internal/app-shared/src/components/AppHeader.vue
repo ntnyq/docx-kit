@@ -2,12 +2,10 @@
 import {
   BookOpen,
   Check,
-  FileCode2,
   HelpCircle,
   Languages,
   Monitor,
   Moon,
-  PanelsTopLeft,
   Sun,
 } from '@lucide/vue'
 import { computed } from 'vue'
@@ -18,7 +16,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
@@ -51,54 +48,49 @@ const siblingTitle = computed(() =>
 </script>
 
 <template>
-  <header class="flex h-16 shrink-0 items-center gap-3 border-b px-3 sm:px-5">
-    <div
-      class="flex size-9 items-center justify-center rounded-lg border bg-muted/50 text-primary"
+  <header
+    class="flex h-12 shrink-0 items-center gap-2 border-b px-3 whitespace-nowrap max-[360px]:gap-1 max-[360px]:px-2 max-[360px]:text-xs sm:px-5 sm:text-base"
+  >
+    <a
+      :href="documentationUrl"
+      class="flex items-center gap-1.5 font-semibold"
     >
-      <FileCode2
-        v-if="app === 'playground'"
-        class="size-5"
+      <img
+        src="../../../../docs/public/brand/logo.svg"
+        alt=""
+        class="size-6 sm:size-7"
       />
-      <PanelsTopLeft
-        v-else
-        class="size-5"
-      />
-    </div>
-    <div class="leading-tight">
-      <a
-        :href="documentationUrl"
-        class="font-semibold"
-      >
-        docx-kit
-      </a>
-      <h1 class="mt-0.5 text-xs text-muted-foreground">
-        {{ app === 'playground' ? 'Playground' : 'Theme Studio' }}
-      </h1>
-    </div>
+      docx-kit
+    </a>
+    <h1 class="font-medium text-muted-foreground">
+      {{ app === 'playground' ? 'Playground' : 'Theme Studio' }}
+    </h1>
     <span
+      v-if="app === 'theme-studio'"
       class="ml-2 hidden border-l pl-4 text-xs text-muted-foreground md:inline"
     >
-      {{
-        t(app === 'playground' ? 'appTaglinePlayground' : 'appTaglineStudio')
-      }}
+      {{ t('appTaglineStudio') }}
     </span>
     <nav
       :aria-label="t('otherApps')"
-      class="ml-auto flex items-center gap-1"
+      class="ml-auto flex items-center min-[360px]:gap-1"
     >
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
           <IconButton :label="t('language')"><Languages /></IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>{{ t('language') }}</DropdownMenuLabel>
           <DropdownMenuItem
             @select="locale = language.id"
             v-for="language in languages"
             :key="language.id"
+            :aria-current="locale === language.id"
           >
-            <Check :class="locale === language.id ? '' : 'invisible'" />
             {{ language.label }}
+            <Check
+              v-if="locale === language.id"
+              class="ml-auto"
+            />
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -115,6 +107,7 @@ const siblingTitle = computed(() =>
             @select="colorMode = mode.id"
             v-for="mode in modes"
             :key="mode.id"
+            :aria-current="colorMode === mode.id"
           >
             <component :is="mode.icon" />
             {{ mode.label }}

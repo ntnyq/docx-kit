@@ -51,7 +51,7 @@ const label = computed(() =>
       : playgroundError.value
         ? 'failed'
         : stale.value
-          ? 'sourceChanged'
+          ? 'edited'
           : resultBlob.value
             ? 'previewUpdated'
             : 'ready',
@@ -142,7 +142,15 @@ onMounted(() => {
     <WorkspaceStatus
       :state
       :label
-    />
+    >
+      <span
+        v-if="state === 'dirty' || (state === 'ready' && !resultBlob)"
+        class="flex shrink-0 items-center gap-2 border-l pl-3"
+      >
+        {{ t('runHint') }}
+        <kbd class="hidden text-[10px] sm:inline">Ctrl / ⌘ ↵</kbd>
+      </span>
+    </WorkspaceStatus>
     <HelpDialog v-model:open="helpOpen" />
     <ConfirmReset
       @confirm="playground.resetCode"

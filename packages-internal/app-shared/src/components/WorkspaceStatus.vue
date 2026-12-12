@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { CircleAlert, CircleCheck, CircleDot, LoaderCircle } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
+import type { VNode } from 'vue'
 
 defineProps<{ label: string; state: 'busy' | 'dirty' | 'error' | 'ready' }>()
+defineSlots<{ default?: () => VNode[] }>()
 const { locale } = useI18n()
 </script>
 
@@ -40,7 +42,8 @@ const { locale } = useI18n()
       />
       <span class="truncate">{{ label }}</span>
     </span>
-    <span class="flex shrink-0 gap-3">
+    <slot />
+    <span class="ml-auto flex shrink-0 gap-3">
       <span class="hidden sm:inline">TypeScript</span>
       <span class="hidden sm:inline">UTF-8</span>
       {{ locale }}
