@@ -8,7 +8,12 @@
 import * as monaco from 'monaco-editor/editor/editor.api'
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
 import TSWorker from 'monaco-editor/language/typescript/ts.worker?worker'
-import * as typescript from 'monaco-editor/languages/features/typescript/register'
+import {
+  ModuleKind,
+  ModuleResolutionKind,
+  ScriptTarget,
+  typescriptDefaults,
+} from 'monaco-editor/languages/features/typescript/register'
 
 // TypeScript's lazy worker entry also loads editor contributions. Register their
 // services before the first model initializes Monaco's singleton container;
@@ -40,4 +45,11 @@ globalSelf.MonacoEnvironment = {
   },
 }
 
-export { monaco, typescript }
+export const typescript = {
+  ModuleKind,
+  ModuleResolutionKind,
+  ScriptTarget,
+  typescriptDefaults,
+}
+
+export { monaco }

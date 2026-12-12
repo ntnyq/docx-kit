@@ -4,6 +4,8 @@ import { defineESLintConfig } from '@ntnyq/eslint-config'
 
 export default defineESLintConfig(
   {
+    // Documentation snippets include partial expressions and VitePress syntax.
+    markdown: false,
     ntnyq: {
       overrides: {
         // Keep the repository's existing statement spacing.

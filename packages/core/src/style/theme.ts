@@ -70,7 +70,7 @@ function resolveMarginTokens(value: unknown, theme: DocxTheme): unknown {
  */
 function resolveSingleToken(token: string, theme: DocxTheme): unknown {
   const re = /^\$(colors|fonts|fontSize|spacing)\.(.+)$/
-  const match = token.match(re)
+  const match = re.exec(token)
   if (!match) {
     return undefined
   }

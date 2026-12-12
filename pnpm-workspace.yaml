@@ -8,7 +8,7 @@ packages:
   - packages/*
 
 overrides:
-  monaco-editor>dompurify: 3.4.17
+  monaco-editor>dompurify: 3.5.1
 
 allowBuilds:
   esbuild: true

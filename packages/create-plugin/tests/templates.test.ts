@@ -88,8 +88,8 @@ describe('renderPackageJson', () => {
     expect(parsed.peerDependencies.docx).toBe('^9.15.0')
     expect(parsed.peerDependencies['docx-kit']).toBe(`^${packageJson.version}`)
     expect(parsed.devDependencies['docx-kit']).toBe(`^${packageJson.version}`)
-    expect(parsed.devDependencies.tsdown).toBe('^0.23.3')
-    expect(parsed.devDependencies.vitest).toBe('^5.0.5')
+    expect(parsed.devDependencies.tsdown).toBe('^0.23.10')
+    expect(parsed.devDependencies.vitest).toBe('^5.1.2')
     expect(parsed.devDependencies['@typescript/native']).toBe(
       'npm:typescript@^7.0.2',
     )
