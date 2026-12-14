@@ -1,7 +1,7 @@
 {
   "name": "@docxkit/plugin-cross-reference",
   "type": "module",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Bookmark cross-references with Word REF and PAGEREF fields — docx-kit plugin",
   "keywords": [
     "docx",
