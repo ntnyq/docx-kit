@@ -39,8 +39,8 @@ export type HexColor = `#${string}`
  * A literal union type that still allows arbitrary string values.
  * Useful for autocomplete-friendly APIs with extensible values.
  *
- * @template T — The literal subtype (e.g. `'Arial' | 'Calibri'`)
- * @template U — The base type, defaults to `string`
+ * @template T - The literal subtype (e.g. `'Arial' | 'Calibri'`)
+ * @template U - The base type, defaults to `string`
  */
 export type LiteralUnion<T extends U, U = string> = T | (U & {})
 
@@ -56,7 +56,7 @@ export type MarginValue =
 /**
  * A value that might be synchronous or wrapped in a Promise.
  *
- * @template T — The inner value type
+ * @template T - The inner value type
  */
 export type MaybePromise<T> = Promise<T> | T
 

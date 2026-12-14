@@ -1,6 +1,9 @@
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 
+/**
+ * English source messages defining the editor translation keys.
+ */
 const englishMessages = {
   autoRender: 'Changes render automatically.',
   baseTheme: 'Base theme',
@@ -97,10 +100,22 @@ const englishMessages = {
     'Page numbers and the table of contents may be incomplete. Page breaks and page counts may differ from Word. Download the .docx file, open it in Word, and update fields to check the final layout and page numbers.',
 }
 
+/**
+ * Language codes supported by the editor tools.
+ */
 export type ToolLocale = 'en-US' | 'zh-CN' | 'zh-TW'
+/**
+ * Translation keys shared across tool locales.
+ */
 type ToolMessageKey = keyof typeof englishMessages
+/**
+ * Complete set of tool labels and descriptions for one locale.
+ */
 type ToolMessages = Record<ToolMessageKey, string>
 
+/**
+ * Simplified Chinese translations of the tool messages.
+ */
 const simplifiedMessages: ToolMessages = {
   autoRender: '修改后自动更新预览。',
   baseTheme: '基础主题',
@@ -192,6 +207,9 @@ const simplifiedMessages: ToolMessages = {
     '页码和目录可能不完整，分页位置和页数也可能与 Word 不同。请下载 .docx 文件，在 Word 中打开并更新域，检查最终排版和页码。',
 }
 
+/**
+ * Traditional Chinese translations of the tool messages.
+ */
 const traditionalMessages: ToolMessages = {
   autoRender: '修改後自動更新預覽。',
   baseTheme: '基本主題',
@@ -283,12 +301,18 @@ const traditionalMessages: ToolMessages = {
     '頁碼與目錄可能不完整，分頁位置和頁數也可能與 Word 不同。請下載 .docx 檔案，在 Word 中開啟並更新功能變數，檢查最終排版與頁碼。',
 }
 
+/**
+ * Select the tool message catalog by normalized language code.
+ */
 export const messagesByLocale: Record<ToolLocale, ToolMessages> = {
   'en-US': englishMessages,
   'zh-CN': simplifiedMessages,
   'zh-TW': traditionalMessages,
 }
 
+/**
+ * Translation keys for example names indexed by identifier.
+ */
 const exampleKeys: Record<string, ToolMessageKey> = {
   Basic: 'exampleBasic',
   Checklist: 'exampleChecklist',
@@ -298,26 +322,41 @@ const exampleKeys: Record<string, ToolMessageKey> = {
   'Rich Content': 'exampleRichContent',
   Theme: 'exampleTheme',
 }
+/**
+ * Translation keys for style names indexed by identifier.
+ */
 const styleKeys: Record<string, ToolMessageKey> = {
   academic: 'styleAcademic',
   classic: 'styleClassic',
   modern: 'styleModern',
 }
+/**
+ * Translation keys for style descriptions indexed by identifier.
+ */
 const styleDescriptionKeys: Record<string, ToolMessageKey> = {
   academic: 'styleAcademicDescription',
   classic: 'styleClassicDescription',
   modern: 'styleModernDescription',
 }
+/**
+ * Translation keys for layout names indexed by identifier.
+ */
 const layoutKeys: Record<string, ToolMessageKey> = {
   academic: 'layoutAcademic',
   classic: 'layoutClassic',
   modern: 'layoutModern',
 }
+/**
+ * Translation keys for layout descriptions indexed by identifier.
+ */
 const layoutDescriptionKeys: Record<string, ToolMessageKey> = {
   academic: 'layoutAcademicDescription',
   classic: 'layoutClassicDescription',
   modern: 'layoutModernDescription',
 }
+/**
+ * Translation keys for theme names indexed by identifier.
+ */
 const themeKeys: Record<string, ToolMessageKey> = {
   minimal: 'themeMinimal',
   ocean: 'themeOcean',

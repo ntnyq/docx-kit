@@ -16,6 +16,9 @@ import type {
   StyleSheetEntry,
 } from '@docxkit/types'
 
+/**
+ * Style keys whose related properties must be reconciled across successive layers.
+ */
 const STYLE_ALIASES = [
   ['margin', ['marginBottom', 'marginLeft', 'marginRight', 'marginTop']],
   ['bold', ['fontWeight']],
@@ -63,6 +66,7 @@ export interface ResolveStyleOptions {
  * - **theme tokens**: After the cascade merge, any string value starting with
  *   `$` (e.g. `$colors.primary`, `$fonts.body`) is resolved against the theme.
  *
+ * @param options - Style layers, named classes and optional theme tokens.
  * @returns A new merged `DocxStyleRule` (does not mutate inputs).
  *
  * @example

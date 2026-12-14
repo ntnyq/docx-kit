@@ -250,6 +250,9 @@ describe('Markdown document integration', () => {
   )
 })
 
+/**
+ * Follow a Word numbering instance to its abstract list definition.
+ */
 function numberingDefinition(numbering: string, id: string) {
   const mapping = [
     ...numbering.matchAll(

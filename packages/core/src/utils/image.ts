@@ -55,14 +55,32 @@ export interface CreateImageRunOptions {
     position?: number | IRunPropertiesOptions['position']
   }
 }
+/**
+ * Raster format and any intrinsic dimensions available from the image header.
+ */
 export interface ImageMetadata {
+  /**
+   * Format accepted by the Word image run.
+   */
   type: ImageType
+  /**
+   * Intrinsic height in pixels when available.
+   */
   height?: number
+  /**
+   * Intrinsic width in pixels when available.
+   */
   width?: number
 }
 
+/**
+ * Image run formats, including SVG when paired with a raster fallback.
+ */
 export type ImageRunType = 'svg' | ImageType
 
+/**
+ * Supported raster formats with JPEG normalized to jpg.
+ */
 export type ImageType = 'bmp' | 'gif' | 'jpg' | 'png'
 
 /**
@@ -72,8 +90,18 @@ export type ImageType = 'bmp' | 'gif' | 'jpg' | 'png'
  * instead of calling `new ImageRun(...)` directly, ensuring that
  * type casts are confined to a single audited function.
  *
- * @param options - — Image data and layout options
+ * @param options - Image data and layout options
  * @returns A configured `ImageRun` instance
+ * @throws If an SVG is supplied without a raster fallback.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createImageRun } from '@docxkit/core'
+ *
+ * const data = await fetch('/logo.png').then(response => response.arrayBuffer())
+ * const logo = createImageRun({ data, type: 'png', width: 96, height: 48 })
+ * ```
  */
 export function createImageRun(options: CreateImageRunOptions) {
   if (options.type === 'svg' && !options.fallback) {
@@ -106,6 +134,12 @@ export function createImageRun(options: CreateImageRunOptions) {
  * @param data - Raw image bytes or a string containing an image MIME type or extension
  * @param typeHint - Optional image format hint that takes precedence over detection
  * @returns Detected image metadata, or `null` if the format is unknown
+ *
+ * @example
+ *
+ * ```typescript
+ * console.log(readImageMetadata('logo.jpeg')?.type) // 'jpg'
+ * ```
  */
 export function readImageMetadata(
   data: string | ArrayBuffer | Buffer | Uint8Array,
@@ -133,6 +167,14 @@ export function readImageMetadata(
  * @param defaults.height - Fallback display height in pixels
  * @param defaults.width - Fallback display width in pixels
  * @returns Display width and height in pixels with missing dimensions resolved
+ *
+ * @example
+ *
+ * ```typescript
+ * const size = resolveImageDimensions(100, undefined,
+ *   { type: 'png', width: 400, height: 200 }, { width: 300, height: 180 })
+ * console.log(size.height) // 50
+ * ```
  */
 export function resolveImageDimensions(
   width: number | undefined,
@@ -180,6 +222,9 @@ export function resolveImageDimensions(
   return defaults
 }
 
+/**
+ * Identify the format by MIME type, filename extension or file signature.
+ */
 function detectImageType(
   data: string | ArrayBuffer | Buffer | Uint8Array,
   bytes: Uint8Array | null,
@@ -227,12 +272,18 @@ function detectImageType(
   return undefined
 }
 
+/**
+ * Map the jpeg spelling to the jpg identifier expected by docx.
+ */
 function normalizeImageType(
   type?: 'bmp' | 'gif' | 'jpeg' | 'jpg' | 'png',
 ): ImageType | undefined {
   return type === 'jpeg' ? 'jpg' : type
 }
 
+/**
+ * Read intrinsic pixel dimensions when the format header contains enough data.
+ */
 function readDimensions(
   bytes: Uint8Array | null,
   type: ImageType,
@@ -242,6 +293,7 @@ function readDimensions(
   }
 
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  // PNG stores two big-endian dimensions at offsets 16 and 20 in IHDR.
   if (type === 'png' && bytes.length >= 24) {
     return {
       height: view.getUint32(20),
@@ -266,6 +318,10 @@ function readDimensions(
   return {}
 }
 
+/**
+ * Scan JPEG segments for a start-of-frame marker.
+ * @returns An empty record if no complete frame header is found.
+ */
 function readJpegDimensions(
   bytes: Uint8Array,
 ): Pick<ImageMetadata, 'height' | 'width'> {
@@ -281,6 +337,7 @@ function readJpegDimensions(
     if (length < 2 || offset + length + 2 > bytes.length) {
       break
     }
+    // JPEG start-of-frame markers omit C4 (Huffman tables), C8 and CC.
     if (
       (marker >= 0xc0 && marker <= 0xc3)
       || (marker >= 0xc5 && marker <= 0xc7)
@@ -297,6 +354,9 @@ function readJpegDimensions(
   return {}
 }
 
+/**
+ * View binary input as bytes, returning null for string sources.
+ */
 function toUint8Array(
   data: string | ArrayBuffer | Buffer | Uint8Array,
 ): Uint8Array | null {

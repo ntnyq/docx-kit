@@ -11,6 +11,9 @@
 import process from 'node:process'
 import { createPlugin } from './commands/create-plugin'
 
+/**
+ * Optional package name used to prefill the interactive prompt.
+ */
 const nameArg = process.argv[2]
 
 createPlugin(nameArg).catch((error: unknown) => {

@@ -7,6 +7,9 @@ expectTypeOf<Node.CrossReferenceOptions>().toEqualTypeOf<Browser.CrossReferenceO
 expectTypeOf<Node.BibliographyOptions>().toEqualTypeOf<Browser.BibliographyOptions>()
 expectTypeOf<Node.GlossaryOptions>().toEqualTypeOf<Browser.GlossaryOptions>()
 
+/**
+ * Browser builder used to check reference plugin option inference.
+ */
 const doc = Browser.createDocx()
   .use(Browser.crossReferencePlugin())
   .use(Browser.bibliographyPlugin())
@@ -30,6 +33,9 @@ doc.plugin('crossReference', {
 })
 
 // Inline schema sources accept specifically typed render options without casts.
+/**
+ * Inline reference plugins checked against the public loader source type.
+ */
 const sources: PluginSource[] = [
   { plugin: Browser.crossReferencePlugin(), type: 'inline' },
   { plugin: Browser.bibliographyPlugin(), type: 'inline' },

@@ -196,7 +196,7 @@ defaultRegistry
 /**
  * Context object passed to the node compiler.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface CompileNodeContext<TStyles extends StyleSheet = StyleSheet> {
   /**
@@ -222,7 +222,7 @@ export interface CompileNodeContext<TStyles extends StyleSheet = StyleSheet> {
  *
  * Uses the {@link defaultRegistry} to dispatch by `node.type`.
  *
- * @param ctx - — Compilation context with config, node, and plugins
+ * @param ctx - Compilation context with config, node, and plugins
  * @returns A `docx` object (Paragraph, Table, etc.) or array of objects
  *
  * @example
@@ -244,6 +244,9 @@ export async function compileNode<TStyles extends StyleSheet>(
   })
 }
 
+/**
+ * Wrap inline output in a paragraph when the node occurs at block level.
+ */
 function wrapParagraph(children: ParagraphChild | ParagraphChild[]): Paragraph {
   return new Paragraph({
     children: Array.isArray(children) ? children : [children],

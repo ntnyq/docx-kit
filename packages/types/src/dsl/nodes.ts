@@ -15,7 +15,7 @@ import type { AbsoluteLength, UnitValue } from '../utility.js'
 /**
  * Common properties shared by all nodes.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface BaseNode<TStyles extends StyleSheet = StyleSheet> {
   /**
@@ -37,7 +37,7 @@ export interface BaseNode<TStyles extends StyleSheet = StyleSheet> {
 /**
  * Union of all top-level content node types.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export type BlockNode<TStyles extends StyleSheet = StyleSheet> =
   | BookmarkNode<TStyles>
@@ -76,6 +76,9 @@ export interface BookmarkNode<
    * Stable bookmark name.
    */
   name: string
+  /**
+   * Named range for links and references.
+   */
   type: 'bookmark'
 }
 
@@ -84,7 +87,7 @@ export interface BookmarkNode<
 /**
  * A structured list item (for rich bullet/numbered items).
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface BulletItem<
   TStyles extends StyleSheet = StyleSheet,
@@ -108,7 +111,7 @@ export interface BulletItem<
  *
  * Supports plain string items or structured items with children.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface BulletListNode<
   TStyles extends StyleSheet = StyleSheet,
@@ -117,13 +120,17 @@ export interface BulletListNode<
    * List items — strings or structured items.
    */
   items: (string | BulletItem<TStyles>)[]
+  /**
+   * Unordered list with a bullet marker.
+   */
   type: 'bulletList'
   /**
    * Bullet character / style. Default: `'•'`.
    */
   bullet?: string
   /**
-   * Nested list level (0 = top-level).
+   * Zero-based nesting level, clamped to the range 0–8.
+   * @default 0
    */
   level?: number
 }
@@ -134,6 +141,9 @@ export interface BulletListNode<
 export interface CheckboxNode<
   TStyles extends StyleSheet = StyleSheet,
 > extends BaseNode<TStyles> {
+  /**
+   * Word checkbox control.
+   */
   type: 'checkbox'
   /**
    * Accessible alias for the checkbox control.
@@ -174,7 +184,7 @@ export interface CheckboxSymbol {
 /**
  * Extract valid class name keys from a stylesheet type.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export type ClassName<TStyles extends StyleSheet> = Extract<
   keyof TStyles,
@@ -185,6 +195,9 @@ export type ClassName<TStyles extends StyleSheet> = Extract<
  * A forced column break.
  */
 export interface ColumnBreakNode {
+  /**
+   * Break advancing to the next column.
+   */
   type: 'columnBreak'
 }
 
@@ -206,6 +219,9 @@ export interface CommentNode<
    * Comment body paragraphs or plain text.
    */
   comment: (string | ParagraphNode<TStyles>)[]
+  /**
+   * Annotated range with a separate comment body.
+   */
   type: 'comment'
   /**
    * ISO-8601 creation timestamp.
@@ -227,6 +243,9 @@ export interface FootnoteNode<
    * Footnote body paragraphs or plain text.
    */
   content: (string | ParagraphNode<TStyles>)[]
+  /**
+   * Reference to a footnote body.
+   */
   type: 'footnote'
 }
 
@@ -235,7 +254,7 @@ export interface FootnoteNode<
 /**
  * A heading node (h1–h6).
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface HeadingNode<
   TStyles extends StyleSheet = StyleSheet,
@@ -248,13 +267,16 @@ export interface HeadingNode<
    * Heading text content.
    */
   text: string
+  /**
+   * Paragraph with a heading level.
+   */
   type: 'heading'
 }
 
 /**
  * A hyperlink node (inline content that creates a clickable link).
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface HyperlinkNode<
   TStyles extends StyleSheet = StyleSheet,
@@ -263,6 +285,9 @@ export interface HyperlinkNode<
    * Display text or inline children.
    */
   children: (string | TextNode<TStyles>)[]
+  /**
+   * Link to a bookmark or external address.
+   */
   type: 'hyperlink'
   /**
    * Internal bookmark target (used instead of `url`).
@@ -280,7 +305,7 @@ export interface HyperlinkNode<
  * Supports raw bytes, Blob, data URLs, and file paths via docx-kit/node or
  * the document's resolveImage adapter. Core/browser do not read files implicitly.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface ImageNode<
   TStyles extends StyleSheet = StyleSheet,
@@ -289,6 +314,9 @@ export interface ImageNode<
    * Image bytes, blob, data URL, or an explicitly resolved file path.
    */
   data: string | ArrayBuffer | Blob | Uint8Array
+  /**
+   * Embedded image.
+   */
   type: 'image'
   /**
    * Alt text for accessibility.
@@ -333,7 +361,7 @@ export interface ImageNode<
 /**
  * Union of inline content node types (appear inside paragraphs).
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export type InlineNode<TStyles extends StyleSheet = StyleSheet> =
   | BookmarkNode<TStyles>
@@ -362,8 +390,17 @@ export type MathExpression =
  * A mathematical fraction.
  */
 export interface MathFractionExpression {
+  /**
+   * Expressions below the fraction bar.
+   */
   denominator: MathExpression[]
+  /**
+   * Expressions above the fraction bar.
+   */
   numerator: MathExpression[]
+  /**
+   * Stacked numerator and denominator.
+   */
   type: 'fraction'
 }
 
@@ -371,8 +408,17 @@ export interface MathFractionExpression {
  * A named mathematical function.
  */
 export interface MathFunctionExpression {
+  /**
+   * Expressions supplied to the function.
+   */
   arguments: MathExpression[]
+  /**
+   * Expressions forming the function name.
+   */
   name: MathExpression[]
+  /**
+   * Named function with arguments.
+   */
   type: 'function'
 }
 
@@ -380,9 +426,21 @@ export interface MathFunctionExpression {
  * A mathematical integral.
  */
 export interface MathIntegralExpression {
+  /**
+   * Integrand and any differential terms.
+   */
   children: MathExpression[]
+  /**
+   * Integral with optional limits.
+   */
   type: 'integral'
+  /**
+   * Lower integration limit.
+   */
   subScript?: MathExpression[]
+  /**
+   * Upper integration limit.
+   */
   superScript?: MathExpression[]
 }
 
@@ -394,6 +452,9 @@ export interface MathNode {
    * Structured mathematical expression tree.
    */
   children: MathExpression[]
+  /**
+   * Office Math expression.
+   */
   type: 'math'
 }
 
@@ -401,8 +462,17 @@ export interface MathNode {
  * A mathematical radical with an optional degree.
  */
 export interface MathRadicalExpression {
+  /**
+   * Radicand enclosed by the root symbol.
+   */
   children: MathExpression[]
+  /**
+   * Root with an optional index.
+   */
   type: 'radical'
+  /**
+   * Root index for a non-square root.
+   */
   degree?: MathExpression[]
 }
 
@@ -410,9 +480,21 @@ export interface MathRadicalExpression {
  * Subscript, superscript, or combined script.
  */
 export interface MathScriptExpression {
+  /**
+   * Base to which the scripts attach.
+   */
   children: MathExpression[]
+  /**
+   * Base with optional subscript and superscript.
+   */
   type: 'script'
+  /**
+   * Expressions below the baseline.
+   */
   subScript?: MathExpression[]
+  /**
+   * Expressions above the baseline.
+   */
   superScript?: MathExpression[]
 }
 
@@ -420,9 +502,21 @@ export interface MathScriptExpression {
  * A mathematical sum.
  */
 export interface MathSumExpression {
+  /**
+   * Summand following the sigma symbol.
+   */
   children: MathExpression[]
+  /**
+   * Summation with optional limits.
+   */
   type: 'sum'
+  /**
+   * Lower limit or initial index.
+   */
   subScript?: MathExpression[]
+  /**
+   * Upper summation limit.
+   */
   superScript?: MathExpression[]
 }
 
@@ -430,14 +524,20 @@ export interface MathSumExpression {
  * Plain text inside a mathematical expression.
  */
 export interface MathTextExpression {
+  /**
+   * Literal characters in the math run.
+   */
   text: string
+  /**
+   * Literal text run.
+   */
   type: 'text'
 }
 
 /**
  * A numbered / ordered list node.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface NumberedListNode<
   TStyles extends StyleSheet = StyleSheet,
@@ -446,13 +546,18 @@ export interface NumberedListNode<
    * List items.
    */
   items: (string | BulletItem<TStyles>)[]
+  /**
+   * Ordered list with numbering levels.
+   */
   type: 'numberedList'
   /**
-   * Nested list level (0 = top-level).
+   * Zero-based nesting level, clamped to the range 0–8.
+   * @default 0
    */
   level?: number
   /**
-   * Starting number (default: 1).
+   * First number at the root level of this list.
+   * @default 1
    */
   start?: number
   /**
@@ -469,17 +574,23 @@ export interface NumberedListNode<
  * A forced page break.
  */
 export interface PageBreakNode {
+  /**
+   * Break advancing to a new page.
+   */
   type: 'pageBreak'
 }
 
 /**
  * A paragraph containing text and/or inline children.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface ParagraphNode<
   TStyles extends StyleSheet = StyleSheet,
 > extends BaseNode<TStyles> {
+  /**
+   * Paragraph containing text or inline content.
+   */
   type: 'paragraph'
   /**
    * Inline children (text runs, inline images, etc.).
@@ -496,9 +607,9 @@ export interface ParagraphNode<
  *
  * Plugins extend the DSL with arbitrary content types.
  *
- * @template TName — Plugin name (string literal)
- * @template TOptions — Plugin-specific options shape
- * @template TStyles — The user's stylesheet type
+ * @template TName - Plugin name (string literal)
+ * @template TOptions - Plugin-specific options shape
+ * @template TStyles - The user's stylesheet type
  */
 export interface PluginNode<
   TName extends string = string,
@@ -513,6 +624,9 @@ export interface PluginNode<
    * Plugin-specific options.
    */
   options: TOptions
+  /**
+   * Invocation of a registered plugin.
+   */
   type: 'plugin'
 }
 
@@ -554,6 +668,9 @@ export interface RevisionNode<
  * with the provided configuration.
  */
 export interface SectionBreakNode {
+  /**
+   * Boundary between document sections.
+   */
   type: 'sectionBreak'
   /**
    * Optional per-section page/header/footer overrides.
@@ -565,11 +682,29 @@ export interface SectionBreakNode {
  * Table-level border configuration.
  */
 export interface TableBordersConfig {
+  /**
+   * Outer bottom edge.
+   */
   bottom?: BorderRule
+  /**
+   * Horizontal lines between adjacent rows.
+   */
   insideHorizontal?: BorderRule
+  /**
+   * Vertical lines between adjacent columns.
+   */
   insideVertical?: BorderRule
+  /**
+   * Outer left edge.
+   */
   left?: BorderRule
+  /**
+   * Outer right edge.
+   */
   right?: BorderRule
+  /**
+   * Outer top edge.
+   */
   top?: BorderRule
 }
 
@@ -595,7 +730,7 @@ export type TableCellStyleResolver<
 /**
  * A column definition for a table.
  *
- * @template TData — The row data type
+ * @template TData - The row data type
  */
 export interface TableColumn<
   TData extends Record<string, unknown> = Record<string, unknown>,
@@ -647,6 +782,17 @@ export interface TableColumn<
    *
    * Receives the raw value, full row data, and row index.
    * Returns a string or inline nodes.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx().table({
+   *   columns: [{ key: 'score', title: 'Score', render: value => String(value) + '%' }],
+   *   data: [{ score: 95 }],
+   * }) // The cell displays 95%.
+   * ```
    */
   render?: (
     value: TData[keyof TData],
@@ -711,19 +857,37 @@ export interface TableFloatingOptions {
  * Native Word table-look flags.
  */
 export interface TableLookOptions {
+  /**
+   * Apply the table style’s conditional formatting for the first column.
+   */
   firstColumn?: boolean
+  /**
+   * Apply the table style’s conditional formatting for the first row.
+   */
   firstRow?: boolean
+  /**
+   * Apply the table style’s conditional formatting for the last column.
+   */
   lastColumn?: boolean
+  /**
+   * Apply the table style’s conditional formatting for the last row.
+   */
   lastRow?: boolean
+  /**
+   * Disable alternating row bands.
+   */
   noHBand?: boolean
+  /**
+   * Disable alternating column bands.
+   */
   noVBand?: boolean
 }
 
 /**
  * A table node with column definitions and data rows.
  *
- * @template TData — The row data type
- * @template TStyles — The user's stylesheet type
+ * @template TData - The row data type
+ * @template TStyles - The user's stylesheet type
  */
 export interface TableNode<
   TData extends Record<string, unknown> = Record<string, unknown>,
@@ -737,13 +901,17 @@ export interface TableNode<
    * Row data objects.
    */
   data: TData[]
+  /**
+   * Tabular data with column definitions.
+   */
   type: 'table'
   /**
    * Horizontal table alignment.
    */
   alignment?: 'center' | 'left' | 'right'
   /**
-   * Show table borders.
+   * Show the default table borders when explicit borders are absent.
+   * @default true
    */
   bordered?: boolean
   /**
@@ -759,7 +927,8 @@ export interface TableNode<
    */
   floating?: TableFloatingOptions
   /**
-   * Show header row (default: `true`).
+   * Show the column headings above the body rows.
+   * @default true
    */
   header?: boolean
   /**
@@ -772,6 +941,7 @@ export interface TableNode<
   layout?: 'autofit' | 'fixed'
   /**
    * Alternate row shading.
+   * @default false
    */
   striped?: boolean
   /**
@@ -802,6 +972,9 @@ export interface TextBoxNode<
    * Text box dimensions and positioning.
    */
   box: TextBoxOptions
+  /**
+   * Positioned text container.
+   */
   type: 'textBox'
   /**
    * Inline children (used instead of `text`).
@@ -846,7 +1019,7 @@ export interface TextBoxOptions {
 /**
  * A text run node (inline content).
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface TextNode<
   TStyles extends StyleSheet = StyleSheet,
@@ -855,6 +1028,9 @@ export interface TextNode<
    * Text content.
    */
   text: string
+  /**
+   * Literal text run.
+   */
   type: 'text'
 }
 
@@ -864,5 +1040,8 @@ export interface TextNode<
 export interface ThematicBreakNode<
   TStyles extends StyleSheet = StyleSheet,
 > extends BaseNode<TStyles> {
+  /**
+   * Horizontal divider.
+   */
   type: 'thematicBreak'
 }

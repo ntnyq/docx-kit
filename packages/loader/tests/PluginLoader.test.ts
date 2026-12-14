@@ -19,9 +19,15 @@ import type {
   PluginSource,
 } from '@docxkit/core'
 
+/**
+ * Inline plugin reused across source loading tests.
+ */
 const callout = calloutPlugin() as DocxPlugin
 
 // Reusable manifest template with all required fields
+/**
+ * Valid manifest accepted by any host version.
+ */
 const TEST_MANIFEST: PluginManifest = {
   docxKit: '*',
   main: './dist/index.js',
@@ -30,9 +36,18 @@ const TEST_MANIFEST: PluginManifest = {
   version: '1.0.0',
 }
 
+/**
+ * Test loader that records manifest authorization relative to module loading.
+ */
 class AuthorizedNpmLoader extends PluginLoader {
+  /**
+   * Order of loading and authorization steps.
+   */
   readonly events: string[] = []
 
+  /**
+   * Simulate an installed package without importing external code.
+   */
   protected override async _loadNpm(
     _packageName: string,
     authorizeManifest: PluginManifestAuthorizer,

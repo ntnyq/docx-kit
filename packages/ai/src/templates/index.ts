@@ -22,6 +22,9 @@ export type { ReportParams }
 export { resumeTemplate }
 export type { ResumeParams }
 
+/**
+ * Union of the bundled generators with their parameter types preserved.
+ */
 export type BuiltinAiTemplate =
   | typeof invoiceTemplate
   | typeof letterTemplate
@@ -38,6 +41,9 @@ export const BUILTIN_TEMPLATES = [
   resumeTemplate,
 ] as const satisfies readonly BuiltinAiTemplate[]
 
+/**
+ * Template identifiers accepted by the built-in catalog.
+ */
 export type BuiltinTemplateName = (typeof BUILTIN_TEMPLATES)[number]['name']
 
 /**

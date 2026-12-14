@@ -8,7 +8,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, watermarkPlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(watermarkPlugin())
  *   .plugin('watermark', { text: 'CONFIDENTIAL', color: 'FF0000' })
  *   .save('watermark.docx')
@@ -80,6 +82,7 @@ export interface WatermarkStyles {
 /**
  * Create a Watermark plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'watermark'`
  *
  * @example

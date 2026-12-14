@@ -156,6 +156,9 @@ describe('normalizeDocxInput', () => {
   })
 })
 
+/**
+ * Check that an unsupported input produces the preview input diagnostic.
+ */
 async function expectInvalid(value: unknown) {
   await expect(normalizeDocxInput(value as never)).rejects.toMatchObject({
     code: PREVIEW_ERROR_CODES.PREVIEW_INPUT_INVALID,

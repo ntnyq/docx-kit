@@ -17,13 +17,34 @@ import type {
 export * from './index'
 export { loadUrlPlugin } from './sources/url'
 
-/** Import a local module only after checking the page origin. */
+/**
+ * Import a local module only after checking the page origin.
+ *
+ * @param path - Local module path or URL supported by the current runtime.
+ * @param options - Optional manifest and authorization hook.
+ * @returns The resolved plugin and its manifest, or null in the manifest field when absent.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { loadLocalPlugin } from '@docxkit/loader/browser'
+ *
+ * const { plugin } = await loadLocalPlugin('/plugins/chart.js')
+ * console.log(plugin.name)
+ * ```
+ */
 export const loadLocalPlugin: typeof importLocalPlugin = async (
   path,
   options,
 ) => importLocalPlugin(resolveLocalUrl(path).href, options)
 
+/**
+ * Load browser plugins using a separately authorized package manifest.
+ */
 class BrowserPluginLoader extends PluginLoader {
+  /**
+   * Resolve the local path against the current origin before reading the manifest.
+   */
   protected override async _loadLocal(
     path: string,
     authorizeManifest: PluginManifestAuthorizer,
@@ -36,6 +57,9 @@ class BrowserPluginLoader extends PluginLoader {
     )
   }
 
+  /**
+   * Load a URL through the shared browser manifest and entry checks.
+   */
   protected override async _loadUrl(
     url: string,
     authorizeManifest: PluginManifestAuthorizer,
@@ -43,6 +67,9 @@ class BrowserPluginLoader extends PluginLoader {
     return this.loadBrowserSource(url, authorizeManifest, loadUrlPlugin)
   }
 
+  /**
+   * Fetch the manifest without redirects and check the entry belongs to its package before import.
+   */
   private async loadBrowserSource(
     moduleUrl: string,
     authorizeManifest: PluginManifestAuthorizer,
@@ -94,6 +121,16 @@ class BrowserPluginLoader extends PluginLoader {
  *
  * @param options - Optional compatibility, manifest validation, and security settings
  * @returns A browser plugin loader using the supplied settings
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createPluginLoader } from '@docxkit/loader/browser'
+ *
+ * const loader = createPluginLoader()
+ * const { plugin } = await loader.load({ type: 'local', path: '/plugins/chart/' })
+ * console.log(plugin.name)
+ * ```
  */
 export function createPluginLoader(
   options: PluginLoaderOptions = {},

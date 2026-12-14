@@ -19,7 +19,7 @@ import type { DocxSchema } from '@docxkit/core'
  * - A system prompt that guides the LLM
  * - A generator that maps parameters → DocxSchema
  *
- * @template TParams — The template's parameter type
+ * @template TParams - The template's parameter type
  */
 export interface AiTemplate<TParams extends object = Record<string, unknown>> {
   /**
@@ -44,10 +44,21 @@ export interface AiTemplate<TParams extends object = Record<string, unknown>> {
    *
    * @param params - Filled input parameters for this document template
    * @returns The document schema generated from the template parameters
+   *
+   * @example
+   *
+   * ```typescript
+   * import { reportTemplate } from '@docxkit/ai'
+   *
+   * const report = reportTemplate.generate({ title: 'Annual results' })
+   * ```
    */
   generate: (params: TParams) => DocxSchema
 }
 
+/**
+ * List of values validated against a shared item schema.
+ */
 export interface AiTemplateArraySchema extends AiTemplateSchemaBase {
   /**
    * Nested item schema.
@@ -59,6 +70,9 @@ export interface AiTemplateArraySchema extends AiTemplateSchemaBase {
   type: 'array'
 }
 
+/**
+ * Boolean template parameter.
+ */
 export interface AiTemplateBooleanSchema extends AiTemplateSchemaBase {
   /**
    * Schema type.
@@ -90,6 +104,9 @@ export interface AiTemplateInfo {
   systemPrompt: string
 }
 
+/**
+ * Numeric parameter with optional range constraints.
+ */
 export interface AiTemplateNumberSchema extends AiTemplateSchemaBase {
   /**
    * Schema type.
@@ -109,6 +126,9 @@ export interface AiTemplateNumberSchema extends AiTemplateSchemaBase {
   minimum?: number
 }
 
+/**
+ * Named template fields with individual required flags.
+ */
 export interface AiTemplateObjectSchema extends AiTemplateSchemaBase {
   /**
    * Schema properties (name → type definition).
@@ -134,6 +154,9 @@ export type AiTemplateSchema =
   | AiTemplateObjectSchema
   | AiTemplateStringSchema
 
+/**
+ * Text parameter optionally restricted to a set of choices.
+ */
 export interface AiTemplateStringSchema extends AiTemplateSchemaBase {
   /**
    * Schema type.

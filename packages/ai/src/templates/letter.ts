@@ -27,7 +27,8 @@ export interface LetterParams {
    */
   senderName: string
   /**
-   * Closing phrase (e.g. "Sincerely", "Best regards").
+   * Closing phrase before the sender’s signature.
+   * @default "Sincerely"
    */
   closing?: string
   /**
@@ -48,6 +49,9 @@ export interface LetterParams {
   subject?: string
 }
 
+/**
+ * Prompt describing the document structure for a formal letter.
+ */
 const systemPrompt = `You are a professional document generator. Generate a docx-kit JSON schema for a formal letter document.
 
 The letter should include:
@@ -65,6 +69,9 @@ Use the following docx-kit node types:
 Maintain a professional tone appropriate for the letter type.
 `
 
+/**
+ * Input fields and validation rules for a formal letter.
+ */
 const schema: AiTemplateSchema = {
   title: 'LetterParams',
   type: 'object',
@@ -97,8 +104,17 @@ const schema: AiTemplateSchema = {
  * Produces a document with sender/recipient info, date,
  * subject line, body paragraphs, and signature block.
  *
- * @param params - — Letter template parameters
+ * @param params - Letter template parameters
  * @returns A DocxSchema ready for rendering
+ *
+ * @example
+ *
+ * ```typescript
+ * import { letterTemplate } from '@docxkit/ai'
+ *
+ * const schema = letterTemplate.generate({ senderName: 'Ada', recipientName: 'Sam', body: ['Thank you.'] })
+ * console.log(schema.content.length > 0) // true
+ * ```
  */
 function generate(params: LetterParams): DocxSchema {
   const content: BlockNode[] = [{ text: params.senderName, type: 'paragraph' }]
@@ -134,6 +150,9 @@ function generate(params: LetterParams): DocxSchema {
   }
 }
 
+/**
+ * Generate a formal letter from structured template data.
+ */
 export const letterTemplate: AiTemplate<LetterParams> = {
   generate,
   name: 'letter',

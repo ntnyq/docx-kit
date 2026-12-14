@@ -1,6 +1,9 @@
 import { createI18n } from 'vue-i18n'
 import { messagesByLocale, resolveToolLocale } from './toolI18n'
 
+/**
+ * Shared interface messages keyed by supported locale.
+ */
 const appMessages = {
   'en-US': {
     appearance: 'Appearance',
@@ -246,6 +249,9 @@ const appMessages = {
   },
 }
 
+/**
+ * Initialize Vue I18n using the URL language, saved choice or browser locale, in that order.
+ */
 export function createAppI18n() {
   const requested = new URLSearchParams(window.location.search).get('lang')
   let saved: string | null = null

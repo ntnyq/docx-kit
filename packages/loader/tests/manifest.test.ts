@@ -2,6 +2,9 @@ import { DocxKitError, validateManifest } from '@docxkit/core'
 import { describe, expect, it } from 'vitest'
 import type { PluginManifest } from '@docxkit/core'
 
+/**
+ * Baseline plugin manifest modified one field at a time by validation tests.
+ */
 const VALID_MANIFEST: PluginManifest = {
   docxKit: '^0.2.0',
   main: './dist/index.js',

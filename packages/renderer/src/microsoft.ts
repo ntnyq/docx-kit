@@ -28,6 +28,13 @@ export const DEFAULT_MICROSOFT_VIEWER_URL =
  * @param container - Target DOM element (will be cleared first)
  * @param url - Publicly accessible URL to the `.docx` file
  * @param options - Preview options (uses `microsoftViewerUrl` and `className`)
+ *
+ * @example
+ *
+ * ```typescript
+ * const container = document.createElement('div')
+ * createMicrosoftIframe(container, 'https://example.com/report.docx', {})
+ * ```
  */
 export function createMicrosoftIframe(
   container: HTMLElement,

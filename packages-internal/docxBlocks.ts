@@ -18,7 +18,9 @@ export function isFileChild(value: unknown): value is FileChild {
   )
 }
 
-/** A Textbox also serializes as w:p but lacks the paragraph API. */
+/**
+ * A Textbox also serializes as w:p but lacks the paragraph API.
+ */
 export function isParagraph(value: unknown): value is Paragraph {
   return (
     value instanceof Paragraph
@@ -28,6 +30,9 @@ export function isParagraph(value: unknown): value is Paragraph {
   )
 }
 
+/**
+ * Recognize tables from another docx module instance by their Word table element.
+ */
 export function isTable(value: unknown): value is Table {
   return (
     value instanceof Table

@@ -10,7 +10,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, codeBlockPlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(codeBlockPlugin())
  *   .plugin('codeBlock', {
  *     code: `export function hello() {\n  return "world"\n}`,
@@ -108,19 +110,46 @@ const TOKEN_COLORS: Record<string, string> = {
   variable: '285F7D',
 }
 
+/**
+ * Code paragraph fill when the theme has no surface color.
+ */
 const CODE_BG = 'F5F5F5'
+/**
+ * Fallback color for the line number gutter.
+ */
 const LINE_NO_COLOR = '999999'
+/**
+ * Monospace typeface used when the theme omits a code font.
+ */
 const MONO_FONT = 'Consolas'
+/**
+ * Default run size in half-points.
+ */
 const FONT_SIZE = 18 // half-points → 9pt
 
 /**
  * Print-friendly code surface and font resolved for the current document.
  */
 interface CodeAppearance {
+  /**
+   * Resolved paragraph shading color.
+   */
   background: string
+  /**
+   * Run formatting for source text and highlighted tokens.
+   */
   codeStyle: PluginStyleAdapter
+  /**
+   * First code font from the theme or the monospace fallback.
+   */
   font: string
+  /**
+   * Run formatting for the optional line number prefix.
+   */
   lineNumberStyle: PluginStyleAdapter
+  /**
+   * Paragraph formatting shared by every source line.
+   */
   styles: PluginStyleAdapter
 }
 
@@ -128,13 +157,27 @@ interface CodeAppearance {
  * Minimal interface for the highlight.js default export (optional peer dep).
  */
 interface HighlightJs {
+  /**
+   * Return escaped HTML with token spans for the requested grammar.
+   */
   highlight(code: string, options: { language: string }): { value: string }
 }
 
 /**
  * Create a CodeBlock plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'codeBlock'`
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, codeBlockPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(codeBlockPlugin())
+ *   .plugin('codeBlock', { code: 'const total = 42', showLineNumbers: true })
+ * ```
  */
 export function codeBlockPlugin(pluginConfig: CodeBlockConfig = {}) {
   return definePlugin<'codeBlock', CodeBlockOptions>({
@@ -183,6 +226,9 @@ export function codeBlockPlugin(pluginConfig: CodeBlockConfig = {}) {
   })
 }
 
+/**
+ * Restore escaped characters in highlighted text before creating Word runs.
+ */
 function decodeHighlightText(value: string): string {
   return value
     .replaceAll('&lt;', '<')
@@ -199,9 +245,9 @@ function decodeHighlightText(value: string): string {
  * Each line is rendered with monospaced font on a light gray
  * background. Optionally prepends line numbers.
  *
- * @param lines - — Source code lines to render
+ * @param lines - Source code lines to render
  * @param appearance - Resolved document surface and monospace font
- * @param showLineNumbers - — Whether to prepend line numbers
+ * @param showLineNumbers - Whether to prepend line numbers
  * @returns Array of Paragraph objects, one per line
  */
 function linesToParagraphs(
@@ -249,7 +295,7 @@ function linesToParagraphs(
  * Splits `<span class="hljs-<type>">…</span>` markup into
  * individually styled TextRun objects based on token type colors.
  *
- * @param html - — HTML output from `hljs.highlight().value`
+ * @param html - HTML output from `hljs.highlight().value`
  * @returns Array of styled TextRun objects
  */
 function parseHighlightHtml(
@@ -305,9 +351,9 @@ function parseHighlightHtml(
  * `hljs.highlight().value` and creates one Paragraph per line
  * with syntax-colored TextRun children.
  *
- * @param html - — Highlighted HTML string from highlight.js
+ * @param html - Highlighted HTML string from highlight.js
  * @param appearance - Resolved document surface and monospace font
- * @param showLineNumbers - — Whether to prepend line numbers
+ * @param showLineNumbers - Whether to prepend line numbers
  * @returns Array of Paragraph objects, one per line
  */
 function tokensToParagraphs(

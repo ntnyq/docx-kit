@@ -7,6 +7,9 @@ import type { ErrorCode, ErrorParams } from './catalog'
  * Runtime context for a diagnostic. The cause is preserved by reference.
  */
 export interface CreateDocxKitErrorOptions {
+  /**
+   * Original exception to retain on the resulting error.
+   */
   cause?: unknown
   /**
    * Retains an existing message when adapting a legacy call site.
@@ -16,6 +19,21 @@ export interface CreateDocxKitErrorOptions {
 
 /**
  * Creates a silent, typed diagnostic while preserving DocxKitError identity.
+ *
+ * @template Code - Catalog key that determines the allowed message parameters.
+ * @param code - Short code selecting a diagnostic definition.
+ * @param params - Message parameters and optional source context for this code.
+ * @param options - Overrides for the original cause or display message.
+ * @returns A diagnostic error with its catalog code, documentation URL and repair guidance.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocxKitError } from '@docxkit/errors'
+ *
+ * const error = createDocxKitError('PLUGIN_NOT_REGISTERED', { pluginName: 'chart' })
+ * console.log(error.diagnosticCode) // 'DOCXKIT_PLUGIN_NOT_REGISTERED'
+ * ```
  */
 export function createDocxKitError<Code extends ErrorCode>(
   code: Code,

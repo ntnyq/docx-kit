@@ -8,7 +8,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, timelinePlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(timelinePlugin())
  *   .plugin('timeline', {
  *     events: [
@@ -158,14 +160,24 @@ export interface TimelineStyles {
  * Default table column widths (in DXA, twips).
  */
 const COL_WIDTHS = {
+  /**
+   * Width of the marker column in twips.
+   */
   connector: 600,
+  /**
+   * Width reserved for the event title and description in twips.
+   */
   content: 6400,
+  /**
+   * Width of the date column in twips.
+   */
   date: 1800,
 } as const
 
 /**
  * Create a Timeline plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'timeline'`
  *
  * @example

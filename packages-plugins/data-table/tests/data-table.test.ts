@@ -6,6 +6,9 @@ import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { dataTablePlugin } from '../src'
 
+/**
+ * Text and numeric columns for testing alignment and formatting.
+ */
 const sampleData = [
   { age: 30, name: 'Alice', salary: 85000 },
   { age: 25, name: 'Bob', salary: 62000 },

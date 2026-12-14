@@ -12,10 +12,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { writeDocument } from '../../../packages-internal/node/writeDocument'
 import { createDocx, saveDocument, streamDocument } from '../src/node'
 
+/**
+ * Create a one-paragraph document with recognizable content.
+ */
 function documentWith(text: string) {
   return new Document({ sections: [{ children: [new Paragraph(text)] }] })
 }
 
+/**
+ * Check archive integrity and read the main document XML.
+ */
 async function documentXml(bytes: Uint8Array) {
   const zip = await JSZip.loadAsync(bytes, { checkCRC32: true })
   return zip.file('word/document.xml')!.async('string')

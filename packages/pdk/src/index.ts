@@ -27,9 +27,19 @@ type DocxConstructor = new (...args: never[]) => unknown
  * properties. Optionally verifies the plugin name matches
  * an expected value.
  *
- * @param plugin - — The value to check
- * @param expectedName - — If provided, verifies `plugin.name` matches
+ * @param plugin - The value to check
+ * @param expectedName - If provided, verifies `plugin.name` matches
  * @throws {DocxKitError} if the value is not a valid plugin
+ *
+ * @example
+ *
+ * ```typescript
+ * import { assertPluginDefined } from '@docxkit/pdk'
+ *
+ * const plugin: unknown = { name: 'note', render: () => [] }
+ * assertPluginDefined(plugin, 'note')
+ * console.log(plugin.name) // 'note'
+ * ```
  */
 export function assertPluginDefined(
   plugin: unknown,
@@ -70,10 +80,19 @@ export function assertPluginDefined(
  * Assert that render output contains at least one element matching
  * the expected constructor.
  *
- * @param result - — The render output (single object or array)
- * @param ExpectedCtor - — The expected document element constructor
- * @param count - — If provided, asserts the exact count of matches
+ * @param result - The render output (single object or array)
+ * @param ExpectedCtor - The expected document element constructor
+ * @param count - If provided, asserts the exact count of matches
  * @throws {DocxKitError} if the result does not match expectations
+ *
+ * @example
+ *
+ * ```typescript
+ * import { assertRendersChildType } from '@docxkit/pdk'
+ * import { Paragraph } from 'docx'
+ *
+ * assertRendersChildType([new Paragraph('Note')], Paragraph, 1) // Passes without throwing
+ * ```
  */
 export function assertRendersChildType(
   result: unknown,
@@ -105,9 +124,18 @@ export function assertRendersChildType(
  * Assert that render output contains a Paragraph with optional
  * text matching. Supports Paragraphs from ESM and CommonJS copies of docx.
  *
- * @param result - — The render output (single object or array)
- * @param expectedText - — If provided, checks paragraph text content
+ * @param result - The render output (single object or array)
+ * @param expectedText - If provided, checks paragraph text content
  * @throws {DocxKitError} if the result does not contain a matching paragraph
+ *
+ * @example
+ *
+ * ```typescript
+ * import { assertRendersParagraph } from '@docxkit/pdk'
+ * import { Paragraph } from 'docx'
+ *
+ * assertRendersParagraph(new Paragraph('Summary'), 'Summary') // Passes without throwing
+ * ```
  */
 export function assertRendersParagraph(result: unknown, expectedText?: string) {
   const results = Array.isArray(result) ? result : [result]
@@ -151,11 +179,13 @@ export function assertRendersParagraph(result: unknown, expectedText?: string) {
  * - `utils.image` — image processing helpers
  * - `compileNode` — a passthrough that returns the node as-is
  *
- * @param overrides - — Optional context field overrides
+ * @param overrides - Optional context field overrides
  * @returns A fully functional PluginRenderContext
  *
  * @example
  * ```ts
+ * import { createPluginTestContext } from '@docxkit/pdk'
+ *
  * const ctx = createPluginTestContext({
  *   config: { page: { size: 'A4' } },
  * })
@@ -190,13 +220,16 @@ export function createPluginTestContext(
  * Calls `plugin.render(options, context)` and returns the
  * result. Automatically runs `setup()` if the plugin has one.
  *
- * @param plugin - — The plugin to test
- * @param options - — Plugin-specific options
- * @param context - — Optional custom context (auto-created if omitted)
+ * @param plugin - The plugin to test
+ * @param options - Plugin-specific options
+ * @param context - Optional custom context (auto-created if omitted)
  * @returns The plugin's render output
  *
  * @example
  * ```ts
+ * import { renderPlugin } from '@docxkit/pdk'
+ * import { calloutPlugin } from '@docxkit/plugin-callout'
+ *
  * const result = await renderPlugin(calloutPlugin(), {
  *   type: 'info',
  *   content: 'Hello world',
@@ -223,6 +256,9 @@ export async function renderPlugin<
 
 // ---------- Internal Helpers ----------
 
+/**
+ * Collect text recursively from plugin output while avoiding cycles and duplicate visits.
+ */
 function collectText(value: unknown, seen: WeakSet<object>): string {
   if (typeof value === 'string') {
     return value

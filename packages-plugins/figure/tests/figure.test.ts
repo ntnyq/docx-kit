@@ -9,13 +9,22 @@ import { figurePlugin } from '../src'
 import type { DocxKitConfig } from '@docxkit/core'
 import type { FigureOptions } from '../src'
 
+/**
+ * One-pixel PNG supplied as an inline data URL.
+ */
 const dataUrl =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+/**
+ * Binary equivalent of the inline image fixture.
+ */
 const png = Uint8Array.from(
   atob(dataUrl.split(',')[1]),
   character => character.codePointAt(0) ?? 0,
 )
 
+/**
+ * Pack a figure with the supplied resolver and styles for XML assertions.
+ */
 async function renderFigure(
   options: FigureOptions,
   config: DocxKitConfig = {},

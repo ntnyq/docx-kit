@@ -4,9 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { compileDocument } from '../../src/compiler/compileDocument'
 import type { AbsoluteLength, BlockNode, DocxKitConfig } from '@docxkit/types'
 
+/**
+ * Inline image fixture for themed dimensions and layout.
+ */
 const imageData =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 
+/**
+ * Compile nodes with the supplied theme and read the resulting document XML.
+ */
 async function renderXml(nodes: BlockNode[], config: DocxKitConfig) {
   const document = await compileDocument({ config, nodes, plugins: new Map() })
   const archive = await JSZip.loadAsync(await Packer.toBuffer(document))

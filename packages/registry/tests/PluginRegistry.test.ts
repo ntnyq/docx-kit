@@ -9,9 +9,18 @@ vi.mock('../src/PluginSearch', () => ({
   searchPlugins: vi.fn(),
 }))
 
+/**
+ * Mock registry search for observing cache hits.
+ */
 const mockSearchPlugins = vi.mocked(searchPlugins)
+/**
+ * Mock package lookup for observing cache hits.
+ */
 const mockGetPlugin = vi.mocked(getPlugin)
 
+/**
+ * Representative npm search result used in cache tests.
+ */
 const MOCK_ENTRY: RegistryPluginEntry = {
   description: 'A chart plugin for docx-kit',
   downloads: 150,
@@ -210,6 +219,9 @@ describe('PluginRegistry', () => {
   })
 })
 
+/**
+ * Hold a registry request open until the test resolves it.
+ */
 function createDeferred<T>() {
   let resolve: (value: T) => void = () => {}
   const promise = new Promise<T>(resolvePromise => {

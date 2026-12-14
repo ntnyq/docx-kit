@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { compileNode } from '../../src/compiler/compileNode'
 import type { CompileNodeContext } from '../../src/compiler/compileNode'
 
+/**
+ * Build a minimal node compilation context with per-test overrides.
+ */
 function makeCtx(
   overrides: Partial<CompileNodeContext> = {},
 ): CompileNodeContext {

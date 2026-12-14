@@ -20,8 +20,17 @@ import type { CompilationSession } from './numbers'
  * Created once per compilation and reused across all node compilers.
  */
 export interface CompileNodeCtx {
+  /**
+   * Document settings shared by the node compilers.
+   */
   config: DocxKitConfig
+  /**
+   * Plugin instances keyed by runtime name.
+   */
   plugins: Map<string, DocxPlugin>
+  /**
+   * Numbering and annotation state shared by nested compilations.
+   */
   session: CompilationSession
 }
 
@@ -43,6 +52,9 @@ export type NodeCompilerFn = (
  * without modifying the core dispatch logic.
  */
 export class NodeCompilerRegistry {
+  /**
+   * Compiler selected by each registered node discriminator.
+   */
   private readonly _compilers = new Map<string, NodeCompilerFn>()
 
   /**
@@ -53,6 +65,18 @@ export class NodeCompilerRegistry {
    * @returns A promise that resolves to one or more compiled document children
    * @throws {DocxKitError} `UNKNOWN_NODE_TYPE` if no compiler is registered for the node
    * @throws Propagates errors thrown or rejected by the registered compiler
+   *
+   * @example
+   *
+   * ```typescript
+   * import { CompilationSession } from './numbers'
+   *
+   * const registry = new NodeCompilerRegistry()
+   * registry.register('pageBreak', async () => [])
+   * const blocks = await registry.compile({ type: 'pageBreak' }, {
+   *   config: {}, plugins: new Map(), session: new CompilationSession(),
+   * }) // []
+   * ```
    */
   async compile(
     node: BlockNode,
@@ -70,6 +94,13 @@ export class NodeCompilerRegistry {
    *
    * @param nodeType - Node type discriminator to look up
    * @returns Whether a compiler is registered for the node type
+   *
+   * @example
+   *
+   * ```typescript
+   * const registry = new NodeCompilerRegistry()
+   * console.log(registry.has('image')) // false
+   * ```
    */
   has(nodeType: string): boolean {
     return this._compilers.has(nodeType)
@@ -81,6 +112,13 @@ export class NodeCompilerRegistry {
    * @param nodeType - Node type discriminator to register
    * @param compiler - Compiler invoked for nodes of this type
    * @returns This registry instance for chaining
+   *
+   * @example
+   *
+   * ```typescript
+   * const registry = new NodeCompilerRegistry()
+   * registry.register('pageBreak', async () => []) // Suppress page breaks
+   * ```
    */
   register(nodeType: string, compiler: NodeCompilerFn): this {
     this._compilers.set(nodeType, compiler)

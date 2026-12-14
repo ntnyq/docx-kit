@@ -1,11 +1,26 @@
 import { generate, ident, parse, walk } from 'css-tree'
 import type { CssNode, Declaration, List } from 'css-tree'
 
+/**
+ * Sequence used to give each preview its own CSS scope.
+ */
 let scopeId = 0
 
 /**
  * Keep parsed document CSS, embedded font names and positioned content inside
  * one render. The wrapper preserves light-DOM access for preview consumers.
+ *
+ * @param nodes - Rendered nodes moved into the new wrapper.
+ * @param document - DOM document that owns the preview.
+ * @returns A wrapper with scoped selectors and font names.
+ *
+ * @example
+ *
+ * ```typescript
+ * const page = document.createElement('section')
+ * const wrapper = isolatePreviewStyles([page], document)
+ * document.body.append(wrapper)
+ * ```
  */
 export function isolatePreviewStyles(
   nodes: Node[],
@@ -91,12 +106,18 @@ export function isolatePreviewStyles(
   return wrapper
 }
 
+/**
+ * Normalize a parsed family name for case-insensitive font lookup.
+ */
 function fontFamilyKey(value: CssNode): string | undefined {
   return value.type === 'Value'
     ? value.children.toArray().map(fontNamePart).join(' ').toLowerCase()
     : undefined
 }
 
+/**
+ * Decode a quoted font name or identifier before matching it.
+ */
 function fontNamePart(node: CssNode): string {
   return node.type === 'String'
     ? node.value
@@ -105,6 +126,9 @@ function fontNamePart(node: CssNode): string {
       : generate(node)
 }
 
+/**
+ * Detect unparsed CSS and references outside embedded or local resources.
+ */
 function hasUnsafeValue(declaration: Declaration): boolean {
   let unsafe = false
   walk(declaration.value, node => {
@@ -118,6 +142,9 @@ function hasUnsafeValue(declaration: Declaration): boolean {
   return unsafe
 }
 
+/**
+ * Remove unsupported declarations and rewrite references to scoped fonts in place.
+ */
 function sanitizeDeclarations(
   children: List<CssNode>,
   fonts: Map<string, string>,
@@ -165,6 +192,9 @@ function sanitizeDeclarations(
   })
 }
 
+/**
+ * Restrict selectors and font references to the current preview wrapper.
+ */
 function scopeRules(
   children: List<CssNode>,
   scope: string,

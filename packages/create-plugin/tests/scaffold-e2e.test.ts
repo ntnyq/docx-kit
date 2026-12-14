@@ -18,8 +18,14 @@ vi.mock('prompts', () => ({
   }),
 }))
 
+/**
+ * Workspace root used to locate local package dependencies.
+ */
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..')
 
+/**
+ * Run pnpm in the generated project and include child output on failure.
+ */
 function runPnpm(cwd: string, args: string[]) {
   try {
     execFileSync('pnpm', args, {

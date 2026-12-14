@@ -20,6 +20,27 @@ import type {
 import type { FileChild } from 'docx'
 import type { CompilationSession } from '../numbers'
 
+/**
+ * Render a registered plugin with the current style and compilation session.
+ *
+ * @template TStyles - Named styles available to this document.
+ * @param node - Registered plugin name, invocation data and styles.
+ * @param plugins - Plugins available to this invocation and its children.
+ * @param config - Document defaults, stylesheet and theme used for formatting.
+ * @param session - Shared numbering, annotation and revision state for this document.
+ * @returns A single document block or a flat array of blocks.
+ * @throws If the plugin is missing, fails to render or returns invalid blocks.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { CompilationSession } from '../numbers'
+ *
+ * const session = new CompilationSession()
+ * const plugins = new Map([['spacer', { name: 'spacer', render: () => [] }]])
+ * const blocks = await compilePlugin({ type: 'plugin', name: 'spacer', options: {} }, plugins, {}, session)
+ * ```
+ */
 export async function compilePlugin<TStyles extends StyleSheet>(
   node: PluginNode<string, unknown, TStyles>,
   plugins: Map<string, DocxPlugin>,
@@ -77,6 +98,9 @@ export async function compilePlugin<TStyles extends StyleSheet>(
   }
 }
 
+/**
+ * Require each plugin result to be a serializable docx block.
+ */
 function assertBlock(value: unknown): asserts value is FileChild {
   if (!isFileChild(value)) {
     throw new TypeError(

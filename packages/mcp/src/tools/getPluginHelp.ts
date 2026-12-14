@@ -63,6 +63,15 @@ export const getPluginHelpToolDefinition = {
  *
  * @param plugin - The plugin or its name
  * @returns PluginHelpInfo with description, name, and usage example
+ *
+ * @example
+ *
+ * ```typescript
+ * import { buildPluginHelp } from '@docxkit/mcp'
+ *
+ * const help = buildPluginHelp('badge')
+ * console.log(help.usageExample)
+ * ```
  */
 export function buildPluginHelp(plugin: string | DocxPlugin): PluginHelpInfo {
   const name = typeof plugin === 'string' ? plugin : plugin.name

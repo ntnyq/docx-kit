@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { barcodePlugin } from '../src'
 
+/**
+ * Canvas renderer stub installed before the optional module is imported.
+ */
 const { toCanvas } = vi.hoisted(() => ({
   toCanvas: vi.fn(),
 }))

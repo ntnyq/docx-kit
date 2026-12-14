@@ -5,6 +5,9 @@ import { createAppI18n } from '../lib/i18n'
 import ConfirmReset from './ConfirmReset.vue'
 import type { App } from 'vue'
 
+/**
+ * Mounted Vue instance retained for cleanup after each test.
+ */
 let app: App | undefined
 afterEach(() => {
   app?.unmount()

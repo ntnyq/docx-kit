@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { barcodePlugin } from '../src'
 
+/**
+ * Node.js PNG renderer stub shared by the mocked module and assertions.
+ */
 const { toBuffer } = vi.hoisted(() => ({
   toBuffer: vi.fn(),
 }))
@@ -12,6 +15,9 @@ vi.mock('bwip-js', () => ({
   toBuffer,
 }))
 
+/**
+ * Create a minimal PNG header with the requested pixel dimensions for metadata checks.
+ */
 function createPng(width: number, height: number) {
   const png = new Uint8Array(24)
   png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])

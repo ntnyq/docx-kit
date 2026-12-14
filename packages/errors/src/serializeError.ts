@@ -5,10 +5,25 @@ import type { DiagnosticCode } from './catalog'
  * Allowlisted product DTO. Never includes stack, cause, or document data.
  */
 export interface SerializedDocxKitError {
+  /**
+   * Display message with sensitive URL components removed.
+   */
   message: string
+  /**
+   * Short error code when the source is a DocxKitError.
+   */
   code?: string
+  /**
+   * Prefixed identifier for matching a catalog entry.
+   */
   diagnosticCode?: DiagnosticCode
+  /**
+   * Link to the diagnostic documentation.
+   */
   docs?: string
+  /**
+   * Suggested correction for this failure.
+   */
   fix?: string
 }
 
@@ -16,6 +31,18 @@ export interface SerializedDocxKitError {
  * Serializes diagnostics without exposing cause, stack, or URL credentials.
  * URL userinfo, query strings and fragments are omitted only from the DTO;
  * the original error remains unchanged. Other free-form content is preserved.
+ *
+ * @param error - Thrown value to describe.
+ * @returns A diagnostic payload with a message even when conversion fails.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { serializeDocxKitError } from '@docxkit/errors'
+ *
+ * const diagnostic = serializeDocxKitError(new Error('Missing title'))
+ * console.log(diagnostic.message) // 'Missing title'
+ * ```
  */
 export function serializeDocxKitError(error: unknown): SerializedDocxKitError {
   try {

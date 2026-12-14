@@ -113,9 +113,21 @@ export interface EChartsStyles {
  * Internal render configuration (resolved defaults).
  */
 interface RenderConfig {
+  /**
+   * Chart viewport height in pixels.
+   */
   height: number
+  /**
+   * Image format embedded in the document.
+   */
   imageType: 'png' | 'svg'
+  /**
+   * ECharts drawing backend matching the output format.
+   */
   renderer: 'canvas' | 'svg'
+  /**
+   * Chart viewport width in pixels.
+   */
   width: number
 }
 
@@ -147,11 +159,12 @@ interface RenderImageResult {
  * environments, it throws an error prompting the user to provide
  * a server-side canvas implementation.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'echarts'`
  *
  * @example
  * ```ts
- * import { createDocx, echartsPlugin } from 'docx-kit'
+ * import { createDocx, echartsPlugin } from 'docx-kit/browser'
  *
  * const doc = createDocx()
  *   .use(echartsPlugin())
@@ -240,8 +253,8 @@ export function echartsPlugin(pluginConfig: EChartsConfig = {}) {
  * Automatically selects browser or Node.js rendering based on
  * whether the `window` global is available.
  *
- * @param option - — Full ECharts option object
- * @param config - — Render dimensions and format
+ * @param option - Full ECharts option object
+ * @param config - Render dimensions and format
  * @returns Rendered image data and type
  */
 async function renderEChartsToImage(
@@ -260,8 +273,8 @@ async function renderEChartsToImage(
  * Creates a hidden DOM container, renders the chart via `echarts.init()`,
  * extracts the image as a base64 data-URL, then cleans up the DOM.
  *
- * @param option - — Full ECharts option object
- * @param config - — Render dimensions and format
+ * @param option - Full ECharts option object
+ * @param config - Render dimensions and format
  * @returns Rendered image data and type
  */
 async function renderInBrowser(
@@ -320,8 +333,8 @@ async function renderInBrowser(
  * (e.g. `node-canvas` + `echarts`). Throws a PLUGIN_RENDER_FAILED
  * error prompting the user to provide a custom render function.
  *
- * @param _option - — ECharts option (unused — throws instead)
- * @param _config - — Render config (unused — throws instead)
+ * @param _option - ECharts option (unused — throws instead)
+ * @param _config - Render config (unused — throws instead)
  * @throws {DocxKitError} Always — Node rendering is not built in
  */
 async function renderInNode(

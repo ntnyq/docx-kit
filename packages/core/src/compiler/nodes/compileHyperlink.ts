@@ -14,6 +14,20 @@ import type {
   StyleSheet,
 } from '@docxkit/types'
 
+/**
+ * Wrap the compiled link in a paragraph for block-level placement.
+ *
+ * @template TStyles - Named styles available to this document.
+ * @param node - Link destination and visible text runs.
+ * @param config - Document defaults, stylesheet and theme used for formatting.
+ * @returns A paragraph containing an internal or external link.
+ *
+ * @example
+ *
+ * ```typescript
+ * const link = compileHyperlink({ type: 'hyperlink', anchor: 'intro', children: ['Intro'] }, {})
+ * ```
+ */
 export function compileHyperlink<TStyles extends StyleSheet>(
   node: HyperlinkNode<TStyles>,
   config: DocxKitConfig<TStyles>,
@@ -40,6 +54,12 @@ export function compileHyperlink<TStyles extends StyleSheet>(
  * @param baseStyle - Optional inherited text style
  * @returns An internal or external hyperlink containing styled text runs
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
+ *
+ * @example
+ *
+ * ```typescript
+ * const link = compileInlineHyperlink({ type: 'hyperlink', url: 'https://example.com', children: ['Site'] }, {})
+ * ```
  */
 export function compileInlineHyperlink<TStyles extends StyleSheet>(
   node: HyperlinkNode<TStyles>,

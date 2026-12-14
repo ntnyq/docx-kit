@@ -9,7 +9,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, dataTablePlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(dataTablePlugin())
  *   .plugin('dataTable', {
  *     data: [
@@ -153,7 +155,18 @@ export interface DataTableStyles {
 /**
  * Create a DataTable plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'dataTable'`
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, dataTablePlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(dataTablePlugin())
+ *   .plugin('dataTable', { data: [{ city: 'Tokyo', orders: 12 }] })
+ * ```
  */
 export function dataTablePlugin(pluginConfig: DataTableConfig = {}) {
   return definePlugin<'dataTable', DataTableOptions>({
@@ -298,7 +311,7 @@ export function dataTablePlugin(pluginConfig: DataTableConfig = {}) {
 /**
  * Convert a ColAlign string to the corresponding AlignmentType enum value.
  *
- * @param a - — Alignment direction
+ * @param a - Alignment direction
  * @returns Corresponding AlignmentType value
  */
 function alignmentToDocx(
@@ -318,8 +331,8 @@ function alignmentToDocx(
  * `percent` (×100, 1 decimal + %), and `date` (YYYY-MM-DD).
  * Falls back to `String(value)` for unknown formatters.
  *
- * @param value - — Raw cell value
- * @param fmt - — Optional format hint
+ * @param value - Raw cell value
+ * @param fmt - Optional format hint
  * @returns Formatted string
  */
 function formatValue(value: unknown, fmt?: ColFormat): string {
@@ -355,6 +368,9 @@ function formatValue(value: unknown, fmt?: ColFormat): string {
   return String(value)
 }
 
+/**
+ * Look up an own property so inherited keys cannot supply column data.
+ */
 function getOwnValue<T>(
   record: Record<string, T> | undefined,
   key: string,
@@ -368,8 +384,8 @@ function getOwnValue<T>(
  * Returns `'right'` when all non-null values in the column are numeric,
  * otherwise `'left'`.
  *
- * @param col - — Column key
- * @param data - — Data array to inspect
+ * @param col - Column key
+ * @param data - Data array to inspect
  * @returns Inferred alignment (`'left'` or `'right'`)
  */
 function inferAlignment(
@@ -379,6 +395,9 @@ function inferAlignment(
   return isColumnNumeric(col, data) ? 'right' : 'left'
 }
 
+/**
+ * Recognize empty or whitespace-only strings before numeric conversion.
+ */
 function isBlank(value: unknown) {
   return typeof value === 'string' && value.trim() === ''
 }
@@ -386,8 +405,8 @@ function isBlank(value: unknown) {
 /**
  * Check whether all non-null values in a column are numeric.
  *
- * @param col - — Column key
- * @param data - — Data array to inspect
+ * @param col - Column key
+ * @param data - Data array to inspect
  * @returns `true` if every non-null, non-empty value is a number or numeric string
  */
 function isColumnNumeric(
@@ -408,6 +427,10 @@ function isColumnNumeric(
   return hasNumeric
 }
 
+/**
+ * Convert a number or numeric string to a finite number.
+ * @returns Undefined for unsupported values and non-finite results.
+ */
 function numericValue(value: unknown) {
   const number = typeof value === 'string' ? Number(value) : value
   return typeof number === 'number' && Number.isFinite(number)

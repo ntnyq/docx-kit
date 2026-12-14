@@ -16,8 +16,14 @@ import type { DocxPlugin } from '@docxkit/core'
  * A valid plugin must be an object with a `name` string property
  * and a `render` function.
  *
- * @param value - — Value to check
+ * @param value - Value to check
  * @returns `true` if the value has a `name` string and `render` function
+ *
+ * @example
+ *
+ * ```typescript
+ * console.log(isDocxPlugin({ name: 'spacer', render: () => [] })) // true
+ * ```
  */
 export function isDocxPlugin(value: unknown): value is DocxPlugin {
   return (
@@ -31,6 +37,19 @@ export function isDocxPlugin(value: unknown): value is DocxPlugin {
 /**
  * Resolve the shared module contract: a default instance/factory, a matching
  * named export, or a single unambiguous named instance/factory (legacy scaffold).
+ *
+ * @param module - Imported namespace, plugin instance or factory.
+ * @param source - Module location used in failure messages.
+ * @param name - Manifest name to check when no default export is present.
+ * @returns The plugin instance after awaiting a factory when necessary.
+ *
+ * @example
+ *
+ * ```typescript
+ * const module = { default: () => ({ name: 'spacer', render: () => [] }) }
+ * const plugin = await resolvePluginExport(module, './spacer.js')
+ * console.log(plugin.name) // 'spacer'
+ * ```
  */
 export async function resolvePluginExport(
   module: unknown,

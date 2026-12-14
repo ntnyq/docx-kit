@@ -22,6 +22,9 @@ vi.mock('docx', async () => {
   }
 })
 
+/**
+ * Placeholder document passed through to the mocked packer.
+ */
 // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 const mockDoc = {} as Document
 

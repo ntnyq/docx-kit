@@ -6,28 +6,73 @@ import {
 } from '@docxkit/ai'
 import { referenceStyleSchemas, STYLE_RULE_SCHEMA } from './styles'
 
+/**
+ * Validation rules for one kind of document node.
+ */
 export interface BlockNodeDefinition {
+  /**
+   * Field constraints indexed by property name.
+   */
   fields: Record<string, SchemaFieldRule>
+  /**
+   * Alternative fields of which at least one must contain a non-empty string.
+   */
   requireOneOf?: readonly string[]
 }
 
+/**
+ * Child collection shapes used when descending into nested nodes.
+ */
 export type NodeCollectionKind =
   'block' | 'inline' | 'listItem' | 'math' | 'paragraph' | 'tableRow' | 'text'
 
+/**
+ * Runtime value categories recognized by the schema validator.
+ */
 export type SchemaFieldKind =
   'array' | 'boolean' | 'number' | 'object' | 'string' | 'unknown'
 
+/**
+ * Constraints shared by runtime checks and generated JSON Schema.
+ */
 export interface SchemaFieldRule {
+  /**
+   * Expected value category, with unknown accepting arbitrary values.
+   */
   kind: SchemaFieldKind
+  /**
+   * Permitted literal values.
+   */
   enum?: readonly (number | string)[]
+  /**
+   * Require an integer for this numeric field.
+   */
   integer?: boolean
+  /**
+   * Validation rules for the members of an array.
+   */
   items?: NodeCollectionKind
+  /**
+   * Inclusive upper numeric bound.
+   */
   maximum?: number
+  /**
+   * Inclusive lower numeric bound.
+   */
   minimum?: number
+  /**
+   * Require at least one character or array element.
+   */
   nonEmpty?: boolean
+  /**
+   * Require the property to be present on the node.
+   */
   required?: boolean
 }
 
+/**
+ * Describe an array with optional checks for nested items.
+ */
 const array = (
   required = false,
   items?: NodeCollectionKind,
@@ -36,21 +81,33 @@ const array = (
   kind: 'array',
   required,
 })
+/**
+ * Build a numeric rule with optional range and integer checks.
+ */
 const number = (
   options: Omit<SchemaFieldRule, 'kind'> = {},
 ): SchemaFieldRule => ({
   kind: 'number',
   ...options,
 })
+/**
+ * Require an object value when the field is present.
+ */
 const object = (required = false): SchemaFieldRule => ({
   kind: 'object',
   required,
 })
+/**
+ * Require non-empty text for mandatory string fields.
+ */
 const string = (required = false): SchemaFieldRule => ({
   kind: 'string',
   nonEmpty: required,
   required,
 })
+/**
+ * Check presence without constraining the value type.
+ */
 const unknown = (required = false): SchemaFieldRule => ({
   kind: 'unknown',
   required,
@@ -62,12 +119,27 @@ const unknown = (required = false): SchemaFieldRule => ({
  * MCP validation and the exposed JSON Schema are both generated from this map.
  */
 export const BLOCK_NODE_DEFINITIONS = {
+  /**
+   * Break advancing to the next column.
+   */
   columnBreak: { fields: {} },
+  /**
+   * Break advancing to a new page.
+   */
   pageBreak: { fields: {} },
+  /**
+   * Horizontal divider.
+   */
   thematicBreak: { fields: {} },
+  /**
+   * Named range for links and references.
+   */
   bookmark: {
     fields: { children: array(true, 'text'), name: string(true) },
   },
+  /**
+   * Unordered list with a bullet marker.
+   */
   bulletList: {
     fields: {
       bullet: string(),
@@ -75,6 +147,9 @@ export const BLOCK_NODE_DEFINITIONS = {
       level: number({ integer: true, maximum: 8, minimum: 0 }),
     },
   },
+  /**
+   * Word checkbox control.
+   */
   checkbox: {
     fields: {
       alias: string(),
@@ -84,6 +159,9 @@ export const BLOCK_NODE_DEFINITIONS = {
       uncheckedState: object(),
     },
   },
+  /**
+   * Annotated range with a separate comment body.
+   */
   comment: {
     fields: {
       author: string(true),
@@ -93,6 +171,9 @@ export const BLOCK_NODE_DEFINITIONS = {
       initials: string(),
     },
   },
+  /**
+   * Text marked as deleted in tracked changes.
+   */
   deletedText: {
     fields: {
       author: string(true),
@@ -101,9 +182,15 @@ export const BLOCK_NODE_DEFINITIONS = {
       revisionId: number({ integer: true, minimum: 0, required: true }),
     },
   },
+  /**
+   * Reference to a footnote body.
+   */
   footnote: {
     fields: { content: array(true, 'paragraph') },
   },
+  /**
+   * Paragraph with a heading level.
+   */
   heading: {
     fields: {
       text: string(true),
@@ -114,6 +201,9 @@ export const BLOCK_NODE_DEFINITIONS = {
       }),
     },
   },
+  /**
+   * Link to a bookmark or external address.
+   */
   hyperlink: {
     requireOneOf: ['anchor', 'url'],
     fields: {
@@ -122,6 +212,9 @@ export const BLOCK_NODE_DEFINITIONS = {
       url: string(),
     },
   },
+  /**
+   * Embedded image.
+   */
   image: {
     fields: {
       alt: string(),
@@ -135,6 +228,9 @@ export const BLOCK_NODE_DEFINITIONS = {
       },
     },
   },
+  /**
+   * Text marked as inserted in tracked changes.
+   */
   insertedText: {
     fields: {
       author: string(true),
@@ -143,9 +239,15 @@ export const BLOCK_NODE_DEFINITIONS = {
       revisionId: number({ integer: true, minimum: 0, required: true }),
     },
   },
+  /**
+   * Office Math expression.
+   */
   math: {
     fields: { children: array(true, 'math') },
   },
+  /**
+   * Ordered list with numbering levels.
+   */
   numberedList: {
     fields: {
       items: array(true, 'listItem'),
@@ -163,15 +265,27 @@ export const BLOCK_NODE_DEFINITIONS = {
       },
     },
   },
+  /**
+   * Paragraph containing text or inline content.
+   */
   paragraph: {
     fields: { children: array(false, 'inline'), text: string() },
   },
+  /**
+   * Invocation of a registered plugin.
+   */
   plugin: {
     fields: { name: string(true), options: unknown(true) },
   },
+  /**
+   * Boundary between document sections.
+   */
   sectionBreak: {
     fields: { config: object() },
   },
+  /**
+   * Tabular data with column definitions.
+   */
   table: {
     fields: {
       columns: { kind: 'array', nonEmpty: true, required: true },
@@ -180,6 +294,9 @@ export const BLOCK_NODE_DEFINITIONS = {
       striped: { kind: 'boolean' },
     },
   },
+  /**
+   * Positioned text container.
+   */
   textBox: {
     fields: {
       box: object(true),
@@ -189,6 +306,9 @@ export const BLOCK_NODE_DEFINITIONS = {
   },
 } as const satisfies Record<string, BlockNodeDefinition>
 
+/**
+ * Discriminators shared by block validation and schema generation.
+ */
 export type BlockNodeType = keyof typeof BLOCK_NODE_DEFINITIONS
 
 /**
@@ -197,6 +317,9 @@ export type BlockNodeType = keyof typeof BLOCK_NODE_DEFINITIONS
 export const TEXT_NODE_DEFINITION: BlockNodeDefinition = {
   fields: { text: { kind: 'string', required: true } },
 }
+/**
+ * Rules for structured list items with inline children and nesting levels.
+ */
 export const LIST_ITEM_DEFINITION: BlockNodeDefinition = {
   fields: {
     children: array(false, 'inline'),
@@ -204,6 +327,9 @@ export const LIST_ITEM_DEFINITION: BlockNodeDefinition = {
     text: string(),
   },
 }
+/**
+ * Node types accepted inside inline content collections.
+ */
 export const INLINE_NODE_TYPES = [
   'bookmark',
   'checkbox',
@@ -215,6 +341,9 @@ export const INLINE_NODE_TYPES = [
   'insertedText',
   'math',
 ] as const satisfies readonly BlockNodeType[]
+/**
+ * Recursive field definitions for Office Math expressions.
+ */
 export const MATH_NODE_DEFINITIONS: Record<string, BlockNodeDefinition> = {
   text: TEXT_NODE_DEFINITION,
   fraction: {
@@ -252,16 +381,42 @@ export const MATH_NODE_DEFINITIONS: Record<string, BlockNodeDefinition> = {
   },
 }
 
+/**
+ * Stable list of supported block discriminators.
+ */
 export const BLOCK_NODE_TYPES = Object.freeze(
   Object.keys(BLOCK_NODE_DEFINITIONS) as BlockNodeType[],
 )
 
+/**
+ * Generate the schema alternatives for the document content array.
+ *
+ * @returns One schema alternative for each supported block type.
+ *
+ * @example
+ *
+ * ```typescript
+ * const content = { type: 'array', items: { oneOf: buildBlockNodeJsonSchemas() } }
+ * ```
+ */
 export function buildBlockNodeJsonSchemas(): Record<string, unknown>[] {
   return BLOCK_NODE_TYPES.map(type =>
     buildNodeJsonSchema(BLOCK_NODE_DEFINITIONS[type], type),
   )
 }
 
+/**
+ * Build reusable definitions for inline nodes, lists and recursive expressions.
+ *
+ * @returns Named schemas for referencing child collections.
+ *
+ * @example
+ *
+ * ```typescript
+ * const definitions = buildNestedNodeJsonSchemas()
+ * console.log('inlineNode' in definitions) // true
+ * ```
+ */
 export function buildNestedNodeJsonSchemas(): Record<string, unknown> {
   const text = buildNodeJsonSchema(TEXT_NODE_DEFINITION, 'text')
   return {
@@ -291,6 +446,9 @@ export function buildNestedNodeJsonSchemas(): Record<string, unknown> {
   }
 }
 
+/**
+ * Combine field constraints with type-specific style and layout rules.
+ */
 function buildNodeJsonSchema(
   definition: BlockNodeDefinition,
   type?: string,
@@ -357,6 +515,9 @@ function buildNodeJsonSchema(
   return referenceStyleSchemas(schema)
 }
 
+/**
+ * Translate one field rule into its JSON Schema constraints.
+ */
 function fieldRuleToJsonSchema(rule: SchemaFieldRule): Record<string, unknown> {
   if (rule.kind === 'unknown') {
     return {}

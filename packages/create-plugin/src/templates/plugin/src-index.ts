@@ -9,7 +9,14 @@ import { toIdentifier, toPascalCase } from './naming'
 /**
  * Render the plugin source entry file.
  *
- * @param pluginName - — The plugin name (e.g. `chart`)
+ * @param pluginName - The plugin name (e.g. `chart`)
+ * @returns TypeScript source for the plugin entry.
+ *
+ * @example
+ *
+ * ```typescript
+ * const source = renderPluginSource('sales-chart')
+ * ```
  */
 export function renderPluginSource(pluginName: string): string {
   const identifier = toIdentifier(pluginName)

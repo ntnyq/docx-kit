@@ -50,7 +50,8 @@ export interface InvoiceParams {
    */
   issuerAddress?: string
   /**
-   * Tax rate percentage (e.g. 0.08 for 8%).
+   * Tax as a fraction of the subtotal (e.g. 0.08 for 8%).
+   * @default 0
    */
   taxRate?: number
   /**
@@ -72,13 +73,31 @@ export interface InvoiceParams {
   }[]
 }
 
+/**
+ * Formatted values for one invoice table row.
+ */
 interface InvoiceTableRow extends Record<string, string> {
+  /**
+   * Line total rounded to cents.
+   */
   amount: string
+  /**
+   * Product or service being billed.
+   */
   description: string
+  /**
+   * Quantity converted to display text.
+   */
   quantity: string
+  /**
+   * Formatted price per unit.
+   */
   unitPrice: string
 }
 
+/**
+ * Prompt describing the document structure for an itemized invoice.
+ */
 const systemPrompt = `You are a professional document generator. Generate a docx-kit JSON schema for an invoice document.
 
 The invoice should include:
@@ -97,6 +116,9 @@ Use the following docx-kit node types:
 Make sure all monetary values are formatted consistently.
 `
 
+/**
+ * Input fields and validation rules for an itemized invoice.
+ */
 const schema: AiTemplateSchema = {
   description: 'Professional invoice with itemized charges, tax, and totals',
   title: 'InvoiceParams',
@@ -175,8 +197,20 @@ const schema: AiTemplateSchema = {
  * Produces a document with company header, client info,
  * invoice metadata, itemized charges table, and totals.
  *
- * @param params - — Invoice template parameters
+ * @param params - Invoice template parameters
  * @returns A DocxSchema ready for rendering
+ *
+ * @example
+ *
+ * ```typescript
+ * import { invoiceTemplate } from '@docxkit/ai'
+ *
+ * const schema = invoiceTemplate.generate({
+ *   issuerName: 'Studio', clientName: 'Museum', invoiceNumber: 'INV-1',
+ *   items: [{ description: 'Prints', quantity: 2, unitPrice: 15 }],
+ * })
+ * console.log(schema.content.length > 0) // true
+ * ```
  */
 function generate(params: InvoiceParams): DocxSchema {
   const errors = validateTemplateData(schema, params)
@@ -267,6 +301,9 @@ function generate(params: InvoiceParams): DocxSchema {
   }
 }
 
+/**
+ * Generate an itemized invoice from structured template data.
+ */
 export const invoiceTemplate: AiTemplate<InvoiceParams> = {
   description: 'Professional invoice with itemized charges, tax, and totals',
   generate,

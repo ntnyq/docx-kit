@@ -9,7 +9,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, meetingMinutesPlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(meetingMinutesPlugin())
  *   .plugin('meetingMinutes', {
  *     title: '项目周会纪要',
@@ -48,6 +50,9 @@ import type {
   TextStyleRule,
 } from '@docxkit/core'
 
+/**
+ * Agenda table headings in the same order as the rendered row fields.
+ */
 const AGENDA_COLUMNS = ['议题', '讨论', '决议', '负责人']
 
 /**
@@ -161,7 +166,21 @@ export interface MeetingMinutesStyles {
 /**
  * Create a MeetingMinutes plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'meetingMinutes'`
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, meetingMinutesPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(meetingMinutesPlugin())
+ *   .plugin('meetingMinutes', {
+ *     title: 'Planning', date: '2026-03-01', attendees: ['Ada'],
+ *     agenda: [{ topic: 'Schedule', discussion: 'Review milestones' }],
+ *   })
+ * ```
  */
 export function meetingMinutesPlugin(pluginConfig: MeetingMinutesConfig = {}) {
   return definePlugin<'meetingMinutes', MeetingMinutesOptions>({

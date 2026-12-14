@@ -46,7 +46,7 @@ import type { FileChild, ISectionOptions, Paragraph, Table } from 'docx'
 /**
  * Options for compiling a full document.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface CompileDocumentOptions<
   TStyles extends StyleSheet = StyleSheet,
@@ -81,7 +81,7 @@ type PageSizeValue = PageConfig['size']
  * Creates a fresh {@link CompilationSession} per call to scope numbering
  * state to this compilation. Uses the node registry for dispatch.
  *
- * @param options - — Compilation options with config, nodes, and plugins
+ * @param options - Compilation options with config, nodes, and plugins
  * @returns A `docx` `Document` ready for packaging
  *
  * @example
@@ -216,6 +216,9 @@ export async function compileDocument<TStyles extends StyleSheet>(
   })
 }
 
+/**
+ * Translate section column widths and gaps to twips.
+ */
 function compileColumns(config?: SectionColumnsConfig) {
   if (!config) {
     return undefined
@@ -323,6 +326,9 @@ async function compileHeaderFooterChildren<TStyles extends StyleSheet>(
 
 // ---------- Page / Section properties ----------
 
+/**
+ * Convert the line number offset to twips and retain the section restart policy.
+ */
 function compileLineNumbers(config?: SectionLineNumberConfig) {
   if (!config) {
     return undefined
@@ -338,6 +344,9 @@ function compileLineNumbers(config?: SectionLineNumberConfig) {
 
 // ---------- Header / Footer (deduplicated) ----------
 
+/**
+ * Compile each configured page edge and its placement options.
+ */
 function compilePageBorders(config?: PageBorderConfig) {
   if (!config) {
     return undefined
@@ -385,6 +394,9 @@ function compilePageMargin(config?: PageConfig) {
   }
 }
 
+/**
+ * Compile comment and footnote bodies using the surrounding document session.
+ */
 async function compileReferenceParagraphs(
   content: (string | ParagraphNode)[],
   config: DocxKitConfig,
@@ -515,9 +527,21 @@ function mergePageConfig<TStyles extends StyleSheet>(
  * Page size presets in twips (width × height).
  */
 const PAGE_SIZE_PRESETS = {
+  /**
+   * ISO A3 in portrait orientation, in twips.
+   */
   A3: { height: 23811, width: 16838 },
+  /**
+   * ISO A4 in portrait orientation, in twips.
+   */
   A4: { height: 16838, width: 11906 },
+  /**
+   * US Legal paper, 8.5 by 14 inches in twips.
+   */
   Legal: { height: 20160, width: 12240 },
+  /**
+   * US Letter paper, 8.5 by 11 inches in twips.
+   */
   Letter: { height: 15840, width: 12240 },
 } as const
 

@@ -12,15 +12,33 @@ import { docxSchemaResource } from '../src/resources/schema'
 import { buildPluginHelp } from '../src/tools/getPluginHelp'
 import { validateSchema } from '../src/tools/validateSchema'
 
+/**
+ * Compiled MCP resource schema for comparison with the AI tool contract.
+ */
 const validateResource = new Ajv({ strict: false }).compile(
   docxSchemaResource.schema,
 )
+/**
+ * Parameter schema advertised for the AI document creation tool.
+ */
 const aiSchema = generateToolDefinitions().find(
   tool => tool.function.name === 'create_document',
 )?.function.parameters
+/**
+ * Validate the same plugin inputs against the AI contract.
+ */
 const validateAi = new Ajv({ strict: false }).compile(aiSchema ?? {})
+/**
+ * Valid callout options reused across part-style cases.
+ */
 const callout = { content: 'Message', title: 'Note', type: 'info' }
+/**
+ * Striped table fixture with two body rows.
+ */
 const table = { data: [{ score: 1 }, { score: 2 }], striped: true }
+/**
+ * Required invocation fields keyed by built-in plugin name.
+ */
 const requiredOptions: Record<string, object> = {
   badge: { text: 'New' },
   barcode: { text: '123' },
@@ -50,6 +68,9 @@ const requiredOptions: Record<string, object> = {
     to: { name: 'Buyer' },
   },
 }
+/**
+ * Wrap plugin options in a document node for schema validation.
+ */
 const node = (name: string, options: unknown) => ({
   name,
   options,

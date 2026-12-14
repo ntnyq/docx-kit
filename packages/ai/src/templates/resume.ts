@@ -78,6 +78,9 @@ export interface ResumeParams {
   }[]
 }
 
+/**
+ * Prompt describing the document structure for a résumé.
+ */
 const systemPrompt = `You are a professional document generator. Generate a docx-kit JSON schema for a resume/CV document.
 
 The resume should include:
@@ -96,6 +99,9 @@ Use the following docx-kit node types:
 Maintain a professional tone appropriate for the resume type.
 `
 
+/**
+ * Input fields and validation rules for a résumé.
+ */
 const schema: AiTemplateSchema = {
   description: 'Professional resume/CV with experience, education, and skills',
   title: 'ResumeParams',
@@ -146,6 +152,9 @@ const schema: AiTemplateSchema = {
   },
 }
 
+/**
+ * Format a date range, labeling a lone start or end date and omitting empty dates.
+ */
 function formatExperienceDates(startDate?: string, endDate?: string) {
   const start = startDate?.trim()
   const end = endDate?.trim()
@@ -164,8 +173,17 @@ function formatExperienceDates(startDate?: string, endDate?: string) {
  * Produces a document with name header, contact info,
  * summary, work experience, education, and skills sections.
  *
- * @param params - — Resume template parameters
+ * @param params - Resume template parameters
  * @returns A DocxSchema ready for rendering
+ *
+ * @example
+ *
+ * ```typescript
+ * import { resumeTemplate } from '@docxkit/ai'
+ *
+ * const schema = resumeTemplate.generate({ name: 'Ada', skills: ['TypeScript'] })
+ * console.log(schema.content.length > 0) // true
+ * ```
  */
 function generate(params: ResumeParams): DocxSchema {
   const content: BlockNode[] = [
@@ -245,6 +263,9 @@ function generate(params: ResumeParams): DocxSchema {
   }
 }
 
+/**
+ * Generate a résumé from structured template data.
+ */
 export const resumeTemplate: AiTemplate<ResumeParams> = {
   description: 'Professional resume/CV with experience, education, and skills',
   generate,

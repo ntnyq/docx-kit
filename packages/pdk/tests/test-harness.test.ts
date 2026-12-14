@@ -12,6 +12,9 @@ import {
 } from '../src/index'
 import type { DocxPlugin, ParagraphNode } from '@docxkit/core'
 
+/**
+ * Typed callout fixture for render and option inference checks.
+ */
 const callout = definePlugin<
   'callout',
   { content: string; type: 'info' | 'warning' }
@@ -19,6 +22,9 @@ const callout = definePlugin<
   name: 'callout',
   render: options => new Paragraph({ text: options.content }),
 })
+/**
+ * Single-paragraph plugin used for output assertions.
+ */
 const watermark = definePlugin<'watermark', { text: string }>({
   name: 'watermark',
   render: options => new Paragraph({ text: options.text }),

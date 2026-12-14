@@ -1,10 +1,20 @@
-/** Decimal representation of a validated, non-negative invoice input. */
+/**
+ * Decimal representation of a validated, non-negative invoice input.
+ */
 interface Decimal {
+  /**
+   * Integer digits of the amount before applying the decimal scale.
+   */
   coefficient: bigint
+  /**
+   * Power of ten by which to multiply the coefficient.
+   */
   exponent: number
 }
 
-/** Shared by the AI template and plugin. Round each line before summing. */
+/**
+ * Shared by the AI template and plugin. Round each line before summing.
+ */
 export function calculateInvoice(
   items: { quantity: number; unitPrice: number }[],
   taxRate = 0,
@@ -46,6 +56,9 @@ export function calculateInvoice(
   }
 }
 
+/**
+ * Split a non-negative number into decimal digits and a base-ten exponent.
+ */
 function decimal(value: number): Decimal {
   const [mantissa, exponent = '0'] = String(value).split('e')
   const [whole, fraction = ''] = mantissa.split('.')
@@ -55,7 +68,9 @@ function decimal(value: number): Decimal {
   }
 }
 
-/** Move the decimal point without converting through a binary float. */
+/**
+ * Move the decimal point without converting through a binary float.
+ */
 function formatDecimal(
   { coefficient, exponent }: Decimal,
   minimumFractionDigits: number,
@@ -73,6 +88,9 @@ function formatDecimal(
   return fraction ? `${integer}.${fraction}` : integer
 }
 
+/**
+ * Round a non-negative scaled coefficient to the nearest integer, with ties rounded up.
+ */
 function round(coefficient: bigint, exponent: number) {
   if (exponent >= 0) {
     return coefficient * 10n ** BigInt(exponent)

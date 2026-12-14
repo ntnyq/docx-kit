@@ -27,17 +27,30 @@ export interface FigureConfig {
  * Image input, format detection, dimensions, and path resolution follow ImageNode.
  */
 export interface FigureOptions {
+  /**
+   * Image bytes, data URL or source handled by the document image resolver.
+   */
   data: ImageNode['data']
   /**
-   * Alignment shared by the image, caption, and source. Defaults to center.
+   * Alignment shared by the image, caption, and source.
+   * @default "center"
    */
   alignment?: 'center' | 'left' | 'right'
+  /**
+   * Alternative text for the embedded image.
+   */
   alt?: string
   /**
    * Literal caption text; numbering and cross-references are not generated.
    */
   caption?: string
+  /**
+   * Display height using the document image sizing rules.
+   */
   height?: ImageNode['height']
+  /**
+   * Image format hint for the compiler.
+   */
   imageType?: ImageNode['imageType']
   /**
    * Literal source credit displayed below the caption, without a prefix.
@@ -47,6 +60,9 @@ export interface FigureOptions {
    * Per-part styles for this invocation.
    */
   styles?: FigureStyles
+  /**
+   * Display width using the document image sizing rules.
+   */
   width?: ImageNode['width']
 }
 
@@ -78,6 +94,20 @@ export interface FigureStyles {
 
 /**
  * Create a figure plugin that reuses the document's image compiler and resolver.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "figure".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, figurePlugin } from 'docx-kit'
+ *
+ * const image = await fetch('/sales.png').then(response => response.blob())
+ * const doc = createDocx()
+ *   .use(figurePlugin())
+ *   .plugin('figure', { data: image, caption: 'Figure 1. Sales' })
+ * ```
  */
 export function figurePlugin(pluginConfig: FigureConfig = {}) {
   return definePlugin<'figure', FigureOptions, Paragraph[]>({

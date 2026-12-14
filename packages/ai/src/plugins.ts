@@ -3,8 +3,17 @@
  * MCP integration tests so help stays aligned with the actual plugin contract.
  */
 interface BuiltinPluginGuide {
+  /**
+   * Short explanation of the output produced by the plugin.
+   */
   description: string
+  /**
+   * Runtime name used by plugin nodes.
+   */
   name: string
+  /**
+   * Sample invocation included in the schema guide.
+   */
   usageExample: string
 }
 
@@ -141,6 +150,9 @@ export const BUILTIN_PLUGIN_GUIDES: readonly BuiltinPluginGuide[] = [
   ),
 ] as const satisfies readonly BuiltinPluginGuide[]
 
+/**
+ * Pair a plugin name with its purpose and sample invocation.
+ */
 function entry(
   name: string,
   description: string,

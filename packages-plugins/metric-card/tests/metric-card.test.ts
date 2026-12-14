@@ -6,6 +6,9 @@ import { metricCardPlugin } from '../src'
 import type { PluginRenderContext } from '@docxkit/core'
 import type { MetricCardOptions } from '../src'
 
+/**
+ * Render the metric card fixture and extract the Word XML for assertions.
+ */
 async function renderXml(
   options: MetricCardOptions,
   context?: Partial<PluginRenderContext>,

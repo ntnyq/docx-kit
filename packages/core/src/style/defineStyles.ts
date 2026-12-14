@@ -6,11 +6,13 @@ import type { StyleSheet } from '@docxkit/types'
  *
  * `fontSize` defaults to pt when passed as a bare number.
  *
- * @param styles - — The stylesheet object
+ * @param styles - The stylesheet object
  * @returns The same stylesheet with `const` type inference
  *
  * @example
  * ```ts
+ * import { defineStyles } from '@docxkit/core'
+ *
  * const styles = defineStyles({
  *   title: { fontSize: 28, fontWeight: 'bold' },
  *   body:  { fontSize: 12, lineHeight: 1.5 },

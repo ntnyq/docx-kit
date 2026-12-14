@@ -20,11 +20,14 @@ import type {
  * Separated from `DocxBuilder` to keep the builder focused on content DSL
  * and output. Each registration pairs a plugin with its own setup task.
  *
- * @template TPlugins — Accumulated plugin registry (built via `.register()`)
+ * @template TPlugins - Accumulated plugin registry (built via `.register()`)
  */
 export class PluginManager<
   TPlugins extends PluginRegistry = Record<never, never>,
 > {
+  /**
+   * Plugins keyed by runtime name, with pending setup results retained for snapshots.
+   */
   private readonly registrations = new Map<
     string,
     {
@@ -41,6 +44,13 @@ export class PluginManager<
    * @param options - Options accepted by the selected plugin
    * @param style - Optional inline style overrides for this invocation
    * @returns A plugin invocation node without executing the plugin
+   *
+   * @example
+   *
+   * ```typescript
+   * const manager = new PluginManager().register({ name: 'spacer', render: () => [] })
+   * const node = manager.createNode('spacer', {}) // Deferred plugin invocation
+   * ```
    */
   createNode<TName extends string & keyof TPlugins>(
     name: TName,
@@ -62,7 +72,14 @@ export class PluginManager<
    * Emits a warning if a plugin with the same name was already registered,
    * helping developers catch accidental overwrites.
    *
+   * @param plugin - Plugin instance whose setup is tracked by subsequent snapshots.
    * @returns The manager with the new plugin type merged into `TPlugins`
+   *
+   * @example
+   *
+   * ```typescript
+   * const manager = new PluginManager().register({ name: 'spacer', render: () => [] })
+   * ```
    */
   register<TName extends string, TOptions>(
     plugin: DocxPlugin<TName, TOptions, unknown>,
@@ -84,6 +101,15 @@ export class PluginManager<
   /**
    * Capture current plugins and await only their setup tasks. Re-registering
    * a name cannot replace the plugin or the setup observed by an earlier export.
+   *
+   * @returns A map of the captured registrations once their setup tasks finish.
+   *
+   * @example
+   *
+   * ```typescript
+   * const manager = new PluginManager().register({ name: 'spacer', render: () => [] })
+   * console.log((await manager.snapshot()).has('spacer')) // true
+   * ```
    */
   async snapshot(): Promise<Map<string, DocxPlugin>> {
     const plugins = new Map<string, DocxPlugin>()

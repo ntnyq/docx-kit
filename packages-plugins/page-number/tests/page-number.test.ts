@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { pageNumberPlugin } from '../src'
 import type { PageNumberOptions } from '../src'
 
+/**
+ * Render page fields in a footer and extract the corresponding XML part.
+ */
 async function renderFooterXml(options: PageNumberOptions = {}) {
   const paragraph = pageNumberPlugin().render(
     options,

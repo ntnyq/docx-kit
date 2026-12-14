@@ -21,12 +21,15 @@ import type { MaybePromise } from './utility.js'
  *
  * @example
  * ```ts
- * // In your code (module augmentation):
+ * import type { BuiltinPluginMap } from '@docxkit/types'
+ *
  * declare module '@docxkit/types' {
  *   interface BuiltinPluginMap {
  *     myCustomPlugin: { text: string }
  *   }
  * }
+ *
+ * const options: BuiltinPluginMap['myCustomPlugin'] = { text: 'Hello' }
  * ```
  */
 export interface BuiltinPluginMap extends PluginRegistry {}
@@ -38,9 +41,9 @@ export interface BuiltinPluginMap extends PluginRegistry {}
  * and a required `render` function that receives user options
  * and a rendering context.
  *
- * @template TName — The plugin name (string literal type)
- * @template TOptions — The shape of the user-provided options
- * @template TRender — The render output type produced by the plugin
+ * @template TName - The plugin name (string literal type)
+ * @template TOptions - The shape of the user-provided options
+ * @template TRender - The render output type produced by the plugin
  */
 export interface DocxPlugin<
   TName extends string = string,
@@ -56,6 +59,15 @@ export interface DocxPlugin<
    *
    * @returns Nothing, or a promise that resolves when setup completes
    * @throws If plugin initialization fails; asynchronous failures reject the returned promise
+   *
+   * @example
+   *
+   * ```typescript
+   * import { definePlugin } from '@docxkit/core'
+   *
+   * const plugin = definePlugin({ name: 'demo', setup: () => console.log('Ready'), render: () => [] })
+   * await plugin.setup?.() // Logs 'Ready'
+   * ```
    */
   setup?: () => MaybePromise<void>
   /**
@@ -65,8 +77,17 @@ export interface DocxPlugin<
    * Use `context.compileNode()` to convert DSL nodes; strings, inline runs,
    * null, and nested arrays are not document blocks.
    *
-   * @param options - — User-provided plugin options
-   * @param context - — Rendering context with helper utilities
+   * @param options - User-provided plugin options
+   * @param context - Rendering context with helper utilities
+   *
+   * @example
+   *
+   * ```typescript
+   * import { badgePlugin } from '@docxkit/plugin-badge'
+   * import { createPluginTestContext } from '@docxkit/pdk'
+   *
+   * const block = await badgePlugin().render({ text: 'Ready' }, createPluginTestContext())
+   * ```
    */
   render: (
     options: TOptions,
@@ -103,12 +124,26 @@ export interface PluginRenderContext {
    * @param node - Child block node to compile with the current document context
    * @returns A promise that resolves to the compiled child output
    * @throws If the child node, its styles, images, or nested plugins cannot be compiled
+   *
+   * @example
+   *
+   * ```typescript
+   * import { definePlugin } from '@docxkit/core'
+   *
+   * const plugin = definePlugin({
+   *   name: 'divider',
+   *   render: (_, context) => context.compileNode({ type: 'thematicBreak' }),
+   * })
+   * ```
    */
   compileNode: (node: BlockNode) => Promise<unknown>
   /**
    * Utility helpers.
    */
   utils: {
+    /**
+     * Decode browser image inputs for use in docx image runs.
+     */
     image: {
       /**
        * Convert a Blob to raw image bytes.
@@ -118,7 +153,7 @@ export interface PluginRenderContext {
        */
       fromBlob: (blob: Blob) => Promise<Uint8Array>
       /**
-       * Decode a base64 data-URL to raw image bytes.
+       * Decode a base64 or percent-encoded data URL to raw image bytes.
        * Works in both browser and Node.js environments.
        */
       fromDataUrl: (dataUrl: string) => MaybePromise<Uint8Array>

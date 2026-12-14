@@ -4,6 +4,9 @@ import { BUILTIN_PLUGIN_CATALOG } from '../src/plugins/catalog'
 import { docxSchemaResource } from '../src/resources/schema'
 import { validateSchema } from '../src/tools/validateSchema'
 
+/**
+ * Validate fixtures directly against the published document resource.
+ */
 const validateJson = new Ajv({ allErrors: true, strict: false }).compile(
   docxSchemaResource.schema,
 )

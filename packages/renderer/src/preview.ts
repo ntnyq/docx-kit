@@ -15,10 +15,25 @@ import type { DocxInput, DocxPreview, DocxPreviewOptions } from './types'
  * Internal state of a preview instance.
  */
 interface PreviewState {
+  /**
+   * Controller for canceling the current render or fetch.
+   */
   activeController: AbortController | null
+  /**
+   * Input of the last successfully displayed document.
+   */
   currentInput: DocxInput | null
+  /**
+   * Whether the preview has been permanently disposed.
+   */
   destroyed: boolean
+  /**
+   * Release media resources owned by the displayed document.
+   */
   dispose: (() => void) | null
+  /**
+   * Generation counter used to discard stale asynchronous results.
+   */
   renderId: number
 }
 
@@ -36,9 +51,11 @@ interface PreviewState {
  *
  * @example Basic usage with a Blob
  * ```ts
+ * import { createDocxPreview } from '@docxkit/renderer'
+ *
  * const preview = createDocxPreview(document.getElementById('app')!)
  *
- * const blob = await doc.toBlob()
+ * const blob = await fetch('/report.docx').then(response => response.blob())
  * await preview.render(blob)
  *
  * // Later, clean up
@@ -47,12 +64,18 @@ interface PreviewState {
  *
  * @example URL input
  * ```ts
+ * import { createDocxPreview } from '@docxkit/renderer'
+ *
+ * const container = document.querySelector('main')!
  * const preview = createDocxPreview(container)
  * await preview.render('https://example.com/document.docx')
  * ```
  *
  * @example Microsoft renderer
  * ```ts
+ * import { createDocxPreview } from '@docxkit/renderer'
+ *
+ * const container = document.querySelector('main')!
  * const preview = createDocxPreview(container, { renderer: 'microsoft' })
  * await preview.render('https://example.com/document.docx')
  * ```

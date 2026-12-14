@@ -21,10 +21,25 @@ import type {
   TextStyleRule,
 } from '@docxkit/core'
 
+/**
+ * Fallback cell fills for each change category.
+ */
 const TYPE_COLORS = {
+  /**
+   * New functionality.
+   */
   added: 'E7F6EA',
+  /**
+   * Updates to existing behavior.
+   */
   changed: 'FFF4D6',
+  /**
+   * Corrections to previous releases.
+   */
   fixed: 'E8F1FB',
+  /**
+   * Removed functionality.
+   */
   removed: 'FDE7E9',
 } as const
 
@@ -38,19 +53,44 @@ export interface ChangelogConfig {
   styles?: ChangelogStyles
 }
 
+/**
+ * One versioned change in the release history.
+ */
 export interface ChangelogEntry {
+  /**
+   * Summary displayed in the change description column.
+   */
   changes: string
+  /**
+   * Release date as display text.
+   */
   date: string
+  /**
+   * Category used to label and shade the change.
+   */
   type: keyof typeof TYPE_COLORS
+  /**
+   * Release identifier displayed in the version column.
+   */
   version: string
 }
 
+/**
+ * Heading and rows for a release history table.
+ */
 export interface ChangelogOptions {
+  /**
+   * Changes in display order. An empty list displays a placeholder.
+   */
   entries: ChangelogEntry[]
   /**
    * Per-part styles for this invocation.
    */
   styles?: ChangelogStyles
+  /**
+   * Heading above the table.
+   * @default "Changelog"
+   */
   title?: string
 }
 
@@ -100,6 +140,24 @@ export interface ChangelogStyles {
   titleParagraph?: ParagraphStyleRule
 }
 
+/**
+ * Create a plugin that groups release details into a color-coded table.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "changelog".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, changelogPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(changelogPlugin())
+ *   .plugin('changelog', {
+ *     entries: [{ version: '1.0', date: '2026-06-01', type: 'added', changes: 'Export' }],
+ *   })
+ * ```
+ */
 export function changelogPlugin(pluginConfig: ChangelogConfig = {}) {
   return definePlugin<'changelog', ChangelogOptions>({
     name: 'changelog',

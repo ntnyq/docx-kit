@@ -88,7 +88,7 @@ const HALF_POINTS_PER_PX = POINTS_PER_PX * HALF_POINTS_PER_POINT // = 1.5
  *
  * Supports 1-value, 2-value, and 4-value shorthand.
  *
- * @param value - — Single number, unit string, or CSS shorthand
+ * @param value - Single number, unit string, or CSS shorthand
  * @returns `{ top, right, bottom, left }` values in twips, or `undefined`
  *
  * @example
@@ -139,6 +139,15 @@ export function parseShorthandTwip(
 
 /**
  * Convert a border length to eighth-points, retaining fractional-point precision.
+ *
+ * @param value - Absolute length or a numeric value in points.
+ * @returns Rounded eighths of a point, or undefined for an omitted length.
+ *
+ * @example
+ *
+ * ```typescript
+ * console.log(toPtEighth('1.5pt')) // 12
+ * ```
  */
 export function toPtEighth(
   value: number | string | undefined,
@@ -168,11 +177,13 @@ export function toPtEighth(
  *
  * Bare number is treated as **pt** (e.g. `12` → 24 half-points).
  *
- * @param value - — Number (pt) or unit string (`"12pt"`, `"16px"`, `"4mm"`, etc.)
+ * @param value - Number (pt) or unit string (`"12pt"`, `"16px"`, `"4mm"`, etc.)
  * @returns Half-point integer, or `undefined` if input is null/undefined
  *
  * @example
  * ```ts
+ * import { toPtHalf } from '@docxkit/core'
+ *
  * toPtHalf(12)        // 24   (12pt × 2)
  * toPtHalf('14pt')    // 28
  * toPtHalf('16px')    // 24   (16px ≈ 12pt)
@@ -222,7 +233,7 @@ export function toPtHalf(
  *
  * Bare number is treated as **px**.
  *
- * @param value - — Number (px) or unit string (`"100px"`, `"72pt"`, `"5cm"`, etc.)
+ * @param value - Number (px) or unit string (`"100px"`, `"72pt"`, `"5cm"`, etc.)
  * @returns Pixel integer, or `undefined` if input is null/undefined
  *
  * @example
@@ -272,7 +283,7 @@ export function toPx(value: number | string | undefined): number | undefined {
  * Used for spacing, indent, and margin values in Word OpenXML.
  * Bare number is treated as **pt**.
  *
- * @param value - — Number (pt) or unit string (`"10pt"`, `"12px"`, `"5mm"`, etc.)
+ * @param value - Number (pt) or unit string (`"10pt"`, `"12px"`, `"5mm"`, etc.)
  * @returns Twip integer, or `undefined` if input is null/undefined
  *
  * @example

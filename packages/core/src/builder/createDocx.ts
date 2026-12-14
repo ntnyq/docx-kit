@@ -20,7 +20,7 @@ import type { PluginLoader, PluginSource } from '../loader/PluginLoader'
  * ordered array of block nodes. This makes it easy to generate from
  * AI / LLMs or store as JSON.
  *
- * @template TStyles — The user's stylesheet type
+ * @template TStyles - The user's stylesheet type
  */
 export interface DocxSchema<TStyles extends StyleSheet = StyleSheet> {
   /**
@@ -40,6 +40,8 @@ export interface DocxSchema<TStyles extends StyleSheet = StyleSheet> {
    *
    * @example
    * ```ts
+   * import { qrcodePlugin, renderDocx } from 'docx-kit'
+   *
    * const doc = await renderDocx({
    *   styles: { p: { fontSize: 12 } },
    *   plugins: [
@@ -89,12 +91,12 @@ export interface RenderDocxOptions {
  * export method such as `.toBlob()`. The `docx-kit/node` entry installs
  * `.save()` for filesystem output.
  *
- * @param config - — Document configuration (page, styles, metadata, theme, defaults)
+ * @param config - Document configuration (page, styles, metadata, theme, defaults)
  * @returns A new `DocxBuilder` instance
  *
  * @example
  * ```ts
- * import { createDocx } from 'docx-kit/node'
+ * import { createDocx, defineStyles } from '@docxkit/core'
  *
  * const styles = defineStyles({
  *   title: { fontSize: 28, fontWeight: 'bold' },
@@ -107,10 +109,10 @@ export interface RenderDocxOptions {
  *   metadata: { title: 'Report', creator: 'docx-kit' },
  * })
  *
- * await doc
+ * const bytes = await doc
  *   .h1('Annual Report', { className: 'title' })
  *   .p('Lorem ipsum...', { className: 'body' })
- *   .save('report.docx')
+ *   .toUint8Array()
  * ```
  */
 export function createDocx<const TStyles extends StyleSheet = StyleSheet>(
@@ -127,12 +129,14 @@ export function createDocx<const TStyles extends StyleSheet = StyleSheet>(
  * Supports plugin registration via the `plugins` field.
  * Ideal for AI-driven document generation or API integrations.
  *
- * @param schema - — The `DocxSchema` object
+ * @param schema - The `DocxSchema` object
  * @param options - Plugin loading and image resolution adapters or disable flags
  * @returns A `DocxBuilder` instance (ready to export)
  *
  * @example
  * ```ts
+ * import { qrcodePlugin, renderDocx } from 'docx-kit'
+ *
  * // Without plugins
  * const doc = await renderDocx({
  *   page: { size: 'A4', margin: '20mm' },

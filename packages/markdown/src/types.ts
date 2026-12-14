@@ -19,7 +19,8 @@ export interface MarkdownBlockContext {
  */
 export interface MarkdownOptions {
   /**
-   * Treat soft line endings as hard breaks. Defaults to false.
+   * Treat soft line endings as hard breaks.
+   * @default false
    */
   breaks?: boolean
   /**
@@ -28,7 +29,7 @@ export interface MarkdownOptions {
   classNames?: Partial<Record<MarkdownStyleTarget, string | string[]>>
   /**
    * Enable GitHub Flavored Markdown tables, tasks, and strikethrough.
-   * Defaults to true.
+   * @default true
    */
   gfm?: boolean
   /**
@@ -38,6 +39,17 @@ export interface MarkdownOptions {
   /**
    * Replace or adjust converted blocks, for example to invoke a custom plugin.
    * Runs from inner blocks to outer blocks; returning [] omits the block.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { markdownToNodes } from '@docxkit/markdown'
+   *
+   * const nodes = markdownToNodes('---', {
+   *   transform: (blocks, token) => token.type === 'hr' ? [] : blocks,
+   * })
+   * console.log(nodes.length) // 0
+   * ```
    */
   transform?: (nodes: BlockNode[], context: MarkdownBlockContext) => BlockNode[]
 }

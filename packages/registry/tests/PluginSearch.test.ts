@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getPlugin, searchPlugins } from '../src/PluginSearch'
 
 // Mock global fetch
+/**
+ * Fetch stub for npm search and metadata responses.
+ */
 const mockFetch = vi.fn()
 vi.stubGlobal('fetch', mockFetch)
 

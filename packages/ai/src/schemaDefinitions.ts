@@ -7,6 +7,9 @@ import {
   UNIT_VALUE_SCHEMA,
 } from './styleSchema'
 
+/**
+ * Canonical schema fragments keyed by their draft-07 definition names.
+ */
 const SHARED_STYLE_SCHEMAS = {
   absoluteLength: ABSOLUTE_LENGTH_SCHEMA,
   cellStyle: CELL_STYLE_SCHEMA,
@@ -25,6 +28,9 @@ const SHARED_STYLE_SCHEMAS = {
   },
 }
 
+/**
+ * Lookup by object identity so only canonical fragments become references.
+ */
 const STYLE_REFERENCES = new Map<object, string>(
   Object.entries(SHARED_STYLE_SCHEMAS).map(([name, schema]) => [schema, name]),
 )
@@ -48,6 +54,18 @@ export const STYLE_SCHEMA_DEFINITIONS: Record<
  * Reference canonical style fragments without changing their public metadata.
  * Include STYLE_SCHEMA_DEFINITIONS in the containing document's definitions.
  * The root stays inline so this also compiles a standalone style/option schema.
+ *
+ * @param schema - Root schema containing canonical style fragments.
+ * @returns A copy with nested shared schemas replaced by local references.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { referenceStyleSchemas, STYLE_RULE_SCHEMA, STYLE_SCHEMA_DEFINITIONS } from '@docxkit/ai'
+ *
+ * const schema = referenceStyleSchemas({ properties: { style: STYLE_RULE_SCHEMA } })
+ * const documentSchema = { ...schema, definitions: STYLE_SCHEMA_DEFINITIONS }
+ * ```
  */
 export function referenceStyleSchemas(
   schema: Record<string, unknown>,
@@ -57,6 +75,9 @@ export function referenceStyleSchemas(
   )
 }
 
+/**
+ * Walk nested arrays and objects, replacing shared fragments with local references.
+ */
 function referenceValue(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(referenceValue)

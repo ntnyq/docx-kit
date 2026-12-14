@@ -3,8 +3,16 @@ import { CircleAlert, CircleCheck, CircleDot, LoaderCircle } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import type { VNode } from 'vue'
 
+/**
+ * Status announced by the workspace footer.
+ * @property label - Message announced when the workspace state changes.
+ * @property state - Selects the activity, error, unsaved-change or ready indicator.
+ */
 defineProps<{ label: string; state: 'busy' | 'dirty' | 'error' | 'ready' }>()
 defineSlots<{ default?: () => VNode[] }>()
+/**
+ * Active language code displayed alongside the editor encoding.
+ */
 const { locale } = useI18n()
 </script>
 

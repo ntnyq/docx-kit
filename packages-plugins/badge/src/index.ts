@@ -7,11 +7,29 @@ import { AlignmentType, Paragraph, ShadingType, TextRun } from 'docx'
 
 import type { ParagraphStyleRule, TextStyleRule } from '@docxkit/core'
 
+/**
+ * Fallback foreground and background colors for named badge variants.
+ */
 const BADGE_PRESETS = {
+  /**
+   * Errors or destructive actions.
+   */
   danger: { background: 'FDE7E9', foreground: 'C62828' },
+  /**
+   * Informational labels.
+   */
   info: { background: 'E8F1FB', foreground: '1F5AA6' },
+  /**
+   * Labels without a status.
+   */
   neutral: { background: 'EDEDED', foreground: '444444' },
+  /**
+   * Successful outcomes.
+   */
   success: { background: 'E7F6EA', foreground: '2E7D32' },
+  /**
+   * Conditions requiring attention.
+   */
   warning: { background: 'FFF4D6', foreground: '9A6700' },
 } as const
 
@@ -25,9 +43,21 @@ export interface BadgeConfig {
   styles?: BadgeStyles
 }
 
+/**
+ * Text and colors for a single shaded label.
+ */
 export interface BadgeOptions {
+  /**
+   * Label displayed inside the badge.
+   */
   text: string
+  /**
+   * Fill color overriding the theme surface and preset background.
+   */
   backgroundColor?: string
+  /**
+   * Named status preset or explicit text color.
+   */
   color?: string | keyof typeof BADGE_PRESETS
   /**
    * Per-part styles for this invocation.
@@ -49,6 +79,22 @@ export interface BadgeStyles {
   text?: TextStyleRule
 }
 
+/**
+ * Create a plugin that shades a text run with preset or custom badge colors.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "badge".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, badgePlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(badgePlugin())
+ *   .plugin('badge', { text: 'Approved', color: 'success' })
+ * ```
+ */
 export function badgePlugin(pluginConfig: BadgeConfig = {}) {
   return definePlugin<'badge', BadgeOptions>({
     name: 'badge',

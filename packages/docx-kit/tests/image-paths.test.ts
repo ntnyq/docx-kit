@@ -8,12 +8,18 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createDocx as createCoreDocx } from '../../core/src/builder/createDocx'
 import { createDocx, figurePlugin, renderDocx } from '../src/node'
 
+/**
+ * Small raster fixture written to test local image resolution.
+ */
 const png = Uint8Array.from(
   Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     'base64',
   ),
 )
+/**
+ * Directory removed after each filesystem test.
+ */
 let temporaryDirectory: string | undefined
 
 afterEach(async () => {

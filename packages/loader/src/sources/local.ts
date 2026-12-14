@@ -25,12 +25,19 @@ import type { ExternalPluginLoadOptions } from './options'
  * The browser and cross-platform entries validate the source origin
  * before passing an absolute module URL to this importer.
  *
- * @param path - — The file path to load
- * @param options - — Optional loading options
- * @param options.manifest - — Manifest resolved before importing code
- * @param options.authorizeManifest - — Pre-import manifest authorization
+ * @param path - The file path to load
+ * @param options - Optional loading options
+ * @param options.manifest - Manifest resolved before importing code
+ * @param options.authorizeManifest - Pre-import manifest authorization
  * @returns The loaded plugin and its manifest
  * @throws {DocxKitError} `PLUGIN_LOAD_FAILED` if import fails
+ *
+ * @example
+ *
+ * ```typescript
+ * const { plugin } = await loadLocalPlugin(new URL('./chart.js', import.meta.url).href)
+ * console.log(plugin.name)
+ * ```
  */
 export async function loadLocalPlugin(
   path: string,

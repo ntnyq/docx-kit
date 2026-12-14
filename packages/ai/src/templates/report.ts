@@ -49,6 +49,9 @@ export interface ReportParams {
   }[]
 }
 
+/**
+ * Prompt describing the document structure for a business report.
+ */
 const systemPrompt = `You are a professional document generator. Generate a docx-kit JSON schema for a business report document.
 
 The report should include:
@@ -66,6 +69,9 @@ Use the following docx-kit node types:
 Keep the content professional, concise, and well-structured.
 `
 
+/**
+ * Input fields and validation rules for a business report.
+ */
 const schema: AiTemplateSchema = {
   title: 'ReportParams',
   type: 'object',
@@ -105,8 +111,17 @@ const schema: AiTemplateSchema = {
  * Produces a document with a cover page, executive summary,
  * body sections with headings, and a conclusion.
  *
- * @param params - — Report template parameters
+ * @param params - Report template parameters
  * @returns A DocxSchema ready for rendering
+ *
+ * @example
+ *
+ * ```typescript
+ * import { reportTemplate } from '@docxkit/ai'
+ *
+ * const schema = reportTemplate.generate({ title: 'Quarterly results' })
+ * console.log(schema.content.length > 0) // true
+ * ```
  */
 function generate(params: ReportParams): DocxSchema {
   const content: BlockNode[] = [
@@ -152,6 +167,9 @@ function generate(params: ReportParams): DocxSchema {
   }
 }
 
+/**
+ * Generate a business report from structured template data.
+ */
 export const reportTemplate: AiTemplate<ReportParams> = {
   generate,
   name: 'report',

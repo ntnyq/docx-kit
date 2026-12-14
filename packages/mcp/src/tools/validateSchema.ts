@@ -27,12 +27,24 @@ import type {
   SchemaFieldRule,
 } from '../schema/blockNodes'
 
+/**
+ * Collect all document constraint failures in a single pass.
+ */
 const ajv = new Ajv({ allErrors: true })
+/**
+ * Compiled validator for document-level options.
+ */
 const validateOptions = ajv.compile(DOCUMENT_OPTIONS_SCHEMA)
+/**
+ * Check per-cell style hints on a table row.
+ */
 const validateRow = ajv.compile({
   ...STYLE_SCHEMA_DEFINITIONS.tableRowNode,
   definitions: STYLE_SCHEMA_DEFINITIONS,
 })
+/**
+ * Compiled layout checks indexed by the node discriminator.
+ */
 const layoutValidators = new Map(
   Object.entries(NODE_LAYOUT_SCHEMAS).map(([type, schema]) => [
     type,
@@ -101,8 +113,17 @@ export const validateSchemaToolDefinition = {
  * - Valid node types in content
  * - Required fields per node type
  *
- * @param schema - — The schema to validate
+ * @param schema - The schema to validate
  * @returns Validation result with errors
+ *
+ * @example
+ *
+ * ```typescript
+ * import { validateSchema } from '@docxkit/mcp'
+ *
+ * const result = validateSchema({ content: [{ type: 'pageBreak' }] })
+ * console.log(result.valid) // true
+ * ```
  */
 export function validateSchema(schema: unknown): ValidateSchemaOutput {
   const errors: ValidationError[] = []
@@ -176,22 +197,37 @@ export function validateSchema(schema: unknown): ValidateSchemaOutput {
   }
 }
 
+/**
+ * Select the indefinite article for a field type in a validation message.
+ */
 function article(kind: string): string {
   return kind === 'array' || kind === 'object' ? 'an' : 'a'
 }
 
+/**
+ * Escape a single JSON Pointer segment, encoding tildes before slashes.
+ */
 function escapePointer(value: string): string {
   return value.replaceAll('~', '~0').replaceAll('/', '~1')
 }
 
+/**
+ * Check for at least one character, including whitespace.
+ */
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0
 }
 
+/**
+ * Narrow a JSON value to a non-null object excluding arrays.
+ */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+/**
+ * Check the runtime value against its declared field category.
+ */
 function matchesKind(value: unknown, kind: SchemaFieldRule['kind']): boolean {
   switch (kind) {
     case 'array':
@@ -211,6 +247,9 @@ function matchesKind(value: unknown, kind: SchemaFieldRule['kind']): boolean {
   }
 }
 
+/**
+ * Validate nested elements according to their allowed collection kind and depth.
+ */
 function validateCollection(
   nodes: unknown[],
   kind: NodeCollectionKind,
@@ -218,6 +257,7 @@ function validateCollection(
   errors: ValidationError[],
   depth: number,
 ) {
+  // Bound recursion for deeply nested document content before visiting children.
   if (depth > 64) {
     errors.push({ message: 'Content nesting exceeds 64 levels', path })
     return
@@ -284,6 +324,9 @@ function validateCollection(
   }
 }
 
+/**
+ * Check required fields, alternatives and constraints from a node definition.
+ */
 function validateDefinition(
   node: Record<string, unknown>,
   definition: BlockNodeDefinition,
@@ -320,6 +363,9 @@ function validateDefinition(
   }
 }
 
+/**
+ * Apply scalar constraints and descend into typed array items.
+ */
 function validateField(
   value: unknown,
   field: string,
@@ -381,6 +427,9 @@ function validateField(
   }
 }
 
+/**
+ * Validate nested content in each header and footer variant.
+ */
 function validateHeaderFooters(
   config: unknown,
   path: string,
@@ -431,6 +480,9 @@ function validateHeaderFooters(
   }
 }
 
+/**
+ * Apply shared and node-specific checks at the supplied JSON Pointer.
+ */
 function validateNode(
   node: Record<string, unknown>,
   nodeType: BlockNodeType,
@@ -477,6 +529,9 @@ function validateNode(
   }
 }
 
+/**
+ * Check column objects and required text fields at their indexed paths.
+ */
 function validateTableColumns(
   value: unknown,
   path: string,

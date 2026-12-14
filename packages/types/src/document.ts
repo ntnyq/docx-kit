@@ -53,7 +53,7 @@ export interface DocumentMetadata {
  * Covers page setup, stylesheet, theme tokens, element defaults,
  * and document metadata.
  *
- * @template TStyles — The user's stylesheet type (inferred from `styles`).
+ * @template TStyles - The user's stylesheet type (inferred from `styles`).
  */
 export interface DocxKitConfig<TStyles extends StyleSheet = StyleSheet> {
   /**
@@ -117,6 +117,17 @@ export interface DocxKitConfig<TStyles extends StyleSheet = StyleSheet> {
   /**
    * Resolve image file paths to bytes. Installed automatically by docx-kit/node;
    * browser/core callers must opt into a resolver or supply bytes/data URLs.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx({
+   *   resolveImage: async source => (await fetch(source)).arrayBuffer(),
+   * })
+   * doc.image({ data: '/logo.png', width: 120 })
+   * ```
    */
   resolveImage?: (
     source: string,
@@ -428,6 +439,9 @@ export type SectionType =
  * Theme color palette — semantic color tokens referenced by name.
  */
 export interface ThemeColors {
+  /**
+   * Additional palette entries referenced by custom color tokens.
+   */
   [name: string]: string
 }
 
@@ -435,6 +449,9 @@ export interface ThemeColors {
  * Theme font tokens — semantic font family names.
  */
 export interface ThemeFonts {
+  /**
+   * Additional font families referenced by custom font tokens.
+   */
   [name: string]: string
 }
 

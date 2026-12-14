@@ -58,11 +58,23 @@ const PAGE_SCHEMA = {
   },
 }
 
+/**
+ * Object schema with addressable layout fields shared by document validators.
+ */
 interface LayoutSchema extends Record<string, unknown> {
+  /**
+   * Rules keyed by the document or node layout property.
+   */
   properties: Record<string, object>
+  /**
+   * Restrict layout settings to an object.
+   */
   type: 'object'
 }
 
+/**
+ * Layout fields accepted at the root of an AI-generated document.
+ */
 export const DOCUMENT_LAYOUT_SCHEMA: LayoutSchema = {
   type: 'object',
   properties: {
@@ -100,6 +112,9 @@ export const DOCUMENT_LAYOUT_SCHEMA: LayoutSchema = {
   },
 }
 
+/**
+ * Horizontal and vertical offsets expressed as absolute lengths.
+ */
 const offsets = { x: ABSOLUTE_LENGTH_SCHEMA, y: ABSOLUTE_LENGTH_SCHEMA }
 
 /**

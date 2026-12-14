@@ -7,6 +7,15 @@ import type { IStylesOptions } from 'docx'
  * Write native Word defaults so plugin output and newly typed text share the
  * document typography. Body indentation stays on body paragraphs, never on
  * table cells, captions, or other plugin paragraphs.
+ *
+ * @param config - Theme, text defaults and named heading styles.
+ * @returns Native Word defaults and heading definitions.
+ *
+ * @example
+ *
+ * ```typescript
+ * const styles = compileDocumentStyles({ defaults: { text: { fontSize: 12 } } })
+ * ```
  */
 export function compileDocumentStyles(config: DocxKitConfig): IStylesOptions {
   const theme = config.theme

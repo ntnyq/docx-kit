@@ -25,11 +25,21 @@ import type { ExternalPluginLoadOptions } from './options'
 /**
  * Load a plugin from a remote URL (browser).
  *
- * @param url - — The URL to load the plugin ES module from
- * @param options - — Optional loading options (manifest override)
- * @param options.manifest - — Pre-resolved manifest (avoids re-reading)
+ * @param url - The URL to load the plugin ES module from
+ * @param options - Optional loading options (manifest override)
+ * @param options.manifest - Pre-resolved manifest (avoids re-reading)
  * @returns The loaded plugin and optionally a manifest
  * @throws {DocxKitError} `PLUGIN_LOAD_FAILED` if import fails
+ *
+ * @example
+ *
+ * ```typescript
+ * import { loadUrlPlugin } from '@docxkit/loader/browser'
+ *
+ * const url = new URL('/plugins/chart.js', location.href)
+ * const { plugin } = await loadUrlPlugin(url.href)
+ * console.log(plugin.name)
+ * ```
  */
 export async function loadUrlPlugin(
   url: string,

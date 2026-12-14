@@ -8,7 +8,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, propertyTablePlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(propertyTablePlugin())
  *   .plugin('propertyTable', {
  *     items: [
@@ -48,7 +50,13 @@ import type {
  * A single key-value pair.
  */
 export interface PropertyItem {
+  /**
+   * Property label in the first column.
+   */
   key: string
+  /**
+   * Display text paired with the property label.
+   */
   value: string
 }
 
@@ -131,7 +139,18 @@ export interface PropertyTableStyles {
 /**
  * Create a PropertyTable plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'propertyTable'`
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, propertyTablePlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(propertyTablePlugin())
+ *   .plugin('propertyTable', { items: [{ key: 'Owner', value: 'Ada' }] })
+ * ```
  */
 export function propertyTablePlugin(pluginConfig: PropertyTableConfig = {}) {
   return definePlugin<'propertyTable', PropertyTableOptions>({

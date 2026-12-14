@@ -9,11 +9,18 @@ import { toIdentifier } from './naming'
 /**
  * Render a README.md for a docx-kit plugin.
  *
- * @param pluginName - — npm package name (e.g. `docx-kit-plugin-chart`)
- * @param shortName - — Plugin name without prefix (e.g. `chart`)
- * @param description - — Plugin description
- * @param author - — Author name
+ * @param pluginName - npm package name (e.g. `docx-kit-plugin-chart`)
+ * @param shortName - Plugin name without prefix (e.g. `chart`)
+ * @param description - Plugin description
+ * @param author - Author name
  * @param license - SPDX license selected for the package
+ * @returns Markdown for the generated README.
+ *
+ * @example
+ *
+ * ```typescript
+ * const readme = renderReadme('docx-kit-plugin-chart', 'chart')
+ * ```
  */
 export function renderReadme(
   pluginName: string,

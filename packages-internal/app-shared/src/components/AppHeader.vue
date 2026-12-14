@@ -20,28 +20,60 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 
-const props = defineProps<{ app: 'playground' | 'theme-studio' }>()
+/**
+ * Identifies the active editor so the header can link to its sibling.
+ */
+const props = defineProps<{
+  /**
+   * Current editor used to select the destination of the application switcher.
+   */
+  app: 'playground' | 'theme-studio'
+}>()
+/**
+ * Requests the help dialog from the active editor.
+ */
 const emit = defineEmits<{ help: [] }>()
+/**
+ * Current language and translations for the header menus.
+ */
 const { locale, t } = useI18n()
+/**
+ * Appearance preference shared across both editors.
+ */
 const { colorMode } = useAppPreferences()
+/**
+ * Supported locale codes paired with their native names.
+ */
 const languages = [
   { id: 'en-US', label: 'English' },
   { id: 'zh-CN', label: '简体中文' },
   { id: 'zh-TW', label: '繁體中文' },
 ]
+/**
+ * Color schemes with labels that follow the current locale.
+ */
 const modes = computed(() => [
   { icon: Sun, id: 'light' as const, label: t('light') },
   { icon: Moon, id: 'dark' as const, label: t('dark') },
   { icon: Monitor, id: 'auto' as const, label: t('system') },
 ])
+/**
+ * Localized documentation root, with English served at the site root.
+ */
 const documentationUrl = computed(
   () =>
     `https://docx-kit.ntnyq.dev/${locale.value === 'en-US' ? '' : `${locale.value}/`}`,
 )
+/**
+ * Link to the other editor with the current language preserved.
+ */
 const siblingUrl = computed(
   () =>
     `https://docx-kit-${props.app === 'playground' ? 'theme-studio' : 'playground'}.ntnyq.dev/?lang=${locale.value}`,
 )
+/**
+ * Product name displayed on the editor switcher.
+ */
 const siblingTitle = computed(() =>
   props.app === 'playground' ? 'Theme Studio' : 'Playground',
 )

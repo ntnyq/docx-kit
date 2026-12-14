@@ -35,6 +35,16 @@ export interface DocxPreview {
    * Clear the container (removes all child nodes and resets `currentInput`).
    *
    * Releases media URLs owned by the removed content. The instance can be reused.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createDocxPreview } from '@docxkit/renderer'
+   *
+   * const preview = createDocxPreview(document.querySelector('main')!)
+   * await preview.render('/report.docx')
+   * preview.clear() // Remove the document and keep the preview reusable
+   * ```
    */
   clear(): void
 
@@ -43,6 +53,16 @@ export interface DocxPreview {
    *
    * Idempotent. Clears content, revokes tracked object URLs, and marks the
    * instance as destroyed. After calling, the instance should not be used.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createDocxPreview } from '@docxkit/renderer'
+   *
+   * const preview = createDocxPreview(document.querySelector('main')!)
+   * await preview.render('/report.docx')
+   * preview.destroy() // Release resources when the view unmounts
+   * ```
    */
   destroy(): void
 
@@ -55,6 +75,15 @@ export interface DocxPreview {
    * @param input - The DOCX data to render
    * @throws {DocxKitError} with `PREVIEW_*` or `MICROSOFT_URL_REQUIRED` code on failure
    * @throws {Error} if called after {@link DocxPreview.destroy}
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createDocxPreview } from '@docxkit/renderer'
+   *
+   * const preview = createDocxPreview(document.querySelector('main')!)
+   * await preview.render('/report.docx') // Display the document
+   * ```
    */
   render(input: DocxInput): Promise<void>
 }
@@ -98,6 +127,7 @@ export interface DocxPreviewOptions extends Partial<DocxPreviewOptionsBase> {
   /**
    * Render embedded HTML chunks in inert, sandboxed iframes. Disabled by default.
    * Scripts, forms, same-origin access, and top-level navigation stay blocked.
+   * @default false
    */
   renderAltChunks?: boolean
 
@@ -105,6 +135,7 @@ export interface DocxPreviewOptions extends Partial<DocxPreviewOptionsBase> {
    * Which rendering backend to use.
    * - `'dom'` (default) — `docx-preview` renders to DOM elements
    * - `'microsoft'` — Embeds Microsoft Office Online via iframe (URL input only)
+   * @default 'dom'
    */
   renderer?: RendererKind
 }

@@ -1,16 +1,43 @@
+/**
+ * Word fields for the current page and total page count.
+ */
 type PageField = 'NUMPAGES' | 'PAGE'
 
+/**
+ * Numbering settings carried across a rendered section boundary.
+ */
 interface SectionNumbering {
+  /**
+   * Word numbering format, with decimal fallback.
+   */
   format?: string
+  /**
+   * Explicit first page number when the section restarts numbering.
+   */
   start?: number
 }
 
+/**
+ * Class prefix identifying placeholders for page fields.
+ */
 const FIELD_CLASS_PREFIX = 'docx-kit-page-field-'
+/**
+ * Class prefix marking section boundaries in the rendered DOM.
+ */
 const SECTION_END_PREFIX = 'docx-kit-section-end-'
 
 /**
  * Adapt complex PAGE/NUMPAGES fields and cached REF/PAGEREF hyperlinks.
  * Only the parsed preview tree changes; exported DOCX fields stay dynamic.
+ *
+ * @param document - Parsed document tree to annotate before rendering.
+ * @returns Numbering settings in section order.
+ *
+ * @example
+ *
+ * ```typescript
+ * const sections = preparePageFields({ parts: [] }) // No section markers
+ * ```
  */
 export function preparePageFields(document: unknown): SectionNumbering[] {
   const sections: SectionNumbering[] = []
@@ -43,6 +70,17 @@ export function preparePageFields(document: unknown): SectionNumbering[] {
 /**
  * Resolve fields after pagination, including repeated header/footer instances.
  * Values describe preview pages, whose pagination can differ from Word.
+ *
+ * @param container - Rendered page container.
+ * @param className - Page class supplied to the preview engine.
+ * @param sections - Number formats and restarts in document order.
+ *
+ * @example
+ *
+ * ```typescript
+ * const container = document.querySelector('main')!
+ * resolvePageFields(container, 'docx-kit-preview', [{ start: 3 }]) // Renumber from page 3
+ * ```
  */
 export function resolvePageFields(
   container: HTMLElement,
@@ -88,11 +126,17 @@ export function resolvePageFields(
   }
 }
 
+/**
+ * Append a marker without discarding existing node classes.
+ */
 function addClass(node: Record<string, unknown>, name: string) {
   node.className =
     `${typeof node.className === 'string' ? node.className : ''} ${name}`.trim()
 }
 
+/**
+ * Format alphabetic or Roman page numbers, falling back to decimal text.
+ */
 function formatPageNumber(value: number, format?: string) {
   // Bound the number of repeated characters for untrusted section metadata.
   if (value < 1 || value > 32_767) {
@@ -130,14 +174,23 @@ function formatPageNumber(value: number, format?: string) {
   return String(value)
 }
 
+/**
+ * Return only object children from the parsed document tree.
+ */
 function getChildren(node: Record<string, unknown>): Record<string, unknown>[] {
   return Array.isArray(node.children) ? node.children.filter(isRecord) : []
 }
 
+/**
+ * Narrow a parsed value to a non-null object before accessing adapter fields.
+ */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+/**
+ * Walk the parsed tree and prepare field runs for resolution after pagination.
+ */
 function prepareNode(node: Record<string, unknown>) {
   const children = getChildren(node)
   for (let index = 0; index < children.length; index++) {
@@ -227,6 +280,9 @@ function prepareNode(node: Record<string, unknown>) {
   }
 }
 
+/**
+ * Extract the page format and restart value from section properties.
+ */
 function readNumbering(props: unknown): SectionNumbering {
   if (!isRecord(props) || !isRecord(props.pageNumber)) {
     return {}

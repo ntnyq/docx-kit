@@ -9,6 +9,9 @@ import {
 } from '../../src/compiler/compileStyle'
 import type { BlockNode, DocxKitConfig, HighlightColor } from '@docxkit/types'
 
+/**
+ * Compile the fixture and open its DOCX archive for assertions across XML parts.
+ */
 async function renderPackage(nodes: BlockNode[], config: DocxKitConfig = {}) {
   const document = await compileDocument({ config, nodes, plugins: new Map() })
   const archive = await JSZip.loadAsync(await Packer.toBuffer(document))

@@ -19,6 +19,9 @@ import { resolveManifest } from './options'
 
 import type { DocxPlugin, PluginManifestAuthorizer } from '@docxkit/core'
 
+/**
+ * Authorization hook for manifests read from installed npm packages.
+ */
 export interface LoadNpmPluginOptions {
   /**
    * Authorize the parsed manifest before importing the package entry.
@@ -37,13 +40,22 @@ export interface LoadNpmPluginOptions {
  * reads the `docx-kit.plugin.json` manifest, validates it,
  * then dynamically imports the plugin module.
  *
- * @param packageName - — npm package name (e.g. `"docx-kit-chart"`)
- * @param options - — Optional loading controls
- * @param options.authorizeManifest - — Pre-import manifest authorization
+ * @param packageName - npm package name (e.g. `"docx-kit-chart"`)
+ * @param options - Optional loading controls
+ * @param options.authorizeManifest - Pre-import manifest authorization
  * @returns The loaded plugin and its manifest
  * @throws {DocxKitError} `MANIFEST_MISSING` if manifest is not found
  * @throws {DocxKitError} `MANIFEST_INVALID` if manifest validation fails
  * @throws {DocxKitError} `PLUGIN_LOAD_FAILED` if import fails
+ *
+ * @example
+ *
+ * ```typescript
+ * import { loadNpmPlugin } from '@docxkit/loader/node'
+ *
+ * const result = await loadNpmPlugin('docx-kit-plugin-chart')
+ * console.log(result.plugin.name) // Runtime name of the installed plugin
+ * ```
  */
 export async function loadNpmPlugin(
   packageName: string,
@@ -154,7 +166,7 @@ export async function loadNpmPlugin(
  * Starting from a resolved module path (file or directory), walks
  * up the directory tree looking for a `package.json` file.
  *
- * @param resolvedPath - — The resolved module file or directory path
+ * @param resolvedPath - The resolved module file or directory path
  * @returns The package root directory, or the original path if not found
  */
 function resolvePackageRoot(resolvedPath: string): string {

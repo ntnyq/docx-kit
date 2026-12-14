@@ -32,7 +32,7 @@ import type {
  *
  * Returns `undefined` if no borders are specified.
  *
- * @param style - — The resolved style rule
+ * @param style - The resolved style rule
  * @returns Border options for `docx` or `undefined`
  *
  * @example
@@ -64,6 +64,15 @@ export function compileBorder(style: CellStyleRule | ParagraphStyleRule) {
 
 /**
  * Compile a single border side into `docx` border options.
+ *
+ * @param rule - Stroke style, color and width for one edge.
+ * @returns Word border options with width in eighths of a point.
+ *
+ * @example
+ *
+ * ```typescript
+ * console.log(compileBorderRule({ width: '1pt' }).size) // 8
+ * ```
  */
 export function compileBorderRule(rule: NonNullable<DocxStyleRule['border']>) {
   return {
@@ -82,7 +91,7 @@ export function compileBorderRule(rule: NonNullable<DocxStyleRule['border']>) {
  * Applies sensible default cell padding (7 pt left/right, 4 pt top/bottom)
  * when no margins are explicitly set.
  *
- * @param style - — The resolved style rule
+ * @param style - The resolved style rule
  * @returns Options object suitable for `new TableCell(...)`
  *
  * @example
@@ -139,7 +148,7 @@ export function compileCellStyle(style: CellStyleRule) {
  * If the value is a percentage string (e.g. `"30%"`), returns
  * a percentage width config. Otherwise returns `undefined`.
  *
- * @param width - — Column width value
+ * @param width - Column width value
  * @returns Width config or `undefined`
  *
  * @example
@@ -169,6 +178,12 @@ export function compileColumnWidth(width: unknown) {
  *
  * @param style - Paragraph style containing border declarations
  * @returns Paragraph border options, or an empty object if no borders are configured
+ *
+ * @example
+ *
+ * ```typescript
+ * const options = compileParagraphBorder({ borderBottom: { width: 1 } }) // Bottom rule
+ * ```
  */
 export function compileParagraphBorder(style: ParagraphStyleRule) {
   const borders = compileBorder(style)
@@ -186,7 +201,7 @@ export function compileParagraphBorder(style: ParagraphStyleRule) {
  * Compile a `DocxStyleRule` into `docx` paragraph-level options
  * (alignment, indent, spacing).
  *
- * @param style - — The resolved style rule
+ * @param style - The resolved style rule
  * @returns Options object suitable for `new Paragraph(...)`
  *
  * @example
@@ -232,7 +247,7 @@ export function compileParagraphStyle(style: ParagraphStyleRule) {
  *
  * Also merges any passthrough properties from `style.docx`.
  *
- * @param style - — The resolved style rule
+ * @param style - The resolved style rule
  * @returns Options object suitable for `new TextRun(...)`
  *
  * @example

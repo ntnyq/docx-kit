@@ -8,6 +8,14 @@
 
 /**
  * Render a tsconfig.json for a docx-kit plugin project.
+ *
+ * @returns Serialized TypeScript project configuration.
+ *
+ * @example
+ *
+ * ```typescript
+ * const tsconfigJson = renderTsconfigJson()
+ * ```
  */
 export function renderTsconfigJson(): string {
   return JSON.stringify(

@@ -1,6 +1,9 @@
 import { createDocxKitError, validateManifest } from '@docxkit/core'
 import type { PluginManifest, PluginManifestAuthorizer } from '@docxkit/core'
 
+/**
+ * Manifest and authorization settings for an external module import.
+ */
 export interface ExternalPluginLoadOptions {
   /**
    * Manifest authorization callback supplied by PluginLoader.
@@ -14,6 +17,19 @@ export interface ExternalPluginLoadOptions {
   manifest?: unknown
 }
 
+/**
+ * Authorize or validate a supplied manifest before loading its module.
+ *
+ * @param options - Manifest data and optional pre-import authorization callback.
+ * @returns Null when both the manifest and the authorizer are absent.
+ * @throws If authorization is requested without a manifest.
+ *
+ * @example
+ *
+ * ```typescript
+ * console.log(await resolveManifest()) // null
+ * ```
+ */
 export async function resolveManifest(
   options?: ExternalPluginLoadOptions,
 ): Promise<PluginManifest | null> {

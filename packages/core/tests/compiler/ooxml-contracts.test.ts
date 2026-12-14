@@ -9,6 +9,9 @@ import type {
   TableNode,
 } from '@docxkit/types'
 
+/**
+ * Compile the fixture and open its DOCX archive for assertions across XML parts.
+ */
 async function renderPackage(
   nodes: BlockNode[],
   config: DocxKitConfig = {},

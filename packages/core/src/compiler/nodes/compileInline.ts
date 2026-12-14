@@ -47,6 +47,12 @@ import type { CompilationSession } from '../numbers'
  * @throws {Error} If a comment or footnote is compiled without a session
  * @throws {DocxKitError} If a node type, style reference, or image is invalid
  * @throws Propagates errors from nested inline compilers
+ *
+ * @example
+ *
+ * ```typescript
+ * const runs = await compileInlineNodes([{ type: 'text', text: 'Hello' }], {})
+ * ```
  */
 export async function compileInlineNodes<TStyles extends StyleSheet>(
   nodes: InlineNode<TStyles>[],
@@ -109,6 +115,9 @@ export async function compileInlineNodes<TStyles extends StyleSheet>(
   return compiled.flat()
 }
 
+/**
+ * Build an image run within a paragraph, using the resolved image size and style.
+ */
 async function compileInlineImage<TStyles extends StyleSheet>(
   node: ImageNode<TStyles>,
   config: DocxKitConfig<TStyles>,

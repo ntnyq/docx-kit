@@ -8,7 +8,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, calloutPlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(calloutPlugin())
  *   .plugin('callout', {
  *     type: 'warning',
@@ -74,19 +76,34 @@ export interface CalloutStyles {
   title?: TextStyleRule
 }
 
+/**
+ * Default callout fill and border colors by message severity.
+ */
 const CALLOUT_PRESETS = {
+  /**
+   * Error or critical notice.
+   */
   danger: {
     bg: 'FCE4D6',
     border: 'B91C1C',
   },
+  /**
+   * General information.
+   */
   info: {
     bg: 'D6E4F0',
     border: '4472C4',
   },
+  /**
+   * Successful outcome.
+   */
   success: {
     bg: 'E2F0D9',
     border: '2E7D32',
   },
+  /**
+   * Warning or precaution.
+   */
   warning: {
     bg: 'FFF2CC',
     border: '9A6700',
@@ -118,6 +135,7 @@ export interface CalloutOptions {
 /**
  * Create a Callout plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'callout'`
  *
  * @example

@@ -96,6 +96,18 @@ export const createDocxToolDefinition = {
  * @returns A promise that resolves to the absolute output path and byte size
  * @throws {Error} If the output escapes the configured directory, is a symbolic link, or lacks a `.docx` extension
  * @throws If plugin loading, document export, or filesystem operations fail
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocument } from '@docxkit/mcp'
+ *
+ * const file = await createDocument({
+ *   outputPath: 'report.docx',
+ *   schema: { content: [{ type: 'heading', level: 1, text: 'Report' }] },
+ * })
+ * console.log(file.filePath, file.size)
+ * ```
  */
 export async function createDocument(
   input: CreateDocumentInput,
@@ -146,6 +158,9 @@ export async function createDocument(
   }
 }
 
+/**
+ * Reject output targets outside the configured document directory.
+ */
 function assertInsideDirectory(directory: string, target: string) {
   const relativePath = path.relative(directory, target)
   if (

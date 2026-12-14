@@ -42,6 +42,12 @@ export interface NormalizedDocx {
  * @returns A `NormalizedDocx` containing the Blob
  * @throws {DocxKitError} `PREVIEW_INPUT_INVALID` for invalid inputs
  * @throws {DocxKitError} `PREVIEW_FETCH_FAILED` for fetch errors
+ *
+ * @example
+ *
+ * ```typescript
+ * const { blob } = await normalizeDocxInput('/report.docx') // Fetched DOCX bytes
+ * ```
  */
 export async function normalizeDocxInput(
   input: DocxInput,

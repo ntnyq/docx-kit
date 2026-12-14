@@ -20,8 +20,15 @@ import type { DocxTheme } from '@docxkit/types'
  * are left as-is (no error — styled text may use $ as a literal).
  *
  * @param value - Style or layout data to resolve tokens in
- * @param theme - — The theme to resolve against
+ * @param theme - The theme to resolve against
  * @returns Data with tokens replaced by their values, without mutating the input
+ *
+ * @example
+ *
+ * ```typescript
+ * const style = resolveThemeTokens({ color: '$colors.primary' }, { colors: { primary: '#123456' } })
+ * console.log(style.color) // '#123456'
+ * ```
  */
 export function resolveThemeTokens<T>(value: T, theme?: DocxTheme): T {
   if (!theme) {
@@ -31,6 +38,9 @@ export function resolveThemeTokens<T>(value: T, theme?: DocxTheme): T {
   return resolveTokenValue(value, theme) as T
 }
 
+/**
+ * Limit recursive token resolution to plain records so class instances stay intact.
+ */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object') {
     return false

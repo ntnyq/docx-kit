@@ -3,8 +3,16 @@ import { useAttrs } from 'vue'
 import { Button } from './ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
-defineProps<{ label: string }>()
+defineProps<{
+  /**
+   * Accessible button name and tooltip text.
+   */
+  label: string
+}>()
 defineOptions({ inheritAttrs: false })
+/**
+ * Forward listeners and attributes to the button inside the tooltip.
+ */
 const attrs = useAttrs()
 </script>
 

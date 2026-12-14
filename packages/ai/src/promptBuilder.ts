@@ -21,6 +21,15 @@ import type { AiTemplate } from './types'
  * @param documentType - The type of document to generate
  * @param userContext - Additional requirements from the user
  * @returns A complete prompt string
+ *
+ * @example
+ *
+ * ```typescript
+ * import { buildFreeformPrompt } from '@docxkit/ai'
+ *
+ * const prompt = buildFreeformPrompt('Agenda', 'Include a lunch break.')
+ * console.log(prompt.includes('Include a lunch break.')) // true
+ * ```
  */
 export function buildFreeformPrompt(
   documentType: string,
@@ -68,6 +77,15 @@ export function buildFreeformPrompt(
  * @param template - The AI template to build a prompt for
  * @param userContext - Additional context from the user
  * @returns A complete prompt string for LLM consumption
+ *
+ * @example
+ *
+ * ```typescript
+ * import { buildPrompt, reportTemplate } from '@docxkit/ai'
+ *
+ * const prompt = buildPrompt(reportTemplate, 'Summarize quarterly sales.')
+ * console.log(prompt.includes('Summarize quarterly sales.')) // true
+ * ```
  */
 export function buildPrompt<TParams extends object>(
   template: AiTemplate<TParams>,

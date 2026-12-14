@@ -9,10 +9,17 @@ import { DOCX_KIT_RANGE } from '../../version'
 /**
  * Render a `docx-kit.plugin.json` manifest file.
  *
- * @param pluginName - — The plugin's npm package name (e.g. `docx-kit-plugin-chart`)
- * @param version - — Initial version (default `0.1.0`)
- * @param docxKitRange - — docx-kit semver compatibility range
- * @param description - — Optional description
+ * @param pluginName - The plugin's npm package name (e.g. `docx-kit-plugin-chart`)
+ * @param version - Initial version (default `0.1.0`)
+ * @param docxKitRange - docx-kit semver compatibility range
+ * @param description - Optional description
+ * @returns Serialized plugin manifest JSON.
+ *
+ * @example
+ *
+ * ```typescript
+ * const manifestJson = renderManifest('docx-kit-plugin-chart')
+ * ```
  */
 export function renderManifest(
   pluginName: string,

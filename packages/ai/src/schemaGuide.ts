@@ -28,6 +28,15 @@ import type { GenerateToolDefinitionsOptions } from './types'
  * all available node types, plugins, and their options.
  *
  * @returns Schema guide text
+ *
+ * @example
+ *
+ * ```typescript
+ * import { generateSchemaGuide } from '@docxkit/ai'
+ *
+ * const instructions = generateSchemaGuide()
+ * console.log(instructions) // Document format and supported node types
+ * ```
  */
 export function generateSchemaGuide(): string {
   const parts = [
@@ -142,6 +151,15 @@ export function generateSchemaGuide(): string {
  *
  * @param options - Configuration for which tools to include
  * @returns Array of function/tool definition objects
+ *
+ * @example
+ *
+ * ```typescript
+ * import { generateToolDefinitions } from '@docxkit/ai'
+ *
+ * const tools = generateToolDefinitions()
+ * const create = tools.find(tool => tool.function.name === 'create_document')
+ * ```
  */
 export function generateToolDefinitions(
   options: GenerateToolDefinitionsOptions = {},

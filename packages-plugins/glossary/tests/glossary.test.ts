@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { glossaryPlugin } from '../src'
 import type { GlossaryOptions } from '../src'
 
+/**
+ * Render the glossary fixture and extract the Word XML for assertions.
+ */
 async function renderXml(options: GlossaryOptions) {
   const archive = await JSZip.loadAsync(
     await createDocx()

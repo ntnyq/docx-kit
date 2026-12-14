@@ -13,6 +13,9 @@ import { createDocx } from '../../src/builder/createDocx'
 import { definePlugin } from '../../src/builder/definePlugin'
 import { span } from '../../src/dsl/helpers'
 
+/**
+ * CommonJS copy of docx for testing blocks created by a different module instance.
+ */
 const common: typeof import('docx') = createRequire(import.meta.url)('docx')
 
 it.each([

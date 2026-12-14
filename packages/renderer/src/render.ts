@@ -24,6 +24,9 @@ import type { DocxInput, DocxPreviewOptions } from './types'
  * Default options for the DOM renderer.
  */
 const DEFAULT_OPTIONS = {
+  /**
+   * Default class name used to find pages in the rendered preview.
+   */
   className: 'docx-kit-preview',
 } as const
 
@@ -40,7 +43,17 @@ const DEFAULT_OPTIONS = {
  * @param input - The DOCX data to render
  * @param options - Preview configuration options
  * @param signal - Optional signal used to cancel URL fetches
+ * @returns A cleanup callback when the preview owns resources, otherwise no value.
  * @throws {DocxKitError} with `PREVIEW_*` or `MICROSOFT_URL_REQUIRED` code on failure
+ *
+ * @example
+ *
+ * ```typescript
+ * const container = document.querySelector('main')!
+ * const dispose = await renderDocxPreview(container, '/report.docx')
+ * // Release the document media on teardown.
+ * dispose?.()
+ * ```
  */
 export async function renderDocxPreview(
   container: HTMLElement,

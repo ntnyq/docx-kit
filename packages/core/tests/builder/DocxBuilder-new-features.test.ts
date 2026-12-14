@@ -6,6 +6,9 @@ import type {
   NumberedListNode,
 } from '@docxkit/types'
 
+/**
+ * Narrow serialized nodes before checking bullet options.
+ */
 function isBulletListNode(node: unknown): node is BulletListNode {
   return (
     typeof node === 'object'
@@ -14,6 +17,9 @@ function isBulletListNode(node: unknown): node is BulletListNode {
   )
 }
 
+/**
+ * Narrow serialized nodes before checking ordered list settings.
+ */
 function isNumberedListNode(node: unknown): node is NumberedListNode {
   return (
     typeof node === 'object'

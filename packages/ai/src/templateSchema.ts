@@ -4,13 +4,31 @@ import type { AiTemplateSchema } from './types'
  * A template input error, located by a JSON Pointer without echoing its value.
  */
 export interface TemplateValidationError {
+  /**
+   * Description of the violated template constraint.
+   */
   message: string
+  /**
+   * Slash-separated location of the invalid value, empty at the root.
+   */
   path: string
 }
 
 /**
  * Convert template field definitions to standard JSON Schema, moving required
  * markers onto their containing objects, including objects nested in arrays.
+ *
+ * @param schema - Template field or parameter tree to convert.
+ * @returns JSON Schema with required keys listed on their parent objects.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { toTemplateJsonSchema, reportTemplate } from '@docxkit/ai'
+ *
+ * const schema = toTemplateJsonSchema(reportTemplate.schema)
+ * console.log(schema.required) // ['title']
+ * ```
  */
 export function toTemplateJsonSchema(
   schema: AiTemplateSchema,
@@ -42,6 +60,19 @@ export function toTemplateJsonSchema(
 /**
  * Validate unknown template input before calling its typed generator.
  * Extra properties are allowed; declared properties and array items must match.
+ *
+ * @param schema - Parameter constraints of the selected template.
+ * @param value - Untrusted template input.
+ * @returns All violations by path, or an empty array for valid input.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { validateTemplateData, resumeTemplate } from '@docxkit/ai'
+ *
+ * const errors = validateTemplateData(resumeTemplate.schema, { name: 'Ada' })
+ * console.log(errors) // []
+ * ```
  */
 export function validateTemplateData(
   schema: AiTemplateSchema,
@@ -52,6 +83,9 @@ export function validateTemplateData(
   return errors
 }
 
+/**
+ * Walk the template data recursively and append each violation at its field or item path.
+ */
 function validateValue(
   schema: AiTemplateSchema,
   value: unknown,

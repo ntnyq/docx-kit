@@ -63,6 +63,12 @@ import type { CompilationSession } from '../numbers'
  * @param baseStyle - Optional inherited paragraph or cell text style
  * @returns A bookmark containing the compiled text runs
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
+ *
+ * @example
+ *
+ * ```typescript
+ * const target = compileBookmark({ type: 'bookmark', name: 'intro', children: ['Intro'] }, {})
+ * ```
  */
 export function compileBookmark<TStyles extends StyleSheet>(
   node: BookmarkNode<TStyles>,
@@ -91,6 +97,12 @@ export function compileBookmark<TStyles extends StyleSheet>(
  * @param baseStyle - Optional inherited paragraph or cell text style
  * @returns The checkbox control followed by its optional styled label
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
+ *
+ * @example
+ *
+ * ```typescript
+ * const runs = compileCheckbox({ type: 'checkbox', checked: true, label: 'Ready' }, {})
+ * ```
  */
 export function compileCheckbox<TStyles extends StyleSheet>(
   node: CheckboxNode<TStyles>,
@@ -136,6 +148,15 @@ export function compileCheckbox<TStyles extends StyleSheet>(
  * @returns A promise that resolves to the annotated content with comment range markers and a reference
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
  * @throws If nested inline content or image data cannot be compiled
+ *
+ * @example
+ *
+ * ```typescript
+ * import { CompilationSession } from '../numbers'
+ *
+ * const session = new CompilationSession()
+ * const runs = await compileComment({ type: 'comment', author: 'Ada', children: [], comment: ['Check total'] }, {}, session)
+ * ```
  */
 export async function compileComment<TStyles extends StyleSheet>(
   node: CommentNode<TStyles>,
@@ -173,6 +194,15 @@ export async function compileComment<TStyles extends StyleSheet>(
  * @param node - Footnote body to register
  * @param session - Compilation session tracking numbering, comments, and footnotes
  * @returns A footnote reference run linked to the registered body
+ *
+ * @example
+ *
+ * ```typescript
+ * import { CompilationSession } from '../numbers'
+ *
+ * const session = new CompilationSession()
+ * const reference = compileFootnote({ type: 'footnote', content: ['Source: annual report'] }, session)
+ * ```
  */
 export function compileFootnote<TStyles extends StyleSheet>(
   node: FootnoteNode<TStyles>,
@@ -187,6 +217,12 @@ export function compileFootnote<TStyles extends StyleSheet>(
  *
  * @param node - Structured math expression node
  * @returns An Office Math object containing the compiled expressions
+ *
+ * @example
+ *
+ * ```typescript
+ * const equation = compileMath({ type: 'math', children: [{ type: 'text', text: 'x' }] })
+ * ```
  */
 export function compileMath(node: MathNode) {
   return new DocxMath({ children: compileMathExpressions(node.children) })
@@ -202,6 +238,15 @@ export function compileMath(node: MathNode) {
  * @param session - Compilation session recording emitted revisions
  * @returns Tracked-revision text runs in the original child order
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
+ *
+ * @example
+ *
+ * ```typescript
+ * const runs = compileRevision({
+ *   type: 'insertedText', author: 'Ada', children: ['Added'],
+ *   date: '2026-01-01T00:00:00Z', revisionId: 1,
+ * }, {})
+ * ```
  */
 export function compileRevision<TStyles extends StyleSheet>(
   node: RevisionNode<TStyles>,
@@ -252,6 +297,15 @@ export function compileRevision<TStyles extends StyleSheet>(
  * @returns A promise that resolves to a paragraph containing the DrawingML text box
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
  * @throws If nested inline content or image data cannot be compiled
+ *
+ * @example
+ *
+ * ```typescript
+ * import { CompilationSession } from '../numbers'
+ *
+ * const session = new CompilationSession()
+ * const box = await compileTextBox({ type: 'textBox', box: { width: 120 }, text: 'Note' }, {}, session)
+ * ```
  */
 export async function compileTextBox<TStyles extends StyleSheet>(
   node: TextBoxNode<TStyles>,
@@ -309,6 +363,12 @@ export async function compileTextBox<TStyles extends StyleSheet>(
  * @param config - Document configuration providing default styles, classes, and theme tokens
  * @returns An empty paragraph with the resolved horizontal rule border
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
+ *
+ * @example
+ *
+ * ```typescript
+ * const rule = compileThematicBreak({ type: 'thematicBreak' }, {})
+ * ```
  */
 export function compileThematicBreak<TStyles extends StyleSheet>(
   node: ThematicBreakNode<TStyles>,
@@ -334,6 +394,9 @@ export function compileThematicBreak<TStyles extends StyleSheet>(
   })
 }
 
+/**
+ * Translate one expression to Office Math, flattening scripts with no indices.
+ */
 function compileMathExpression(
   expression: MathExpression,
 ): MathComponent | MathComponent[] {
@@ -404,12 +467,18 @@ function compileMathExpression(
   }
 }
 
+/**
+ * Compile nested expressions in order and flatten multi-run results.
+ */
 function compileMathExpressions(
   expressions: MathExpression[],
 ): MathComponent[] {
   return expressions.flatMap(compileMathExpression)
 }
 
+/**
+ * Create text runs with inherited styling and per-child overrides.
+ */
 function compileStyledText<TStyles extends StyleSheet>(
   children: (string | TextNode<TStyles>)[],
   config: DocxKitConfig<TStyles>,
@@ -432,6 +501,9 @@ function compileStyledText<TStyles extends StyleSheet>(
   })
 }
 
+/**
+ * Resolve text box offsets relative to the configured anchor.
+ */
 function compileTextBoxFloating(
   box: TextBoxNode['box'],
 ): IFloating | undefined {
@@ -460,11 +532,17 @@ function compileTextBoxFloating(
   }
 }
 
+/**
+ * Convert to English Metric Units at 9,525 EMUs per 96 dpi pixel.
+ */
 function toEmu(value: AbsoluteLength | undefined): number | undefined {
   const pixels = toTextBoxPx(value)
   return pixels === undefined ? undefined : Math.round(pixels * 9525)
 }
 
+/**
+ * Convert text box dimensions to pixels, interpreting bare numbers as points.
+ */
 function toTextBoxPx(value: AbsoluteLength | undefined): number | undefined {
   // Text-box lengths historically interpret bare numbers as points, while
   // the shared image conversion interprets them as pixels.

@@ -6,12 +6,6 @@
  * and will render the current page number.
  *
  * @module plugins/page-number
- *
- * @example
- * ```ts
- * const pn = doc.plugin('pageNumber', { format: 'roman' })
- * doc.section({ footers: { default: [pn] } })
- * ```
  */
 
 import { createPluginStyle, definePlugin } from '@docxkit/core'
@@ -71,16 +65,20 @@ export interface PageNumberStyles {
 /**
  * Create a Page Number plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'pageNumber'`
  *
  * @example
  * ```ts
  * import { createDocx, pageNumberPlugin } from 'docx-kit'
  *
- * const doc = createDocx()
- *   .use(pageNumberPlugin())
- *   // Use the page number content in a footer
- *   const pn = doc.plugin('pageNumber', { alignment: 'center' })
+ * const doc = createDocx().use(pageNumberPlugin())
+ *   .section({
+ *     footer: {
+ *       default: { children: [{ type: 'plugin', name: 'pageNumber', options: { alignment: 'center' } }] },
+ *     },
+ *   })
+ *   .p('Page one')
  * ```
  */
 export function pageNumberPlugin(pluginConfig: PageNumberConfig = {}) {

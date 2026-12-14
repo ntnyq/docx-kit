@@ -3,6 +3,12 @@
  *
  * @param pluginName - Plugin name to normalize
  * @returns A camelCase identifier candidate, or `plugin` if normalization is empty
+ *
+ * @example
+ *
+ * ```typescript
+ * console.log(toIdentifier('sales-chart')) // 'salesChart'
+ * ```
  */
 export function toIdentifier(pluginName: string): string {
   const identifier = pluginName
@@ -19,6 +25,12 @@ export function toIdentifier(pluginName: string): string {
  *
  * @param pluginName - Plugin name to normalize
  * @returns The normalized identifier with its first character capitalized
+ *
+ * @example
+ *
+ * ```typescript
+ * console.log(toPascalCase('sales-chart')) // 'SalesChart'
+ * ```
  */
 export function toPascalCase(pluginName: string): string {
   const identifier = toIdentifier(pluginName)

@@ -102,6 +102,9 @@ it('replaces cached page values while leaving unrelated fields and text intact',
   }
 })
 
+/**
+ * Default page number content including the total page count.
+ */
 const pageField = {
   default: {
     children: [

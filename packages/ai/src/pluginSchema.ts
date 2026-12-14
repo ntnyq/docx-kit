@@ -5,14 +5,32 @@ import {
   TEXT_STYLE_SCHEMA,
 } from './styleSchema'
 
+/**
+ * String option that may contain empty text.
+ */
 const string = { type: 'string' }
+/**
+ * Boolean switch for a plugin feature.
+ */
 const boolean = { type: 'boolean' }
+/**
+ * Numeric option without a range restriction.
+ */
 const number = { type: 'number' }
+/**
+ * String option requiring at least one character.
+ */
 const nonEmptyString = { minLength: 1, type: 'string' }
+/**
+ * Describe a list whose elements share one schema.
+ */
 const array = (items: object) => ({
   items,
   type: 'array',
 })
+/**
+ * Build an object schema requiring every listed property unless a subset is supplied.
+ */
 const object = (
   properties: Record<string, unknown>,
   required = Object.keys(properties),
@@ -21,7 +39,13 @@ const object = (
   required,
   type: 'object',
 })
+/**
+ * Invoice contact with a required name and optional address and email.
+ */
 const party = object({ address: string, email: string, name: string }, ['name'])
+/**
+ * Precedence guidance shared by per-part plugin style schemas.
+ */
 const styleDescription =
   'Per-part overrides. Precedence: built-in/theme defaults, plugin initialization styles, common node style, then these part styles. Undefined fields retain defaults; false and zero apply. Theme tokens are supported.'
 
@@ -552,6 +576,9 @@ export const BUILTIN_PLUGIN_SCHEMA_CONDITIONS = Object.entries(
   },
 }))
 
+/**
+ * Rules for default, even-page and first-page header or footer content.
+ */
 const headerFooterSchema = {
   additionalProperties: true,
   type: 'object',

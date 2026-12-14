@@ -7,6 +7,9 @@ vi.mock('../src/render', () => ({
   renderDocxPreview: vi.fn(),
 }))
 
+/**
+ * Control render completion order to exercise cancellation and disposal.
+ */
 const mockRenderDocxPreview = vi.mocked(renderDocxPreview)
 
 describe('createDocxPreview render ordering', () => {

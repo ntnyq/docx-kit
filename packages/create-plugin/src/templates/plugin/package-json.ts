@@ -11,12 +11,19 @@ import { DOCX_KIT_RANGE } from '../../version'
 /**
  * Render a package.json for a docx-kit plugin.
  *
- * @param pluginName - — npm package name (e.g. `docx-kit-plugin-chart`)
- * @param shortName - — plugin name without prefix (e.g. `chart`)
- * @param description - — Plugin description
- * @param author - — Author name
- * @param license - — License (default `MIT`)
- * @param version - — Initial version (default `0.1.0`)
+ * @param pluginName - npm package name (e.g. `docx-kit-plugin-chart`)
+ * @param shortName - plugin name without prefix (e.g. `chart`)
+ * @param description - Plugin description
+ * @param author - Author name
+ * @param license - License (default `MIT`)
+ * @param version - Initial version (default `0.1.0`)
+ * @returns Serialized package metadata.
+ *
+ * @example
+ *
+ * ```typescript
+ * const packageJson = renderPackageJson('docx-kit-plugin-chart', 'chart')
+ * ```
  */
 export function renderPackageJson(
   pluginName: string,

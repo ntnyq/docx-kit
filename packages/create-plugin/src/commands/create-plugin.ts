@@ -24,12 +24,33 @@ import { DOCX_KIT_RANGE } from '../version'
  * Resolved scaffold options.
  */
 interface ScaffoldOptions {
+  /**
+   * Author credited in the package metadata and README.
+   */
   author: string
+  /**
+   * Summary used in the manifest and generated package documentation.
+   */
   description: string
+  /**
+   * Project directory resolved against the current working directory.
+   */
   directory: string
+  /**
+   * License identifier written to the package metadata.
+   */
   license: string
+  /**
+   * Full npm package name, including any scope.
+   */
   pluginName: string
+  /**
+   * Unscoped plugin identifier used in the generated source and tests.
+   */
   shortName: string
+  /**
+   * Initial package and manifest version.
+   */
   version: string
 }
 
@@ -39,7 +60,13 @@ interface ScaffoldOptions {
  * Creates a new plugin project directory with all necessary
  * files: manifest, source, test, package.json, tsconfig, and README.
  *
- * @param nameArg - — Optional plugin name from CLI argument
+ * @param nameArg - Optional plugin name from CLI argument
+ *
+ * @example
+ *
+ * ```typescript
+ * await createPlugin('docx-kit-plugin-chart') // Start the interactive scaffold
+ * ```
  */
 export async function createPlugin(nameArg?: string) {
   const options = await promptOptions(nameArg)
@@ -99,7 +126,7 @@ function deriveShortName(packageName: string): string {
 /**
  * Interactive prompts for scaffold options.
  *
- * @param initialName - — Optional name from CLI argument
+ * @param initialName - Optional name from CLI argument
  */
 async function promptOptions(
   initialName?: string,

@@ -14,7 +14,22 @@
 import { loadLocalPlugin as importLocalPlugin } from './sources/local'
 import { resolveLocalUrl } from './sources/localUrl'
 
-/** Preserve Node.js paths and require same-origin imports in browsers and workers. */
+/**
+ * Preserve Node.js paths and require same-origin imports in browsers and workers.
+ *
+ * @param path - Local module path or URL supported by the current runtime.
+ * @param options - Optional manifest and authorization hook.
+ * @returns The resolved plugin and its manifest, or null in the manifest field when absent.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { loadLocalPlugin } from '@docxkit/loader'
+ *
+ * const { plugin } = await loadLocalPlugin(new URL('./chart.js', import.meta.url).href)
+ * console.log(plugin.name)
+ * ```
+ */
 export const loadLocalPlugin: typeof importLocalPlugin = async (
   path,
   options,

@@ -46,15 +46,39 @@ import type {
   WatermarkStyles,
 } from '../src/node'
 
+/**
+ * Word element whose formatting is asserted for a plugin part.
+ */
 type PartKind = 'cell' | 'paragraph' | 'text'
+/**
+ * Inputs and style targets for one plugin in the shared rendering tests.
+ */
 interface PluginCase {
+  /**
+   * Plugin registration name.
+   */
   name: string
+  /**
+   * Invocation values that render the populated parts.
+   */
   options: Record<string, unknown>
+  /**
+   * Mapping from each part to its expected Word element.
+   */
   parts: Record<string, PartKind>
+  /**
+   * Alternative input for testing empty-state parts.
+   */
   empty?: Record<string, unknown>
+  /**
+   * Create the renderer with plugin-level style defaults.
+   */
   createRenderer: (styles: Record<string, DocxStyleRule>) => PluginRenderer
 }
 
+/**
+ * Plugin fixtures exercised by the style precedence tests.
+ */
 const cases: PluginCase[] = [
   {
     createRenderer: createPluginRenderer(styles => badgePlugin({ styles })),
@@ -418,11 +442,17 @@ const cases: PluginCase[] = [
   },
 ]
 
+/**
+ * Render an invocation and optional common style to DOCX bytes.
+ */
 type PluginRenderer = (
   options: Record<string, unknown>,
   style?: DocxStyleRule,
 ) => Promise<Uint8Array>
 
+/**
+ * Adapt a typed plugin factory to the shared rendering assertions.
+ */
 function createPluginRenderer<TName extends string, TOptions, TRender>(
   factory: (
     styles: Record<string, DocxStyleRule>,
@@ -438,6 +468,9 @@ function createPluginRenderer<TName extends string, TOptions, TRender>(
   }
 }
 
+/**
+ * Unpack the rendered document and read the main XML part.
+ */
 async function renderXml(
   render: PluginRenderer,
   options: Record<string, unknown>,
@@ -449,6 +482,9 @@ async function renderXml(
   return xml.replaceAll(/(<wp:docPr id=")\d+"/g, '$1image"')
 }
 
+/**
+ * Initialization styles chosen to expose later overrides.
+ */
 const initial: Record<PartKind, DocxStyleRule> = {
   text: { bold: true, color: '#112233', fontFamily: 'Georgia', fontSize: 13 },
   cell: {
@@ -464,12 +500,18 @@ const initial: Record<PartKind, DocxStyleRule> = {
     margin: '8pt',
   },
 }
+/**
+ * Invocation-wide properties applied after initialization.
+ */
 const common: DocxStyleRule = {
   bold: true,
   color: '#445566',
   marginLeft: 0,
   textAlign: 'center',
 }
+/**
+ * Per-part styles that take precedence over the shared invocation style.
+ */
 const override: Record<PartKind, DocxStyleRule> = {
   cell: {
     backgroundColor: '$colors.primary',
@@ -492,6 +534,9 @@ const override: Record<PartKind, DocxStyleRule> = {
   },
 }
 
+/**
+ * Check cell dimensions, fill and borders in the serialized table.
+ */
 function assertCellRendered(xml: string) {
   expect(xml).toMatch(/<w:tcW(?=[^>]*w:type="pct")(?=[^>]*w:w="2000")/)
   expect(xml).toContain('<w:vAlign w:val="bottom"/>')
@@ -503,6 +548,9 @@ function assertCellRendered(xml: string) {
   expect(xml).toContain('w:fill="123ABC"')
 }
 
+/**
+ * Check paragraph layout and shading in the document XML.
+ */
 function assertParagraphRendered(xml: string) {
   expect(xml).toContain('w:fill="123ABC"')
   expect(xml).toMatch(
@@ -513,6 +561,9 @@ function assertParagraphRendered(xml: string) {
   expect(xml).toMatch(/<w:ind[^>]*w:left="0"/)
 }
 
+/**
+ * Check typography and font selection on the rendered text runs.
+ */
 function assertTextRendered(xml: string) {
   expect(xml).toContain('w:eastAsia="SimSun"')
   expect(xml).toContain('<w:sz w:val="26"/>')
@@ -521,6 +572,9 @@ function assertTextRendered(xml: string) {
   expect(xml).toContain('<w:b w:val="false"/>')
 }
 
+/**
+ * Select the XML assertions for each Word element kind.
+ */
 const assertRendered: Record<PartKind, (xml: string) => void> = {
   cell: assertCellRendered,
   paragraph: assertParagraphRendered,

@@ -249,6 +249,8 @@ export interface ParagraphStyleRule {
  *
  * @example
  * ```ts
+ * import { defineStyles } from '@docxkit/core'
+ *
  * const styles = defineStyles({
  *   red:  { color: '#ff0000' },
  *   big:  { fontSize: 20 },
@@ -265,6 +267,8 @@ export type StyleSheet = Record<string, StyleSheetEntry>
  *
  * @example
  * ```ts
+ * import { defineStyles } from '@docxkit/core'
+ *
  * defineStyles({
  *   baseText: { fontFamily: 'Arial', fontSize: 12, color: '#333' },
  *   heading:  { extends: 'baseText', fontSize: 20, fontWeight: 'bold' },

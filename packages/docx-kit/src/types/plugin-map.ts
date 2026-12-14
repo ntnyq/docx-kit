@@ -32,31 +32,109 @@ import type { TocOptions } from '@docxkit/plugin-toc'
 import type { WatermarkOptions } from '@docxkit/plugin-watermark'
 
 declare module '@docxkit/core' {
+  /**
+   * Associate built-in plugin names with their invocation options for builder inference.
+   */
   export interface BuiltinPluginMap {
+    /**
+     * Shaded status label.
+     */
     badge: BadgeOptions
+    /**
+     * Linear barcode and optional caption.
+     */
     barcode: BarcodeOptions
+    /**
+     * Reference list or numbered citation.
+     */
     bibliography: BibliographyOptions
+    /**
+     * Highlighted callout paragraph.
+     */
     callout: CalloutOptions
+    /**
+     * Release history table.
+     */
     changelog: ChangelogOptions
+    /**
+     * Grouped tasks with checkboxes.
+     */
     checklist: ChecklistOptions
+    /**
+     * Source code with optional syntax highlighting.
+     */
     codeBlock: CodeBlockOptions
+    /**
+     * Document cover and metadata.
+     */
     coverPage: CoverPageOptions
+    /**
+     * Word field referencing a bookmark.
+     */
     crossReference: CrossReferenceOptions
+    /**
+     * Formatted table of data records.
+     */
     dataTable: DataTableOptions
+    /**
+     * Horizontal paragraph rule.
+     */
     divider: DividerOptions
+    /**
+     * ECharts figure.
+     */
     echarts: EChartsPluginOptions
+    /**
+     * Image with caption and source.
+     */
     figure: FigureOptions
+    /**
+     * Terminology and abbreviation table.
+     */
     glossary: GlossaryOptions
+    /**
+     * Itemized invoice with tax.
+     */
     invoice: InvoiceOptions
+    /**
+     * Company name and contact information.
+     */
     letterhead: LetterheadOptions
+    /**
+     * Meeting agenda and decisions.
+     */
     meetingMinutes: MeetingMinutesOptions
+    /**
+     * Grid of summary metrics.
+     */
     metricCard: MetricCardOptions
+    /**
+     * Page numbering field.
+     */
     pageNumber: PageNumberOptions
+    /**
+     * Key and value pairs.
+     */
     propertyTable: PropertyTableOptions
+    /**
+     * QR code image.
+     */
     qrcode: QRCodePluginOptions
+    /**
+     * Signature lines for one or more parties.
+     */
     signatureBlock: SignatureBlockOptions
+    /**
+     * Dated sequence of events.
+     */
     timeline: TimelineOptions
+    /**
+     * Word table of contents.
+     */
     toc: TocOptions
+    /**
+     * Document watermark.
+     */
     watermark: WatermarkOptions
   }
 }

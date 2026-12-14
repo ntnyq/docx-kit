@@ -8,7 +8,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, signatureBlockPlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(signatureBlockPlugin())
  *   .plugin('signatureBlock', {
  *     parties: [
@@ -135,7 +137,18 @@ export interface SignatureParty {
 /**
  * Create a SignatureBlock plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'signatureBlock'`
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, signatureBlockPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(signatureBlockPlugin())
+ *   .plugin('signatureBlock', { parties: [{ label: 'Reviewer' }] })
+ * ```
  */
 export function signatureBlockPlugin(pluginConfig: SignatureBlockConfig = {}) {
   return definePlugin<'signatureBlock', SignatureBlockOptions>({

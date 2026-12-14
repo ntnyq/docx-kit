@@ -6,6 +6,9 @@ import AppHeader from './AppHeader.vue'
 import { TooltipProvider } from './ui/tooltip'
 import type { App } from 'vue'
 
+/**
+ * Mounted Vue instance retained for cleanup after each test.
+ */
 let app: App | undefined
 afterEach(() => {
   app?.unmount()

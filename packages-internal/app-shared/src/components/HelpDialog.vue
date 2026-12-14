@@ -8,8 +8,20 @@ import {
   DialogTitle,
 } from './ui/dialog'
 
-defineProps<{ studio?: boolean }>()
+defineProps<{
+  /**
+   * Show Theme Studio help and hide playground-only shortcuts.
+   * @default false
+   */
+  studio?: boolean
+}>()
+/**
+ * Visibility synchronized with the editor help action.
+ */
 const open = defineModel<boolean>('open', { required: true })
+/**
+ * Localized instructions and keyboard shortcut labels.
+ */
 const { t } = useI18n()
 </script>
 

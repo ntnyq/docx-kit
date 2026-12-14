@@ -3,6 +3,9 @@ import { calloutPlugin } from '../../../../packages-plugins/callout/src/index'
 import { loadInlinePlugin } from '../../src/sources/inline'
 import type { DocxPlugin } from '@docxkit/core'
 
+/**
+ * Plugin instance used to check identity after inline loading.
+ */
 const callout = calloutPlugin()
 
 describe('loadInlinePlugin', () => {

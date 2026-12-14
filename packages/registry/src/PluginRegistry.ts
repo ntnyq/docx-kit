@@ -12,7 +12,13 @@ import type { RegistryPluginEntry } from './types'
  * Cache entry with TTL.
  */
 interface CacheEntry {
+  /**
+   * Results of one search or a single package lookup.
+   */
   entries: RegistryPluginEntry[]
+  /**
+   * Expiration time in milliseconds on the performance clock.
+   */
   expiresAt: number
 }
 
@@ -20,6 +26,9 @@ interface CacheEntry {
  * Default cache TTL in milliseconds (5 minutes).
  */
 const DEFAULT_CACHE_TTL = 5 * 60 * 1000
+/**
+ * Maximum number of distinct cached requests before the oldest is evicted.
+ */
 const MAX_CACHE_ENTRIES = 256
 
 /**
@@ -42,9 +51,28 @@ const MAX_CACHE_ENTRIES = 256
  * ```
  */
 export class PluginRegistry {
+  /**
+   * Current result map, replaced on refresh to invalidate pending writes.
+   */
   private cache = new Map<string, CacheEntry>()
+  /**
+   * Cache lifetime in milliseconds. Non-positive values disable storage.
+   */
   private readonly cacheTTL: number
 
+  /**
+   * Configure the result cache.
+   * @param options - Cache settings for this registry.
+   * @param options.cacheTTL - Lifetime in milliseconds, defaulting to five minutes.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { PluginRegistry } from '@docxkit/registry'
+   *
+   * const registry = new PluginRegistry({ cacheTTL: 0 }) // Disable caching
+   * ```
+   */
   constructor(options?: { cacheTTL?: number }) {
     this.cacheTTL = options?.cacheTTL ?? DEFAULT_CACHE_TTL
   }
@@ -52,8 +80,18 @@ export class PluginRegistry {
   /**
    * Get a specific plugin by its npm package name.
    *
-   * @param packageName - — npm package name (e.g. `docx-kit-plugin-chart`)
+   * @param packageName - npm package name (e.g. `docx-kit-plugin-chart`)
    * @returns Registry entry or null if not found
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createPluginRegistry } from '@docxkit/registry'
+   *
+   * const registry = createPluginRegistry()
+   * const entry = await registry.get('docx-kit-plugin-chart')
+   * console.log(entry?.name ?? 'Not found')
+   * ```
    */
   async get(packageName: string): Promise<RegistryPluginEntry | null> {
     const cacheKey = `get:${packageName}`
@@ -78,6 +116,16 @@ export class PluginRegistry {
    *
    * Subsequent `search()` or `get()` calls will fetch
    * fresh data from the npm registry.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createPluginRegistry } from '@docxkit/registry'
+   *
+   * const registry = createPluginRegistry()
+   * await registry.search('chart')
+   * registry.refresh() // The next search fetches fresh results.
+   * ```
    */
   refresh() {
     // Pending requests retain the old map and cannot restore stale entries.
@@ -91,8 +139,18 @@ export class PluginRegistry {
    * calls with the same query return cached results until
    * the cache expires.
    *
-   * @param query - — Search terms (optional; returns all plugins if empty)
+   * @param query - Search terms (optional; returns all plugins if empty)
    * @returns Array of matching registry entries
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createPluginRegistry } from '@docxkit/registry'
+   *
+   * const registry = createPluginRegistry()
+   * const results = await registry.search('chart')
+   * console.log(results.map(entry => entry.name))
+   * ```
    */
   async search(query?: string): Promise<RegistryPluginEntry[]> {
     const cacheKey = `search:${query ?? ''}`
@@ -109,6 +167,9 @@ export class PluginRegistry {
     return entries
   }
 
+  /**
+   * Discard expired results in insertion order before looking up a request.
+   */
   private readCache(key: string) {
     const now = performance.now()
     // All entries share one TTL, so insertion order is also expiration order.
@@ -121,6 +182,9 @@ export class PluginRegistry {
     return this.cache.get(key)
   }
 
+  /**
+   * Cache a completed request only if its map is still current, evicting the oldest key at capacity.
+   */
   private store(
     cache: Map<string, CacheEntry>,
     key: string,
@@ -144,9 +208,18 @@ export class PluginRegistry {
 /**
  * Create a PluginRegistry instance.
  *
- * @param options - — Registry configuration
- * @param options.cacheTTL - — Cache TTL in milliseconds
+ * @param options - Registry configuration
+ * @param options.cacheTTL - Cache TTL in milliseconds
  * @returns A configured registry
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createPluginRegistry } from '@docxkit/registry'
+ *
+ * const registry = createPluginRegistry({ cacheTTL: 60_000 })
+ * const results = await registry.search('chart') // Cached for one minute
+ * ```
  */
 export function createPluginRegistry(options?: {
   cacheTTL?: number

@@ -1,5 +1,16 @@
 /**
  * Enforce navigation and iframe isolation before preview nodes are mounted.
+ *
+ * @param node - New preview node to inspect before insertion.
+ * @returns The same node with applicable link and iframe attributes adjusted.
+ *
+ * @example
+ *
+ * ```typescript
+ * const link = document.createElement('a')
+ * link.href = '#summary'
+ * const safeLink = sanitizePreviewNode(link)
+ * ```
  */
 export function sanitizePreviewNode(node: Node): Node {
   if (node.nodeType !== 1) {
@@ -21,6 +32,9 @@ export function sanitizePreviewNode(node: Node): Node {
   return node
 }
 
+/**
+ * Allow relative links and HTTP, HTTPS, email or telephone destinations.
+ */
 function isSafeHyperlink(href: string): boolean {
   try {
     const { protocol } = new URL(href, 'https://docx-kit.invalid/')

@@ -7,9 +7,15 @@ import { docxSchemaResource } from '../src/resources/schema'
 import { applyTemplate } from '../src/tools/applyTemplate'
 import { validateSchema } from '../src/tools/validateSchema'
 
+/**
+ * Compiled MCP resource schema for comparison with the AI tool contract.
+ */
 const validateResource = new Ajv({ strict: false }).compile(
   docxSchemaResource.schema,
 )
+/**
+ * Validate style fixtures against the AI document creation tool.
+ */
 const validateTool = new Ajv({ strict: false }).compile(
   generateToolDefinitions().find(
     tool => tool.function.name === 'create_document',

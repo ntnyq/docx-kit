@@ -14,6 +14,9 @@ vi.mock('../src/sources/url', () => ({
   loadUrlPlugin: vi.fn(),
 }))
 
+/**
+ * Browser fixture manifest with a package-relative entry.
+ */
 const manifest = {
   docxKit: '*',
   main: './index.mjs',
@@ -21,6 +24,9 @@ const manifest = {
   plugin: { name: 'fixture' },
   version: '1.0.0',
 }
+/**
+ * Expected loader result for the browser fixture.
+ */
 const result = { manifest, plugin: { name: 'fixture', render: () => [] } }
 
 beforeEach(() => {

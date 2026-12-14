@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest'
 import { crossReferencePlugin } from '../src'
 import type { CrossReferenceOptions } from '../src'
 
+/**
+ * Render the cross reference fixture and extract the Word XML for assertions.
+ */
 async function renderXml(options: CrossReferenceOptions) {
   const paragraph = await crossReferencePlugin().render(
     options,

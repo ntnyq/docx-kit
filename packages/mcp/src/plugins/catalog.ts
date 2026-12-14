@@ -26,6 +26,9 @@ import { watermarkPlugin } from '@docxkit/plugin-watermark'
 import type { DocxPlugin, PluginSource } from '@docxkit/core'
 
 // Options are supplied by schema nodes, not invoked through this factory map.
+/**
+ * Factories for built-in plugins the Node.js server can instantiate.
+ */
 const BUILTIN_FACTORIES: Partial<
   Record<string, () => DocxPlugin<string, never>>
 > = {
@@ -55,10 +58,25 @@ const BUILTIN_FACTORIES: Partial<
   watermark: watermarkPlugin,
 }
 
+/**
+ * Plugin help and runtime availability exposed to MCP clients.
+ */
 export interface BuiltinPluginMetadata {
+  /**
+   * Whether the server has a built-in factory for this plugin.
+   */
   available: boolean
+  /**
+   * Summary of the plugin output.
+   */
   description: string
+  /**
+   * Runtime discriminator used by the plugin node.
+   */
   name: string
+  /**
+   * Sample plugin invocation for the help tool.
+   */
   usageExample: string
 }
 
@@ -77,6 +95,14 @@ export const BUILTIN_PLUGIN_CATALOG: readonly BuiltinPluginMetadata[] =
 
 /**
  * Trusted, Node-compatible plugins available without loading external code.
+ *
+ * @returns Inline sources for available plugins in catalog order.
+ *
+ * @example
+ *
+ * ```typescript
+ * const sources = createBuiltinPluginSources() // Inline sources for document generation
+ * ```
  */
 export function createBuiltinPluginSources(): PluginSource[] {
   return BUILTIN_PLUGIN_CATALOG.flatMap(metadata => {
@@ -88,6 +114,18 @@ export function createBuiltinPluginSources(): PluginSource[] {
   })
 }
 
+/**
+ * Look up built-in plugin metadata by runtime name.
+ *
+ * @param name - Runtime name used in plugin nodes.
+ * @returns Matching plugin metadata, or undefined when the name is unknown.
+ *
+ * @example
+ *
+ * ```typescript
+ * console.log(findBuiltinPlugin('badge')?.name) // 'badge'
+ * ```
+ */
 export function findBuiltinPlugin(
   name: string,
 ): BuiltinPluginMetadata | undefined {

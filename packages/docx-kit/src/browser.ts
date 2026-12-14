@@ -40,6 +40,15 @@ export * from '@docxkit/core'
  * @returns A promise that resolves to a builder ready for document export
  * @throws {DocxKitError} If a plugin cannot be loaded, validated, or authorized
  * @throws Propagates synchronous plugin setup errors during registration
+ *
+ * @example
+ *
+ * ```typescript
+ * import { renderDocx } from 'docx-kit/browser'
+ *
+ * const doc = await renderDocx({ content: [{ type: 'paragraph', text: 'Hello' }] })
+ * const blob = await doc.toBlob()
+ * ```
  */
 export async function renderDocx<const TStyles extends StyleSheet = StyleSheet>(
   schema: DocxSchema<TStyles>,
@@ -178,6 +187,15 @@ export const PRESET_LIST: readonly DocxPreset[] = [
  *
  * @param id - Identifier of the built-in preset
  * @returns The matching preset, or `undefined` if the ID is unknown
+ *
+ * @example
+ *
+ * ```typescript
+ * import { usePreset } from 'docx-kit/browser'
+ *
+ * const preset = usePreset('classic')
+ * console.log(preset?.id) // 'classic'
+ * ```
  */
 export function usePreset(id: string): DocxPreset | undefined {
   return BUILTIN_PRESETS.get(id)
@@ -208,6 +226,15 @@ export const THEME_LIST: readonly DocxTheme[] = [
  *
  * @param id - Identifier of the built-in theme
  * @returns The matching theme, or `undefined` if the ID is unknown
+ *
+ * @example
+ *
+ * ```typescript
+ * import { useTheme } from 'docx-kit/browser'
+ *
+ * const theme = useTheme('ocean')
+ * console.log(theme?.colors?.primary) // Ocean palette
+ * ```
  */
 export function useTheme(id: string): DocxTheme | undefined {
   return BUILTIN_THEMES.get(id)

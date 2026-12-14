@@ -59,8 +59,8 @@ import type {
  * `.toBuffer()`, and `.toBase64()`. The `docx-kit/node` entry installs
  * `.save()` for filesystem output.
  *
- * @template TStyles — Inferred stylesheet type from `config.styles`
- * @template TPlugins — Accumulated plugin registry (built via `.use()`)
+ * @template TStyles - Inferred stylesheet type from `config.styles`
+ * @template TPlugins - Accumulated plugin registry (built via `.use()`)
  */
 export class DocxBuilder<
   TStyles extends StyleSheet = StyleSheet,
@@ -82,9 +82,18 @@ export class DocxBuilder<
    * ```
    */
   declare save?: (filename: string) => Promise<void>
+  /**
+   * Document settings used when compiling the accumulated nodes.
+   */
   private readonly config: DocxKitConfig<TStyles>
+  /**
+   * Block nodes in insertion order, including section boundaries.
+   */
   private readonly nodes: BlockNode<TStyles>[] = []
 
+  /**
+   * Plugin registrations and setup state for this builder.
+   */
   private readonly plugins: PluginManager<TPlugins>
 
   // ---------- Plugin registration ----------
@@ -113,11 +122,14 @@ export class DocxBuilder<
   /**
    * Add a raw DSL node to the document.
    *
-   * @param node - — Any block-level node
+   * @param node - Any block-level node
    * @returns The builder (for chaining)
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.add({ text: 'Summary of results...', type: 'paragraph' })
    * ```
    */
@@ -136,6 +148,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc
    *   .bookmark('summary', [doc.span('Summary', { bold: true })])
    *   .p('Summary of results...')
@@ -161,8 +176,15 @@ export class DocxBuilder<
   /**
    * Add a bullet (unordered) list.
    *
+   * @param items - Plain text or rich items with optional nesting levels.
+   * @param options - List marker, initial nesting level and formatting.
+   * @returns This builder for chaining.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.bulletList([
    *   'Highlights',
    *   { text: 'Revenue increased', level: 1 },
@@ -190,6 +212,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc
    *   .checkbox({ checked: true, label: 'Draft reviewed' })
    *   .checkbox({ label: 'Ready to publish' })
@@ -206,6 +231,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc
    *   .section({ columns: { count: 2 } })
    *   .p('First column')
@@ -225,6 +253,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.comment({
    *   author: 'Alice',
    *   children: [doc.span('Revenue increased by 20%.')],
@@ -244,6 +275,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.deletedText({
    *   author: 'Alice',
    *   children: ['Previous wording'],
@@ -265,6 +299,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc
    *   .p('Revenue increased compared with the previous year.')
    *   .footnote(['Source: audited annual financial statements.'])
@@ -280,8 +317,15 @@ export class DocxBuilder<
   /**
    * Add a level-1 heading.
    *
+   * @param text - Heading text.
+   * @param options - Style and class overrides for the heading.
+   * @returns This builder for chaining.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.h1('Annual Report', { style: { textAlign: 'center' } })
    * ```
    */
@@ -304,6 +348,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.h2('Financial Overview')
    * ```
    */
@@ -326,6 +373,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.h3('Revenue Breakdown')
    * ```
    */
@@ -348,6 +398,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.h4('Regional Performance')
    * ```
    */
@@ -370,6 +423,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.h5('Asia Pacific')
    * ```
    */
@@ -392,6 +448,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.h6('Quarterly Notes')
    * ```
    */
@@ -408,8 +467,16 @@ export class DocxBuilder<
   /**
    * Add a hyperlink.
    *
+   * @param url - External destination for the link.
+   * @param text - Visible link label.
+   * @param options - Link formatting and metadata.
+   * @returns This builder for chaining.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.hyperlink('https://example.com', 'Visit our website', {
    *   style: { color: '#2563eb' },
    * })
@@ -435,8 +502,14 @@ export class DocxBuilder<
   /**
    * Add an image node.
    *
+   * @param options - Image source, display dimensions and optional floating layout.
+   * @returns This builder for chaining.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * const imageData = await fetch('/logo.png').then(response => response.blob())
    * doc.image({ data: imageData, alt: 'Company logo', width: 120, height: 120 })
    * ```
@@ -451,8 +524,15 @@ export class DocxBuilder<
    * Returns an `ImageNode` object that can be passed directly to
    * `p()` via the `children` option.
    *
+   * @param options - Image source, optional dimensions and run formatting.
+   * @returns An image node for paragraph children, without appending a block.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
+   * const iconUrl = await fetch('/icon.png').then(response => response.blob())
    * doc.p([
    *   doc.span('Icon: '),
    *   doc.inlineImg({ data: iconUrl, width: 16, height: 16 }),
@@ -472,6 +552,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.insertedText({
    *   author: 'Alice',
    *   children: ['Updated wording'],
@@ -494,6 +577,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc
    *   .internalLink('appendix', 'See the appendix')
    *   .pageBreak()
@@ -524,6 +610,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.math([
    *   { text: 'x = ', type: 'text' },
    *   {
@@ -541,8 +630,15 @@ export class DocxBuilder<
   /**
    * Add a numbered (ordered) list.
    *
+   * @param items - Plain text or rich items in display order.
+   * @param options - Numbering format, starting number, level and formatting.
+   * @returns This builder for chaining.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.numberedList(['Collect data', 'Review findings', 'Publish report'], {
    *   start: 1,
    *   numberingFormat: 'upperRoman',
@@ -567,15 +663,18 @@ export class DocxBuilder<
    * Use {@link span} and {@link inlineImg} helpers to build the
    * children array.
    *
-   * @param children - — Inline nodes (TextRun, inline images, etc.)
-   * @param options - — Paragraph options (className, id, style, etc.)
+   * @param children - Inline nodes (TextRun, inline images, etc.)
+   * @param options - Paragraph options (className, id, style, etc.)
    * @returns The builder (for chaining)
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.p([
-   *   span('Normal, '),
-   *   span('bold red', { bold: true, color: '#e11d48' }),
+   *   doc.span('Normal, '),
+   *   doc.span('bold red', { bold: true, color: '#e11d48' }),
    * ])
    * ```
    */
@@ -586,12 +685,15 @@ export class DocxBuilder<
   /**
    * Add a plain-text paragraph.
    *
-   * @param text - — Paragraph text content
-   * @param options - — Paragraph options (className, id, style, etc.)
+   * @param text - Paragraph text content
+   * @param options - Paragraph options (className, id, style, etc.)
    * @returns The builder (for chaining)
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.p('Summary of results...', { style: { fontSize: '12pt' } })
    * ```
    */
@@ -599,6 +701,21 @@ export class DocxBuilder<
     text: string,
     options?: Omit<Partial<ParagraphNode<TStyles>>, 'text' | 'type'>,
   ): this
+  /**
+   * Append a paragraph from either plain text or a sequence of inline nodes.
+   *
+   * @param textOrChildren - Plain paragraph text or ordered inline nodes.
+   * @param options - Paragraph formatting and metadata.
+   * @returns This builder for chaining.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx().p('Summary')
+   * ```
+   */
   p(
     textOrChildren: string | InlineNode<TStyles>[],
     options:
@@ -626,6 +743,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.h1('Chapter One').p('First chapter...').pageBreak().h1('Chapter Two')
    * ```
    */
@@ -636,8 +756,16 @@ export class DocxBuilder<
   /**
    * Invoke a registered plugin.
    *
+   * @template TName - Registered name that determines the invocation options.
+   * @param name - Runtime name registered through use().
+   * @param options - Invocation data for the selected plugin.
+   * @param style - Common formatting applied before part-specific overrides.
+   * @returns This builder for chaining.
+   *
    * @example
    * ```ts
+   * import { createDocx, qrcodePlugin } from 'docx-kit'
+   *
    * const doc = createDocx().use(qrcodePlugin())
    * doc.plugin(
    *   'qrcode',
@@ -657,8 +785,14 @@ export class DocxBuilder<
   /**
    * Start a new document section.
    *
+   * @param config - Page, column, header and footer settings for the new section.
+   * @returns This builder for chaining.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc
    *   .h1('Annual Report')
    *   .section({ page: { orientation: 'landscape' } })
@@ -675,8 +809,15 @@ export class DocxBuilder<
    * Returns a `TextNode` object that can be passed directly to
    * `p()` via the `children` option.
    *
+   * @param text - Literal characters in the run.
+   * @param style - Formatting specific to this run.
+   * @returns A text node for inline content, without appending a paragraph.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.p([
    *   doc.span('Normal, '),
    *   doc.span('bold red', { bold: true, color: '#f00' }),
@@ -694,8 +835,15 @@ export class DocxBuilder<
   /**
    * Add a table.
    *
+   * @template TData - Row shape used to infer column keys and cell values.
+   * @param options - Column definitions, row records and table formatting.
+   * @returns This builder for chaining.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.table({
    *   columns: [
    *     { key: 'name', title: 'Name' },
@@ -728,6 +876,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.textBox({
    *   text: 'Key takeaway: revenue increased.',
    *   box: {
@@ -753,6 +904,9 @@ export class DocxBuilder<
    *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * doc.p('End of summary.').thematicBreak().h2('Detailed Results')
    * ```
    */
@@ -767,8 +921,13 @@ export class DocxBuilder<
   /**
    * Export the document as a base64-encoded string.
    *
+   * @returns Base64-encoded DOCX bytes without a data URL prefix.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * const base64 = await doc.h1('Annual Report').toBase64()
    * const payload = JSON.stringify({ filename: 'report.docx', content: base64 })
    * ```
@@ -782,8 +941,13 @@ export class DocxBuilder<
   /**
    * Export the document as a `Blob` (browser-friendly).
    *
+   * @returns A Blob containing the packaged DOCX file.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * const blob = await doc.h1('Annual Report').toBlob()
    * const file = new File([blob], 'report.docx', { type: blob.type })
    * ```
@@ -797,10 +961,14 @@ export class DocxBuilder<
   /**
    * Export the document as a `Uint8Array` (alias for {@link toUint8Array}).
    *
+   * @returns The same portable byte representation as toUint8Array().
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
    * import { writeFile } from 'node:fs/promises'
    *
+   * const doc = createDocx()
    * const buffer = await doc.h1('Annual Report').toBuffer()
    * await writeFile('report.docx', buffer)
    * ```
@@ -812,10 +980,14 @@ export class DocxBuilder<
   /**
    * Compile and return the internal `docx` {@link Document} instance.
    *
+   * @returns A compiled Word document ready to pass to the docx packer.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
    * import { Packer } from 'docx'
    *
+   * const doc = createDocx()
    * const document = await doc.h1('Annual Report').toDocument()
    * const blob = await Packer.toBlob(document)
    * ```
@@ -836,8 +1008,13 @@ export class DocxBuilder<
    * JSON stringify/parse round trip. Keep serializable schemas separately and
    * restore trusted plugins and adapters before exporting them.
    *
+   * @returns The current configuration and ordered content nodes.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * const schema = doc.h1('Annual Report').p('Summary of results...').toJSON()
    * const json = JSON.stringify(schema, null, 2)
    * ```
@@ -852,8 +1029,13 @@ export class DocxBuilder<
   /**
    * Export the document as a `Uint8Array`.
    *
+   * @returns Packed DOCX bytes suitable for writing to a file or response.
+   *
    * @example
    * ```ts
+   * import { createDocx } from '@docxkit/core'
+   *
+   * const doc = createDocx()
    * const bytes = await doc.h1('Annual Report').toUint8Array()
    * console.log(bytes.byteLength)
    * ```
@@ -870,11 +1052,13 @@ export class DocxBuilder<
    * The plugin's name and options type are accumulated into the builder's
    * type-level plugin registry, enabling type-safe `.plugin()` calls.
    *
-   * @param plugin - — The plugin definition returned by `definePlugin()`
+   * @param plugin - The plugin definition returned by `definePlugin()`
    * @returns The builder with the plugin type merged into `TPlugins`
    *
    * @example
    * ```ts
+   * import { createDocx, qrcodePlugin } from 'docx-kit'
+   *
    * const doc = createDocx()
    *   .use(qrcodePlugin())
    *   .plugin('qrcode', { text: 'https://example.com' })

@@ -22,9 +22,21 @@ import type { DocxKitError } from '@docxkit/errors'
  * - `MICROSOFT_URL_REQUIRED` — Microsoft renderer requires a URL string input
  */
 export const PREVIEW_ERROR_CODES = {
+  /**
+   * The Microsoft viewer requires a document URL.
+   */
   MICROSOFT_URL_REQUIRED: ERROR_CODES.MICROSOFT_URL_REQUIRED,
+  /**
+   * The preview could not retrieve the remote document.
+   */
   PREVIEW_FETCH_FAILED: ERROR_CODES.PREVIEW_FETCH_FAILED,
+  /**
+   * The preview received an unsupported document input.
+   */
   PREVIEW_INPUT_INVALID: ERROR_CODES.PREVIEW_INPUT_INVALID,
+  /**
+   * The preview engine failed to render the document.
+   */
   PREVIEW_RENDER_FAILED: ERROR_CODES.PREVIEW_RENDER_FAILED,
 } as const
 
@@ -41,6 +53,13 @@ export type PreviewErrorCode =
  * @param message - Human-readable error message
  * @param cause - The underlying error (if any)
  * @returns A DocxKitError instance with the preview code prefix
+ *
+ * @example
+ *
+ * ```typescript
+ * const error = createPreviewError('PREVIEW_INPUT_INVALID', 'Missing document')
+ * console.log(error.code) // 'PREVIEW_INPUT_INVALID'
+ * ```
  */
 export function createPreviewError(
   code: PreviewErrorCode,

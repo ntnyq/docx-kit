@@ -12,7 +12,7 @@ import type { DocxStyleRule, ImageNode, TextNode } from '@docxkit/types'
 /**
  * Create an inline image node for use in paragraph children.
  *
- * @param options - — Image configuration (omit `type`)
+ * @param options - Image configuration (omit `type`)
  * @returns An `ImageNode` object
  *
  * @example
@@ -20,9 +20,10 @@ import type { DocxStyleRule, ImageNode, TextNode } from '@docxkit/types'
  * import { createDocx, span, inlineImg } from 'docx-kit'
  *
  * const doc = createDocx()
+ * const icon = await fetch('/icon.png').then(response => response.blob())
  * doc.p([
  *   span('See icon: '),
- *   inlineImg({ data: iconDataUrl, width: 16, height: 16 }),
+ *   inlineImg({ data: icon, width: 16, height: 16 }),
  * ])
  * ```
  */
@@ -39,8 +40,8 @@ export function inlineImg(options: Omit<ImageNode, 'type'>): ImageNode {
  * Accepts all {@link DocxStyleRule} properties, including convenience
  * booleans `bold` and `italic`.
  *
- * @param text - — The text content
- * @param style - — Optional inline style overrides
+ * @param text - The text content
+ * @param style - Optional inline style overrides
  * @returns A `TextNode` object
  *
  * @example

@@ -5,11 +5,23 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { expect, it } from 'vitest'
 
+/**
+ * Resolve installed test dependencies relative to this module.
+ */
 const require = createRequire(import.meta.url)
+/**
+ * TypeScript loader URL used by each child process.
+ */
 const tsxLoader = pathToFileURL(require.resolve('tsx')).href
+/**
+ * Plugin source URL imported by the isolated formatting test.
+ */
 const source = pathToFileURL(
   path.resolve(import.meta.dirname, '../src/index.ts'),
 ).href
+/**
+ * Render the same table in separate processes to compare time zones.
+ */
 const script = `
   import { dataTablePlugin } from ${JSON.stringify(source)}
   import { Document, Packer } from 'docx'

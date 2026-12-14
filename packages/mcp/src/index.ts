@@ -57,9 +57,13 @@ export const TOOL_DEFINITIONS = [
  */
 export const RESOURCE_DEFINITIONS = [docxSchemaResource] as const
 
+/**
+ * Output location and plugin permissions shared by document creation requests.
+ */
 export interface CreateDocxKitServerOptions {
   /**
    * Directory that contains every path create_document may write.
+   * @default process.cwd()
    */
   outputDirectory?: string
   /**
@@ -78,6 +82,7 @@ export interface CreateDocxKitServerOptions {
  * Connect via `StdioServerTransport` for CLI usage or
  * `StreamableHTTPServerTransport` for HTTP access.
  *
+ * @param options - Output directory and optional loader for document creation.
  * @returns An MCP server instance ready to connect
  *
  * @example

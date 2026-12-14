@@ -24,32 +24,50 @@ import type {
   AiTemplateSchema,
 } from '../src/types'
 
+/**
+ * Select headings for title and level assertions.
+ */
 function isHeadingNode(node: BlockNode): node is HeadingNode {
   return node.type === 'heading'
 }
 
+/**
+ * Narrow the template schema before inspecting its properties.
+ */
 function isObjectSchema(
   schema: AiTemplateSchema,
 ): schema is AiTemplateObjectSchema {
   return schema.type === 'object'
 }
 
+/**
+ * Select paragraph nodes from generated content.
+ */
 function isParagraphNode(node: BlockNode): node is ParagraphNode {
   return node.type === 'paragraph'
 }
 
+/**
+ * Narrow generated tables for column and row assertions.
+ */
 function isTableNode(
   node: BlockNode,
 ): node is TableNode<Record<string, unknown>> {
   return node.type === 'table'
 }
 
+/**
+ * Select paragraphs with an explicit text value.
+ */
 function isTextParagraphNode(
   node: BlockNode,
 ): node is ParagraphNode & { text: string } {
   return node.type === 'paragraph' && typeof node.text === 'string'
 }
 
+/**
+ * Check the metadata and generator contract shared by built-in templates.
+ */
 function validateTemplate<TParams extends object>(
   template: AiTemplate<TParams>,
 ) {

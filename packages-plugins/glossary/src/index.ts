@@ -22,6 +22,9 @@ import type {
  * Default part styles shared by this plugin instance.
  */
 export interface GlossaryConfig {
+  /**
+   * Default part styles shared by invocations of this plugin.
+   */
   styles?: GlossaryStyles
 }
 
@@ -29,9 +32,21 @@ export interface GlossaryConfig {
  * A term or abbreviation, with an optional expanded form and group.
  */
 export interface GlossaryEntry {
+  /**
+   * Explanation displayed alongside the term.
+   */
   definition: string
+  /**
+   * Term or abbreviation used for sorting.
+   */
   term: string
+  /**
+   * Expanded form of an abbreviation.
+   */
   fullForm?: string
+  /**
+   * Section label when grouping by group.
+   */
   group?: string
 }
 
@@ -39,9 +54,13 @@ export interface GlossaryEntry {
  * A three-column terminology table, optionally split into named groups.
  */
 export interface GlossaryOptions {
+  /**
+   * Terms to display. Sorting uses a copy of this list.
+   */
   entries: GlossaryEntry[]
   /**
-   * Group headings and separate tables. Defaults to none; unnamed entries come first.
+   * Render each group in a separate table, with unnamed entries first.
+   * @default "none"
    */
   groupBy?: 'group' | 'none'
   /**
@@ -49,16 +68,22 @@ export interface GlossaryOptions {
    */
   labels?: { definition?: string; fullForm?: string; term?: string }
   /**
-   * Intl.Collator locale for case-insensitive sorting. Defaults to en.
+   * Intl.Collator locale for case-insensitive sorting.
+   * @default "en"
    */
   locale?: string
   /**
-   * Sort terms and group headings, or preserve input order. Defaults to term.
+   * Sort terms and group headings, or preserve input order.
+   * @default "term"
    */
   sort?: 'none' | 'term'
+  /**
+   * Part styles that override the plugin defaults for this invocation.
+   */
   styles?: GlossaryStyles
   /**
-   * Defaults to Glossary. An empty string omits the heading.
+   * Glossary heading. An empty string omits the heading.
+   * @default "Glossary"
    */
   title?: string
 }
@@ -67,22 +92,71 @@ export interface GlossaryOptions {
  * Independently configurable glossary parts.
  */
 export interface GlossaryStyles {
+  /**
+   * Borders, padding and fill of definition rows.
+   */
   bodyCell?: Omit<CellStyleRule, 'height'>
+  /**
+   * Layout of paragraphs in body cells.
+   */
   bodyParagraph?: ParagraphStyleRule
+  /**
+   * Definition text.
+   */
   definition?: TextStyleRule
+  /**
+   * Expanded abbreviation text.
+   */
   fullForm?: TextStyleRule
+  /**
+   * Group heading text.
+   */
   group?: TextStyleRule
+  /**
+   * Layout of each group heading.
+   */
   groupParagraph?: ParagraphStyleRule
+  /**
+   * Borders, padding and fill of column headings.
+   */
   headerCell?: Omit<CellStyleRule, 'height'>
+  /**
+   * Layout of paragraphs in header cells.
+   */
   headerParagraph?: ParagraphStyleRule
+  /**
+   * Column label text.
+   */
   headerText?: TextStyleRule
+  /**
+   * Term or abbreviation text.
+   */
   term?: TextStyleRule
+  /**
+   * Glossary heading text.
+   */
   title?: TextStyleRule
+  /**
+   * Layout of the glossary heading.
+   */
   titleParagraph?: ParagraphStyleRule
 }
 
 /**
  * Create terminology and abbreviation tables without mutating the input catalog.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "glossary".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, glossaryPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(glossaryPlugin())
+ *   .plugin('glossary', { entries: [{ term: 'API', definition: 'Application programming interface' }] })
+ * ```
  */
 export function glossaryPlugin(pluginConfig: GlossaryConfig = {}) {
   return definePlugin<'glossary', GlossaryOptions, (Paragraph | Table)[]>({

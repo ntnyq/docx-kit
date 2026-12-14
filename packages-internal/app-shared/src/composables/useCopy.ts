@@ -50,6 +50,10 @@ export function useCopy() {
   }
 }
 
+/**
+ * Copy via a temporary selection inside the active dialog and restore focus.
+ * @throws When the browser rejects the copy command.
+ */
 function copySelection(source: string) {
   const previousFocus =
     document.activeElement instanceof HTMLElement

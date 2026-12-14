@@ -14,6 +14,9 @@ import type {
 } from '@docxkit/core'
 import type { IRunOptions } from 'docx'
 
+/**
+ * Symbol font for the checked and unchecked native Word controls.
+ */
 const CHECKBOX_FONT = 'Segoe UI Symbol'
 
 /**
@@ -35,7 +38,8 @@ export interface ChecklistItem {
    */
   text: string
   /**
-   * Initial checkbox state. Defaults to false.
+   * Initial checkbox state.
+   * @default false
    */
   checked?: boolean
   /**
@@ -56,15 +60,22 @@ export interface ChecklistItem {
  * Options for a grouped checklist with graphic or native Word checkboxes.
  */
 export interface ChecklistOptions {
+  /**
+   * Tasks in display order, with an empty-state paragraph for an empty list.
+   */
   items: ChecklistItem[]
   /**
-   * Static GitHub-style graphics by default; native enables toggling in Word.
+   * Use static GitHub-style graphics or native controls that toggle in Word.
+   * @default "github"
    */
   checkboxStyle?: 'github' | 'native'
   /**
    * Per-part styles for this invocation.
    */
   styles?: ChecklistStyles
+  /**
+   * Optional heading before the first task.
+   */
   title?: string
 }
 
@@ -120,6 +131,19 @@ export interface ChecklistStyles {
 
 /**
  * Create a checklist plugin for acceptance criteria and inspection records.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "checklist".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, checklistPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(checklistPlugin())
+ *   .plugin('checklist', { items: [{ text: 'Review draft', checked: true }] })
+ * ```
  */
 export function checklistPlugin(pluginConfig: ChecklistConfig = {}) {
   return definePlugin<'checklist', ChecklistOptions, Paragraph[]>({

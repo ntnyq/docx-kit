@@ -25,6 +25,21 @@ import type {
 } from '@docxkit/types'
 import type { IFloating } from 'docx'
 
+/**
+ * Resolve image data and dimensions, then apply the paragraph and floating layout.
+ *
+ * @template TStyles - Named styles available to this document.
+ * @param node - Image source, dimensions and layout.
+ * @param config - Document defaults, stylesheet and theme used for formatting.
+ * @returns A paragraph containing the resolved image run.
+ *
+ * @example
+ *
+ * ```typescript
+ * const data = await fetch('/logo.png').then(response => response.blob())
+ * const logo = await compileImage({ type: 'image', data, width: 96 }, {})
+ * ```
+ */
 export async function compileImage<TStyles extends StyleSheet>(
   node: ImageNode<TStyles>,
   config: DocxKitConfig<TStyles>,
@@ -76,6 +91,19 @@ export async function compileImage<TStyles extends StyleSheet>(
   })
 }
 
+/**
+ * Resolve themed offsets and wrapping for floating images.
+ *
+ * @param floating - Placement flag or offsets and wrapping rules.
+ * @param theme - Token values for resolving offsets.
+ * @returns Undefined for inline placement, or zero offsets for a bare true flag.
+ *
+ * @example
+ *
+ * ```typescript
+ * const position = compileImageFloating(true) // Both offsets start at zero
+ * ```
+ */
 export function compileImageFloating(
   floating: ImageNode['floating'],
   theme?: DocxTheme,
@@ -106,6 +134,18 @@ export function compileImageFloating(
   }
 }
 
+/**
+ * Decode blobs and data URLs, recognizing raw base64 images before resolving paths.
+ * @param data - Image source from the node.
+ * @param resolveImage - Optional resolver for external image references.
+ * @returns Decoded bytes or image data ready for metadata detection.
+ *
+ * @example
+ *
+ * ```typescript
+ * const bytes = await normalizeImageData(new Blob(['abc'])) // Uint8Array of three bytes
+ * ```
+ */
 export async function normalizeImageData(
   data: unknown,
   resolveImage?: DocxKitConfig['resolveImage'],
@@ -148,6 +188,9 @@ export async function normalizeImageData(
   return data as string | ArrayBuffer | Buffer | Uint8Array
 }
 
+/**
+ * Convert to English Metric Units at 9,525 EMUs per 96 dpi pixel.
+ */
 function toEmu(value: ImageNode['width']): number | undefined {
   const pixels = toPx(value)
   return pixels === undefined ? undefined : Math.round(pixels * 9525)

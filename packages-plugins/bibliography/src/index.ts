@@ -12,14 +12,18 @@ import type { ParagraphChild } from 'docx'
  */
 export interface BibliographyBaseOptions {
   /**
-   * Defaults to bib_. Combined with every ID, must be a valid Word bookmark
+   * Prefix combined with each ID to form a valid Word bookmark
    * name (letter first, then letters/digits/underscores, at most 40 characters).
+   * @default "bib_"
    */
   bookmarkPrefix?: string
   /**
    * Replaces the factory catalog, including when empty. Input order sets numbers.
    */
   entries?: BibliographyEntry[]
+  /**
+   * Part styles that override the plugin defaults for this invocation.
+   */
   styles?: BibliographyStyles
 }
 
@@ -27,13 +31,28 @@ export interface BibliographyBaseOptions {
  * A citation paragraph. Repeated IDs are deduplicated in first-appearance order.
  */
 export interface BibliographyCitationOptions extends BibliographyBaseOptions {
+  /**
+   * Catalog IDs to cite, with repeated IDs shown only once.
+   */
   ids: string[]
+  /**
+   * Render a bracketed citation instead of the reference list.
+   */
   mode: 'citation'
   /**
-   * Link numbers to bibliography bookmarks. Defaults to true.
+   * Link numbers to bibliography bookmarks.
+   * @default true
    */
   hyperlink?: boolean
+  /**
+   * Text before the opening bracket.
+   * @default ""
+   */
   prefix?: string
+  /**
+   * Text after the closing bracket.
+   * @default ""
+   */
   suffix?: string
 }
 
@@ -41,7 +60,13 @@ export interface BibliographyCitationOptions extends BibliographyBaseOptions {
  * Shared source catalog and default styles. No citation state is accumulated.
  */
 export interface BibliographyConfig {
+  /**
+   * Shared catalog in reference-number order. Invocation entries take precedence.
+   */
   entries?: BibliographyEntry[]
+  /**
+   * Default part styles shared by invocations of this plugin.
+   */
   styles?: BibliographyStyles
 }
 
@@ -53,11 +78,29 @@ export interface BibliographyEntry {
    * Unique source ID, also used after bookmarkPrefix in its Word bookmark.
    */
   id: string
+  /**
+   * Title of the cited work.
+   */
   title: string
+  /**
+   * Author names in display order.
+   */
   authors?: string[]
+  /**
+   * Digital object identifier for the work.
+   */
   doi?: string
+  /**
+   * Publisher displayed in the reference.
+   */
   publisher?: string
+  /**
+   * Web address of the cited work.
+   */
   url?: string
+  /**
+   * Publication year as display text.
+   */
   year?: string
 }
 
@@ -65,13 +108,21 @@ export interface BibliographyEntry {
  * Numbered source paragraphs, with one bookmark per source.
  */
 export interface BibliographyListOptions extends BibliographyBaseOptions {
+  /**
+   * Render the numbered reference list.
+   * @default "list"
+   */
   mode?: 'list'
   /**
-   * Defaults to References. An empty string omits the heading.
+   * List heading. An empty string omits the heading.
+   * @default "References"
    */
   title?: string
 }
 
+/**
+ * Choose between a reference list and a citation by mode.
+ */
 export type BibliographyOptions =
   BibliographyCitationOptions | BibliographyListOptions
 
@@ -79,16 +130,49 @@ export type BibliographyOptions =
  * Independently configurable bibliography and citation parts.
  */
 export interface BibliographyStyles {
+  /**
+   * Text of the bracketed citation.
+   */
   citation?: TextStyleRule
+  /**
+   * Spacing and alignment of the citation paragraph.
+   */
   citationParagraph?: ParagraphStyleRule
+  /**
+   * Text of each numbered reference.
+   */
   entry?: TextStyleRule
+  /**
+   * Layout of each reference paragraph.
+   */
   entryParagraph?: ParagraphStyleRule
+  /**
+   * Reference list heading text.
+   */
   title?: TextStyleRule
+  /**
+   * Layout of the reference list heading.
+   */
   titleParagraph?: ParagraphStyleRule
 }
 
 /**
  * Create numeric references and citations using catalog-order numbering.
+ *
+ * @param pluginConfig - Shared reference catalog and default styles for citations and lists.
+ * @returns A plugin for the runtime name "bibliography".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, bibliographyPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(bibliographyPlugin())
+ *   .plugin('bibliography', {
+ *     entries: [{ id: 'notes', title: 'Field Notes', year: '2026' }],
+ *   })
+ * ```
  */
 export function bibliographyPlugin(pluginConfig: BibliographyConfig = {}) {
   return definePlugin<'bibliography', BibliographyOptions, Paragraph[]>({

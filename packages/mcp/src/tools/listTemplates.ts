@@ -26,6 +26,15 @@ export const listTemplatesToolDefinition = {
  * Build template info list from built-in templates.
  *
  * @returns Array of template info (without generator)
+ *
+ * @example
+ *
+ * ```typescript
+ * import { buildTemplateInfoList } from '@docxkit/mcp'
+ *
+ * const templates = buildTemplateInfoList()
+ * const report = templates.find(template => template.name === 'report')
+ * ```
  */
 export function buildTemplateInfoList(): AiTemplateInfo[] {
   return BUILTIN_TEMPLATES.map(t => ({

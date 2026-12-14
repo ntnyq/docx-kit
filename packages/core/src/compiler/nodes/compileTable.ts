@@ -40,19 +40,62 @@ import type {
 } from '@docxkit/types'
 import type { CompilationSession } from '../numbers'
 
+/**
+ * Inputs used to resolve one body cell before rendering its contents.
+ */
 interface ResolveTableCellStyleOptions<
   TData extends Record<string, unknown>,
   TStyles extends StyleSheet,
 > {
+  /**
+   * Column supplying the cell key and optional style resolver.
+   */
   column: TableColumn<TData>
+  /**
+   * Document styles and theme used to resolve tokens.
+   */
   config: DocxKitConfig<TStyles>
+  /**
+   * Table providing the shared cell style or resolver.
+   */
   node: TableNode<TData, TStyles>
+  /**
+   * Original value passed to style callbacks before display formatting.
+   */
   raw: TData[keyof TData]
+  /**
+   * Source record, including any cell-specific style hints.
+   */
   row: TData
+  /**
+   * Zero-based index in the table data, excluding the header.
+   */
   rowIndex: number
+  /**
+   * Resolved table style used as the base layer.
+   */
   tableStyle?: DocxStyleRule
 }
 
+/**
+ * Compile a table grid with merged cells, styled headers and inline body content.
+ *
+ * @template TData - Row shape supplied to column and cell resolvers.
+ * @template TStyles - Named styles available to this document.
+ * @param node - Column definitions, data rows and formatting.
+ * @param config - Document defaults, stylesheet and theme used for formatting.
+ * @param session - Shared numbering, annotation and revision state for this document.
+ * @returns A Word table with row and column spans resolved.
+ * @throws If columns are absent or a span conflicts with the grid.
+ *
+ * @example
+ *
+ * ```typescript
+ * const table = await compileTable({
+ *   type: 'table', columns: [{ key: 'city', title: 'City' }], data: [{ city: 'Rome' }],
+ * }, {})
+ * ```
+ */
 export async function compileTable<
   TData extends Record<string, unknown>,
   TStyles extends StyleSheet,
@@ -263,6 +306,9 @@ export async function compileTable<
   })
 }
 
+/**
+ * Compile outer edges and interior grid lines when border rules are supplied.
+ */
 function compileTableBorders(config?: TableBordersConfig) {
   if (!config) {
     return undefined
@@ -282,6 +328,9 @@ function compileTableBorders(config?: TableBordersConfig) {
   }
 }
 
+/**
+ * Translate floating table positioning and text clearances to Word options.
+ */
 function compileTableFloat(config?: TableFloatingOptions) {
   if (!config) {
     return undefined
@@ -350,6 +399,9 @@ function resolveDataGrid<
   })
 }
 
+/**
+ * Skip columns covered by a preceding header span and reject grid overflow.
+ */
 function resolveHeaderGrid<TData extends Record<string, unknown>>(
   columns: TableColumn<TData>[],
 ) {
@@ -368,6 +420,9 @@ function resolveHeaderGrid<TData extends Record<string, unknown>>(
   return cells
 }
 
+/**
+ * Use one cell for an omitted span and require a positive integer otherwise.
+ */
 function resolveSpan(value: unknown): number {
   if (value == null) {
     return 1
@@ -380,6 +435,9 @@ function resolveSpan(value: unknown): number {
   return value
 }
 
+/**
+ * Apply table, column and row-specific cell styles in increasing precedence.
+ */
 function resolveTableCellStyle<
   TData extends Record<string, unknown>,
   TStyles extends StyleSheet,

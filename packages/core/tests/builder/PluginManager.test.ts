@@ -68,6 +68,9 @@ describe('PluginManager setup lifecycle', () => {
   })
 })
 
+/**
+ * Control when plugin setup fulfills or rejects during a snapshot.
+ */
 function createDeferred<T>() {
   let resolve: (value: T) => void = () => {}
   let reject: (reason: unknown) => void = () => {}

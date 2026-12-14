@@ -26,17 +26,20 @@ export type { PluginManifest } from './manifest'
  */
 export interface PluginLoaderOptions {
   /**
-   * Current docx-kit version for compatibility checking.
+   * Host version used for compatibility checks. Platform loaders supply the installed version.
+   * @default "0.0.0" for the base loader
    */
   kitVersion?: string
 
   /**
    * Custom security policy hooks.
+   * @default {}
    */
   security?: PluginSecurityPolicy
 
   /**
-   * Validate manifests before loading (default: `true`).
+   * Validate manifests before loading.
+   * @default true
    */
   validateManifest?: boolean
 }
@@ -47,8 +50,8 @@ export interface PluginLoaderOptions {
  * Carries the resolved manifest (if available) plus the loaded
  * `DocxPlugin` instance ready for `.use()`.
  *
- * @template TName — Plugin name literal
- * @template TOptions — Plugin options type
+ * @template TName - Plugin name literal
+ * @template TOptions - Plugin options type
  */
 export interface PluginLoadResult<
   TName extends string = string,
@@ -87,6 +90,8 @@ export type PluginManifestAuthorizer = (
  *
  * @example
  * ```ts
+ * import { createPluginLoader } from '@docxkit/loader/browser'
+ *
  * const loader = createPluginLoader({
  *   security: {
  *     allowLoad(source) {
@@ -103,6 +108,15 @@ export interface PluginSecurityPolicy {
    *
    * Return `false` to block the load. Default behavior (if omitted)
    * allows all sources.
+   *
+   * @example
+   *
+   * ```typescript
+   * import type { PluginSecurityPolicy } from '@docxkit/core'
+   *
+   * const policy: PluginSecurityPolicy = { allowLoad: source => source.type === 'inline' }
+   * console.log(await policy.allowLoad?.({ type: 'local', path: './chart' })) // false
+   * ```
    */
   allowLoad?(source: PluginSource): MaybePromise<boolean>
 
@@ -112,6 +126,19 @@ export interface PluginSecurityPolicy {
    *
    * Return `false` to block execution. Default behavior (if omitted)
    * allows execution.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { validateManifest } from '@docxkit/core'
+   * import type { PluginSecurityPolicy } from '@docxkit/core'
+   *
+   * const policy: PluginSecurityPolicy = { allowExecute: manifest => manifest.plugin.name === 'chart' }
+   * const manifest = validateManifest({
+   *   name: 'chart', version: '1.0.0', docxKit: '*', main: './index.js', plugin: { name: 'chart' },
+   * })
+   * console.log(await policy.allowExecute?.(manifest, { type: 'local', path: './chart' })) // true
+   * ```
    */
   allowExecute?(
     manifest: PluginManifest,
@@ -140,6 +167,9 @@ export type PluginSource =
  * render hooks here, while fluent registration retains their original types.
  */
 interface InlinePlugin extends Omit<DocxPlugin, 'render'> {
+  /**
+   * Invoke the supplied plugin with options from the inline source.
+   */
   render(options: unknown, context: PluginRenderContext): unknown
 }
 
@@ -147,8 +177,20 @@ interface InlinePlugin extends Omit<DocxPlugin, 'render'> {
  * Settings resolved from user options with defaults applied.
  */
 interface ResolvedOptions {
+  /**
+   * Host version used for compatibility checks.
+   * @default "0.0.0"
+   */
   kitVersion: string
+  /**
+   * Hooks consulted before loading and executing external plugins.
+   * @default {}
+   */
   security: PluginSecurityPolicy
+  /**
+   * Check the manifest structure during authorization.
+   * @default true
+   */
   validateManifest: boolean
 }
 
@@ -163,18 +205,32 @@ interface ResolvedOptions {
  *
  * @example
  * ```ts
- * import { createDocx } from 'docx-kit'
+ * import { createDocx, qrcodePlugin } from 'docx-kit'
  * import { createPluginLoader } from 'docx-kit/loader'
  *
  * const loader = createPluginLoader()
- * const { plugin } = await loader.load({ type: 'inline', plugin: qrcodePlugin })
+ * const { plugin } = await loader.load({ type: 'inline', plugin: qrcodePlugin() })
  *
  * const doc = createDocx().use(plugin)
  * ```
  */
 export class PluginLoader {
+  /**
+   * Resolved compatibility and policy settings for this loader.
+   */
   private readonly options: ResolvedOptions
 
+  /**
+   * Initialize shared policy hooks and compatibility checks for all plugin sources.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { PluginLoader } from '@docxkit/core'
+   *
+   * const loader = new PluginLoader({ validateManifest: true })
+   * ```
+   */
   constructor(options: PluginLoaderOptions = {}) {
     this.options = {
       kitVersion: options.kitVersion ?? '0.0.0',
@@ -192,11 +248,21 @@ export class PluginLoader {
    * `source.type`. Returns a {@link PluginLoadResult} containing
    * the plugin instance, manifest, and source info.
    *
-   * @param source - — The plugin source descriptor
+   * @param source - The plugin source descriptor
    * @returns A result with the loaded plugin
    * @throws {DocxKitError} `PLUGIN_LOAD_FAILED` on import/network errors
    * @throws {DocxKitError} `MANIFEST_INVALID` on manifest validation failure
    * @throws {DocxKitError} `PLUGIN_VERSION_MISMATCH` on incompatible version
+   *
+   * @example
+   *
+   * ```typescript
+   * import { badgePlugin, createPluginLoader } from 'docx-kit'
+   *
+   * const loader = createPluginLoader()
+   * const result = await loader.load({ type: 'inline', plugin: badgePlugin() })
+   * console.log(result.plugin.name) // 'badge'
+   * ```
    */
   async load<
     TName extends string = string,
@@ -262,8 +328,20 @@ export class PluginLoader {
    * are gathered into the returned array; failed loads emit warnings
    * but do NOT reject the returned promise.
    *
-   * @param sources - — Array of plugin source descriptors
+   * @param sources - Array of plugin source descriptors
    * @returns Array of successful load results
+   *
+   * @example
+   *
+   * ```typescript
+   * import { badgePlugin, createPluginLoader, tocPlugin } from 'docx-kit'
+   *
+   * const results = await createPluginLoader().loadAll([
+   *   { type: 'inline', plugin: badgePlugin() },
+   *   { type: 'inline', plugin: tocPlugin() },
+   * ])
+   * console.log(results.map(result => result.plugin.name)) // ['badge', 'toc']
+   * ```
    */
   async loadAll(sources: PluginSource[]): Promise<PluginLoadResult[]> {
     const settled = await Promise.allSettled(
@@ -471,11 +549,13 @@ export class PluginLoader {
  * (npm, url), import from `docx-kit/loader/node` or
  * `docx-kit/loader/browser`.
  *
- * @param options - — Loader configuration
+ * @param options - Loader configuration
  * @returns A configured PluginLoader
  *
  * @example
  * ```ts
+ * import { createPluginLoader, qrcodePlugin } from 'docx-kit'
+ *
  * const loader = createPluginLoader({
  *   validateManifest: true,
  *   kitVersion: '0.3.0',
@@ -483,7 +563,7 @@ export class PluginLoader {
  *
  * const { plugin } = await loader.load({
  *   type: 'inline',
- *   plugin: qrcodePlugin,
+ *   plugin: qrcodePlugin(),
  * })
  * ```
  */

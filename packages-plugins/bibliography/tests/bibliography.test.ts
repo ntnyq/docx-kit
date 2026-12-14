@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { bibliographyPlugin } from '../src'
 import type { BibliographyEntry } from '../src'
 
+/**
+ * Reference catalog with stable IDs for checking citation order.
+ */
 const entries: BibliographyEntry[] = [
   {
     authors: ['Ada', 'Charles'],
@@ -18,6 +21,9 @@ const entries: BibliographyEntry[] = [
   { id: 'grace', title: 'Compiler design' },
 ]
 
+/**
+ * Extract the main document XML for bookmark and citation assertions.
+ */
 async function xmlOf(doc: ReturnType<typeof createDocx>) {
   const archive = await JSZip.loadAsync(await doc.toBuffer())
   return archive.file('word/document.xml')!.async('string')

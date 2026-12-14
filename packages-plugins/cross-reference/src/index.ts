@@ -6,6 +6,9 @@ import type { ParagraphStyleRule, TextStyleRule } from '@docxkit/core'
  * Default part styles shared by this plugin instance.
  */
 export interface CrossReferenceConfig {
+  /**
+   * Default part styles shared by invocations of this plugin.
+   */
   styles?: CrossReferenceStyles
 }
 
@@ -19,20 +22,34 @@ export interface CrossReferenceOptions {
    */
   target: string
   /**
-   * Result displayed until Word updates the field. Defaults to the target name.
+   * Result displayed until Word updates the field.
+   * @default options.target
    */
   fallback?: string
   /**
-   * Make the field a hyperlink to the target. Defaults to true.
+   * Make the field a hyperlink to the target.
+   * @default true
    */
   hyperlink?: boolean
   /**
    * Text uses REF, page uses PAGEREF, number uses REF with full numbering context.
-   * Defaults to text. Number requires a bookmark in a numbered paragraph.
+   * Field result to show. Number requires a bookmark in a numbered paragraph.
+   * @default "text"
    */
   kind?: 'number' | 'page' | 'text'
+  /**
+   * Text placed before the Word field.
+   * @default ""
+   */
   prefix?: string
+  /**
+   * Part styles that override the plugin defaults for this invocation.
+   */
   styles?: CrossReferenceStyles
+  /**
+   * Text placed after the Word field.
+   * @default ""
+   */
   suffix?: string
 }
 
@@ -40,12 +57,32 @@ export interface CrossReferenceOptions {
  * Formatting for the reference and its surrounding text.
  */
 export interface CrossReferenceStyles {
+  /**
+   * Layout of the paragraph containing the reference.
+   */
   paragraph?: ParagraphStyleRule
+  /**
+   * Typography for the reference and surrounding text.
+   */
   text?: TextStyleRule
 }
 
 /**
  * Create bookmark references whose results can be refreshed in Word.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "crossReference".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, crossReferencePlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(crossReferencePlugin())
+ *   .bookmark('summary', ['Summary'])
+ *   .plugin('crossReference', { target: 'summary', kind: 'page' })
+ * ```
  */
 export function crossReferencePlugin(pluginConfig: CrossReferenceConfig = {}) {
   return definePlugin<'crossReference', CrossReferenceOptions, Paragraph>({

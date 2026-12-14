@@ -13,6 +13,20 @@ import type { MarkdownOptions, MarkdownStyleTarget } from './types'
 
 /**
  * Convert block tokens in source order, applying hooks after child conversion.
+ *
+ * @param tokens - Block tokens produced by the Markdown lexer.
+ * @param options - Mapping, formatting and transformation hooks.
+ * @param level - Zero-based nesting depth of the surrounding list.
+ * @returns Document nodes after child conversion and block transformations.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { Lexer } from 'marked'
+ *
+ * const nodes = convertBlocks(new Lexer().lex('# Title'), {})
+ * console.log(nodes[0].type) // 'heading'
+ * ```
  */
 export function convertBlocks(
   tokens: Token[],
@@ -39,6 +53,9 @@ function builtinTokens(tokens: Token[]): MarkedToken[] {
 
 // Keep a child separate when it needs its own start value or a transform
 // attached list-level metadata that cannot be represented on the parent.
+/**
+ * Check whether a nested ordered list can reuse its parent numbering sequence.
+ */
 function canShareNumbering(
   nodes: BlockNode[],
   level: number,
@@ -57,11 +74,17 @@ function canShareNumbering(
   )
 }
 
+/**
+ * Supply a class only when the target has a configured mapping.
+ */
 function classFor(target: MarkdownStyleTarget, options: MarkdownOptions) {
   const className = options.classNames?.[target]
   return className ? { className } : {}
 }
 
+/**
+ * Translate a Markdown block into zero or more document nodes.
+ */
 function convertBlock(
   token: MarkedToken,
   options: MarkdownOptions,
@@ -145,6 +168,9 @@ function convertBlock(
   }
 }
 
+/**
+ * Walk nested inline tokens with inherited formatting and preserve links and images.
+ */
 function convertInline(
   tokens: Token[],
   options: MarkdownOptions,
@@ -289,6 +315,9 @@ function convertList(
   return nodes
 }
 
+/**
+ * Retain plain cell values for data access and rich content for unchanged cells.
+ */
 function convertTable(
   token: Tokens.Table,
   options: MarkdownOptions,
@@ -338,6 +367,9 @@ function convertTable(
   }
 }
 
+/**
+ * Narrow a Markdown heading depth to the supported levels from one to six.
+ */
 function headingLevel(depth: number): 1 | 2 | 3 | 4 | 5 | 6 {
   switch (depth) {
     case 1:
@@ -369,6 +401,9 @@ function inlineToText(node: InlineNode): TextNode {
   }
 }
 
+/**
+ * Flatten inline tokens to display text for table values.
+ */
 function plainText(tokens: Token[]): string {
   return convertInline(tokens, {})
     .map(node => {
@@ -382,11 +417,17 @@ function plainText(tokens: Token[]): string {
     .join('')
 }
 
+/**
+ * Split both single and array class names on whitespace and discard empty names.
+ */
 function splitClassNames(className: string | string[] | undefined): string[] {
   const names = typeof className === 'string' ? [className] : (className ?? [])
   return names.flatMap(name => name.split(/\s+/).filter(Boolean))
 }
 
+/**
+ * Build a text run, omitting the style when no formatting applies.
+ */
 function textNode(text: string, style?: DocxStyleRule): TextNode {
   return style && Object.keys(style).length
     ? { style, text, type: 'text' }

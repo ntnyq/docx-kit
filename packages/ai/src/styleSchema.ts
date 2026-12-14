@@ -5,9 +5,21 @@ import type {
   TextStyleRule,
 } from '@docxkit/core'
 
+/**
+ * Signed decimal syntax including optional scientific notation.
+ */
 const numberPattern = '-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?'
+/**
+ * Theme token syntax for colors, fonts, font sizes and spacing.
+ */
 const tokenPattern = '\\$(?:colors|fonts|fontSize|spacing)\\.[^\\s]+'
+/**
+ * Absolute length with a unit or a reference to a theme value.
+ */
 const lengthPattern = `(?:${numberPattern}(?:cm|in|mm|pt|px)|${tokenPattern})`
+/**
+ * One shorthand component, also accepting a unitless number.
+ */
 const shorthandPartPattern = `(?:${numberPattern}|${lengthPattern})`
 
 /**
@@ -20,6 +32,9 @@ export const ABSOLUTE_LENGTH_SCHEMA = {
   ],
 }
 
+/**
+ * Lengths that also allow percentages, such as column widths.
+ */
 export const UNIT_VALUE_SCHEMA = {
   anyOf: [
     ...ABSOLUTE_LENGTH_SCHEMA.anyOf,
@@ -27,9 +42,21 @@ export const UNIT_VALUE_SCHEMA = {
   ],
 }
 
+/**
+ * Schema for textual style values.
+ */
 const string = { type: 'string' }
+/**
+ * Schema for formatting switches.
+ */
 const boolean = { type: 'boolean' }
+/**
+ * Schema for numeric style values.
+ */
 const number = { type: 'number' }
+/**
+ * Single length or multi-value margin shorthand.
+ */
 const margin = {
   anyOf: [
     ABSOLUTE_LENGTH_SCHEMA,
@@ -39,6 +66,9 @@ const margin = {
     },
   ],
 }
+/**
+ * Allowed stroke styles, widths and colors for one border.
+ */
 const border = {
   additionalProperties: false,
   type: 'object',
@@ -49,6 +79,9 @@ const border = {
   },
 }
 
+/**
+ * Shared property rules used to derive each part-specific schema.
+ */
 const properties = {
   allCaps: boolean,
   backgroundColor: string,
@@ -143,6 +176,9 @@ const properties = {
   },
 } satisfies Record<keyof DocxStyleRule, Record<string, unknown>>
 
+/**
+ * Node style schema that also accepts additional properties.
+ */
 export const STYLE_RULE_SCHEMA = {
   additionalProperties: true,
   description: 'CSS-like style properties for a node',
@@ -166,6 +202,9 @@ function partSchema(keys: readonly (keyof DocxStyleRule)[]) {
   }
 }
 
+/**
+ * Style keys applicable to table cells.
+ */
 const cellKeys = {
   backgroundColor: true,
   border: true,
@@ -181,6 +220,9 @@ const cellKeys = {
   verticalAlign: true,
   width: true,
 } satisfies Record<keyof Omit<CellStyleRule, 'height'>, true>
+/**
+ * Style keys applicable to paragraph layout.
+ */
 const paragraphKeys = {
   backgroundColor: true,
   border: true,
@@ -203,6 +245,9 @@ const paragraphKeys = {
   textIndent: true,
   widowControl: true,
 } satisfies Record<keyof ParagraphStyleRule, true>
+/**
+ * Style keys applicable to text runs.
+ */
 const textKeys = {
   allCaps: true,
   backgroundColor: true,
@@ -229,12 +274,21 @@ const textKeys = {
   underline: true,
 } satisfies Record<keyof TextStyleRule, true>
 
+/**
+ * Allowed cell styling for plugin parts.
+ */
 export const CELL_STYLE_SCHEMA = partSchema(
   Object.keys(cellKeys) as (keyof CellStyleRule)[],
 )
+/**
+ * Allowed paragraph styling for plugin parts.
+ */
 export const PARAGRAPH_STYLE_SCHEMA = partSchema(
   Object.keys(paragraphKeys) as (keyof ParagraphStyleRule)[],
 )
+/**
+ * Allowed run styling for plugin parts.
+ */
 export const TEXT_STYLE_SCHEMA = partSchema(
   Object.keys(textKeys) as (keyof TextStyleRule)[],
 )

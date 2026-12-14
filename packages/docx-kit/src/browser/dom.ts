@@ -13,14 +13,14 @@ export { dataUrlToUint8Array } from '@docxkit/core'
  * `<input type="file">` or `fetch()`). `ImageRun` expects raw bytes,
  * so we convert via `Blob.arrayBuffer()`.
  *
- * @param data - — The raw image data (Blob, Uint8Array, ArrayBuffer, string)
+ * @param data - The raw image data (Blob, Uint8Array, ArrayBuffer, string)
  * @returns Normalized data suitable for `ImageRun`
  *
  * @example
  * ```ts
  * import { normalizeImageData } from 'docx-kit/browser'
  *
- * const file = document.querySelector('input[type=file]').files[0]
+ * const file = document.querySelector<HTMLInputElement>('input[type=file]')!.files![0]
  * const data = await normalizeImageData(file) // Blob → Uint8Array
  * ```
  */

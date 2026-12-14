@@ -30,8 +30,17 @@ const PLUGIN_KEYWORD = 'docx-kit-plugin'
  *
  * Fetches the full package metadata and resolves its manifest.
  *
- * @param packageName - — npm package name (e.g. `docx-kit-plugin-chart`)
+ * @param packageName - npm package name (e.g. `docx-kit-plugin-chart`)
  * @returns Registry entry or null if not found / not a docx-kit plugin
+ *
+ * @example
+ *
+ * ```typescript
+ * import { getPlugin } from '@docxkit/registry'
+ *
+ * const entry = await getPlugin('docx-kit-plugin-chart')
+ * console.log(entry?.name ?? 'Not found')
+ * ```
  */
 export async function getPlugin(
   packageName: string,
@@ -83,8 +92,17 @@ export async function getPlugin(
  * Uses the npm `/-/v1/search` endpoint with the
  * `keyword:docx-kit-plugin` filter plus any user query.
  *
- * @param query - — Additional search terms (optional)
+ * @param query - Additional search terms (optional)
  * @returns Array of matching registry entries
+ *
+ * @example
+ *
+ * ```typescript
+ * import { searchPlugins } from '@docxkit/registry'
+ *
+ * const results = await searchPlugins('chart')
+ * console.log(results.map(entry => entry.name))
+ * ```
  */
 export async function searchPlugins(
   query?: string,
@@ -116,13 +134,13 @@ export async function searchPlugins(
  *
  * Checks for TypeScript and test keywords in the package metadata.
  *
- * @param data - — npm package metadata
- * @param data.versions - — Package version map
- * @param data.keywords - — Top-level package keywords
- * @param data.repository - — Repository info
- * @param data.repository.url - — Repository URL
- * @param version - — The package version to inspect
- * @param hasManifest - — Whether a published manifest was fetched and validated
+ * @param data - npm package metadata
+ * @param data.versions - Package version map
+ * @param data.keywords - Top-level package keywords
+ * @param data.repository - Repository info
+ * @param data.repository.url - Repository URL
+ * @param version - The package version to inspect
+ * @param hasManifest - Whether a published manifest was fetched and validated
  * @returns Quality score object
  */
 function computeQuality(
@@ -148,8 +166,8 @@ function computeQuality(
 /**
  * Fetch and validate a published manifest.
  *
- * @param packageName - — npm package name
- * @param version - — The package version
+ * @param packageName - npm package name
+ * @param version - The package version
  * @returns Validated manifest or null if it is missing or invalid
  */
 async function fetchManifest(
@@ -177,7 +195,7 @@ async function fetchManifest(
  * do not prove that a package contains a valid manifest, so the manifest is
  * left unverified until the package is fetched directly.
  *
- * @param result - — Raw npm search result
+ * @param result - Raw npm search result
  * @returns A fully populated registry plugin entry
  */
 function resolveEntry(result: NpmSearchResult): RegistryPluginEntry {

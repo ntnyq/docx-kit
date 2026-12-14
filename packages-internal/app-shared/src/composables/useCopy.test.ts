@@ -4,6 +4,9 @@ import { effectScope } from 'vue'
 import { useCopy } from './useCopy'
 import type { EffectScope } from 'vue'
 
+/**
+ * Effect scope owning the clipboard feedback timers.
+ */
 let scope: EffectScope | undefined
 afterEach(() => {
   scope?.stop()
@@ -12,6 +15,9 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
+/**
+ * Start the composable in a disposable scope for each test.
+ */
 function createCopyState() {
   scope = effectScope()
   const state = scope.run(useCopy)

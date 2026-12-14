@@ -26,6 +26,15 @@ export interface PluginInfo {
  *
  * @param filter - Optional case-insensitive substring used to match plugin names
  * @returns Matching built-in plugin names and descriptions in catalog order
+ *
+ * @example
+ *
+ * ```typescript
+ * import { buildBuiltinPluginInfoList } from '@docxkit/mcp'
+ *
+ * const badges = buildBuiltinPluginInfoList('BADGE')
+ * console.log(badges[0].name) // 'badge'
+ * ```
  */
 export function buildBuiltinPluginInfoList(filter?: string): PluginInfo[] {
   const normalizedFilter = filter?.toLowerCase()
@@ -65,9 +74,18 @@ export const listPluginsToolDefinition = {
  *
  * Optionally filters by a case-insensitive name substring.
  *
- * @param plugins - — Registered plugins
- * @param filter - — Optional name filter pattern (case-insensitive)
+ * @param plugins - Registered plugins
+ * @param filter - Optional name filter pattern (case-insensitive)
  * @returns Array of PluginInfo objects
+ *
+ * @example
+ *
+ * ```typescript
+ * import { buildPluginInfoList } from '@docxkit/mcp'
+ *
+ * const plugins = [{ name: 'chart', render: () => [] }]
+ * console.log(buildPluginInfoList(plugins, 'art')[0].name) // 'chart'
+ * ```
  */
 export function buildPluginInfoList(
   plugins: DocxPlugin[],

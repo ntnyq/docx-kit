@@ -32,31 +32,86 @@ export interface InvoiceConfig {
   styles?: InvoiceStyles
 }
 
+/**
+ * One billable item whose extended price is rounded to cents.
+ */
 export interface InvoiceLineItem {
+  /**
+   * Goods or services being billed.
+   */
   description: string
+  /**
+   * Finite quantity greater than zero.
+   */
   quantity: number
+  /**
+   * Finite, non-negative price per unit before tax.
+   */
   unitPrice: number
 }
 
+/**
+ * Billing details and amounts used to calculate the invoice total.
+ */
 export interface InvoiceOptions {
+  /**
+   * Issue date displayed as supplied.
+   */
   date: string
+  /**
+   * Party issuing the invoice.
+   */
   from: InvoiceParty
+  /**
+   * Identifier printed alongside the issue date.
+   */
   invoiceNumber: string
+  /**
+   * Billable lines in display order.
+   */
   items: InvoiceLineItem[]
+  /**
+   * Party receiving the invoice.
+   */
   to: InvoiceParty
+  /**
+   * Currency label prefixed to monetary amounts.
+   */
   currency?: string
+  /**
+   * Payment deadline as display text.
+   */
   dueDate?: string
+  /**
+   * Additional terms or payment instructions.
+   */
   notes?: string
   /**
    * Per-part styles for this invocation.
    */
   styles?: InvoiceStyles
+  /**
+   * Fraction of the subtotal charged as tax, from 0 to 1.
+   * @default 0
+   */
   taxRate?: number
 }
 
+/**
+ * Contact information for the issuer or recipient.
+ */
 export interface InvoiceParty {
+  /**
+   * Person or organization shown on the invoice.
+   */
   name: string
+  /**
+   * Billing or business address.
+   */
   address?: string
+  /**
+   * Contact email displayed with the address.
+   */
   email?: string
 }
 
@@ -142,6 +197,27 @@ export interface InvoiceStyles {
   totalsParagraph?: ParagraphStyleRule
 }
 
+/**
+ * Create a plugin that renders invoice lines, subtotal, tax and total.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "invoice".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, invoicePlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(invoicePlugin())
+ *   .plugin('invoice', {
+ *     invoiceNumber: 'INV-1', date: '2026-03-01',
+ *     from: { name: 'Studio' }, to: { name: 'Museum' },
+ *     items: [{ description: 'Design', quantity: 2, unitPrice: 120 }],
+ *     taxRate: 0.05,
+ *   })
+ * ```
+ */
 export function invoicePlugin(pluginConfig: InvoiceConfig = {}) {
   return definePlugin<'invoice', InvoiceOptions>({
     name: 'invoice',
@@ -369,6 +445,9 @@ export function invoicePlugin(pluginConfig: InvoiceConfig = {}) {
   })
 }
 
+/**
+ * Combine the party label and available contact fields into one paragraph.
+ */
 function partyLines(
   label: string,
   party: InvoiceParty,
@@ -388,6 +467,9 @@ function partyLines(
   )
 }
 
+/**
+ * Reject invalid quantities, prices and tax rates before computing amounts.
+ */
 function validateInvoiceOptions(options: InvoiceOptions) {
   for (const item of options.items) {
     if (!Number.isFinite(item.quantity) || item.quantity <= 0) {

@@ -13,6 +13,21 @@ import { compileInlineNodes } from './compileInline'
 import type { DocxKitConfig, ParagraphNode, StyleSheet } from '@docxkit/types'
 import type { CompilationSession } from '../numbers'
 
+/**
+ * Compile inline children when present, falling back to a single styled text run.
+ *
+ * @template TStyles - Named styles available to this document.
+ * @param node - Paragraph text or rich inline content.
+ * @param config - Document defaults, stylesheet and theme used for formatting.
+ * @param session - Shared numbering, annotation and revision state for this document.
+ * @returns A Word paragraph with resolved run and paragraph styles.
+ *
+ * @example
+ *
+ * ```typescript
+ * const body = await compileParagraph({ type: 'paragraph', text: 'Hello' }, {})
+ * ```
+ */
 export async function compileParagraph<TStyles extends StyleSheet>(
   node: ParagraphNode<TStyles>,
   config: DocxKitConfig<TStyles>,

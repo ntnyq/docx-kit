@@ -3,8 +3,17 @@ import { resolve } from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
+/**
+ * Package directory used to inspect the published entry points.
+ */
 const packageRoot = resolve(import.meta.dirname, '..')
+/**
+ * Directory containing the type-only declarations.
+ */
 const sourceRoot = resolve(packageRoot, 'src')
+/**
+ * TypeScript sources inspected recursively for runtime code.
+ */
 const sourceFiles = readdirSync(sourceRoot, {
   encoding: 'utf8',
   recursive: true,

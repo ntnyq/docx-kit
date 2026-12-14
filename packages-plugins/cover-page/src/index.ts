@@ -8,7 +8,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, coverPagePlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(coverPagePlugin())
  *   .plugin('coverPage', {
  *     title: 'Q3 运营报告',
@@ -141,6 +143,7 @@ export interface CoverPageStyles {
 /**
  * Create a Cover Page plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'coverPage'`
  *
  * @example

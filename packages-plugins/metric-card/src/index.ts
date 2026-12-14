@@ -36,6 +36,9 @@ export interface MetricCardConfig {
  * Options for an equal-width grid of metric cards.
  */
 export interface MetricCardOptions {
+  /**
+   * Metrics arranged in row order across the card grid.
+   */
   items: MetricItem[]
   /**
    * Maximum cards per row. Must be a positive safe integer.
@@ -102,6 +105,9 @@ export interface MetricCardStyles {
  * A metric's display value and optional comparison with a previous period.
  */
 export interface MetricItem {
+  /**
+   * Name displayed alongside the metric value.
+   */
   label: string
   /**
    * Displayed verbatim, without automatic number or locale formatting.
@@ -123,6 +129,19 @@ export interface MetricItem {
 
 /**
  * Create a metric-card plugin for report summaries and business indicators.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "metricCard".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, metricCardPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(metricCardPlugin())
+ *   .plugin('metricCard', { items: [{ label: 'Orders', value: 120 }] })
+ * ```
  */
 export function metricCardPlugin(pluginConfig: MetricCardConfig = {}) {
   return definePlugin<'metricCard', MetricCardOptions, Paragraph | Table>({

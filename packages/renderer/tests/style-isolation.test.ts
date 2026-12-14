@@ -17,6 +17,9 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+/**
+ * Create a DOCX with a distinctive theme font for isolation checks.
+ */
 async function themeFixture(typeface: string) {
   const zip = await JSZip.loadAsync(
     await createDocx().p('Visible document').toBuffer(),

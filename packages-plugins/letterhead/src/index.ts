@@ -17,16 +17,37 @@ export interface LetterheadConfig {
   styles?: LetterheadStyles
 }
 
+/**
+ * Organization and contact details printed above a separating rule.
+ */
 export interface LetterheadOptions {
+  /**
+   * Organization name used as the main heading.
+   */
   companyName: string
+  /**
+   * Postal address on a separate line.
+   */
   address?: string
+  /**
+   * Email address in the contact line.
+   */
   email?: string
+  /**
+   * Phone number at the start of the contact line.
+   */
   phone?: string
   /**
    * Per-part styles for this invocation.
    */
   styles?: LetterheadStyles
+  /**
+   * Optional slogan below the organization name.
+   */
   tagline?: string
+  /**
+   * Website displayed with the other contact details.
+   */
   website?: string
 }
 
@@ -72,6 +93,22 @@ export interface LetterheadStyles {
   taglineParagraph?: ParagraphStyleRule
 }
 
+/**
+ * Create a plugin that renders a company heading and contact information.
+ *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
+ * @returns A plugin for the runtime name "letterhead".
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, letterheadPlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(letterheadPlugin())
+ *   .plugin('letterhead', { companyName: 'Acme', email: 'info@example.com' })
+ * ```
+ */
 export function letterheadPlugin(pluginConfig: LetterheadConfig = {}) {
   return definePlugin<'letterhead', LetterheadOptions>({
     name: 'letterhead',

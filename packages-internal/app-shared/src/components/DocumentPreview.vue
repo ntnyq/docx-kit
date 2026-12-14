@@ -25,6 +25,9 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import { Switch } from './ui/switch'
 import type { SerializedDocxKitError } from '../lib/diagnostics'
 
+/**
+ * Generation state and document shared by the preview and download controls.
+ */
 interface Props {
   /**
    * The same generated document offered by the download action.
@@ -51,21 +54,58 @@ interface Props {
    */
   studio?: boolean
 }
+/**
+ * Current document, diagnostics and editor display options.
+ */
 const props = defineProps<Props>()
+/**
+ * Requests a download or regeneration from the owning editor.
+ */
 const emit = defineEmits<{ download: []; refresh: [] }>()
+/**
+ * Whether the theme editor regenerates the preview on changes.
+ */
 const autoPreview = defineModel<boolean>('autoPreview')
+/**
+ * Fit-to-width mode or a scale factor relative to the original page size.
+ */
 const zoom = defineModel<'fit' | number>('zoom', { required: true })
+/**
+ * Translations for the preview toolbar and status messages.
+ */
 const { t } = useI18n()
+/**
+ * Mount point for the rendered DOCX pages.
+ */
 const previewContainer = useTemplateRef<HTMLElement>('previewContainer')
+/**
+ * Scrollable area whose width determines the fit scale.
+ */
 const viewport = useTemplateRef<HTMLElement>('viewport')
+/**
+ * Page metrics and rendering state for the current document.
+ */
 const { pageCount, renderDiagnostic, renderError, rendering, scale } =
   useDocumentPreview(toRef(props, 'blob'), previewContainer, viewport, zoom)
+/**
+ * Keep the busy indicator active through generation and rendering.
+ */
 const isBusy = computed(() => props.loading || rendering.value)
+/**
+ * Localized fit mode or the selected scale as a percentage.
+ */
 const zoomLabel = computed(() =>
   zoom.value === 'fit' ? t('fitWidth') : `${Math.round(zoom.value * 100)}%`,
 )
+/**
+ * Fixed scale factors offered alongside fit-to-width mode.
+ */
 const zoomOptions = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
+/**
+ * Switch to a fixed zoom between 25% and 200%.
+ * @param delta - Scale increment relative to the currently rendered size.
+ */
 function adjustZoom(delta: number) {
   zoom.value = Math.min(
     2,

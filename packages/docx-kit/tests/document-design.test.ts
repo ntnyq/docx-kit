@@ -14,6 +14,9 @@ import {
 } from '../src/node'
 import type { DocxKitConfig } from '@docxkit/core'
 
+/**
+ * Build the design fixture and read its packaged Word parts.
+ */
 async function readPackage(config: DocxKitConfig = {}) {
   const doc = createDocx(config)
     .use(calloutPlugin())

@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { compileDocument } from '../../core/src/compiler/compileDocument'
 import { createBuiltinPluginSources } from '../../mcp/src/plugins/catalog'
 
+/**
+ * Representative options keyed by plugin name for shared style assertions.
+ */
 const options: Record<string, unknown> = {
   badge: { text: 'Styled badge' },
   barcode: { caption: 'Styled barcode', text: 'DOCX-KIT' },

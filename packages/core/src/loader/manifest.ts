@@ -119,9 +119,21 @@ const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[a-z\d.-]+)?(?:\+[a-z\d.-]+)?$/i
  * Checks that all required fields are present, have the correct types,
  * and that version strings are at least superficially valid.
  *
- * @param json - — The parsed JSON to validate
+ * @param json - The parsed JSON to validate
  * @returns The validated manifest
  * @throws {DocxKitError} with code `MANIFEST_INVALID` if validation fails
+ *
+ * @example
+ *
+ * ```typescript
+ * import { validateManifest } from '@docxkit/core'
+ *
+ * const manifest = validateManifest({
+ *   name: 'docx-kit-plugin-chart', version: '1.0.0', docxKit: '*',
+ *   main: './dist/index.js', plugin: { name: 'chart' },
+ * })
+ * console.log(manifest.plugin.name) // 'chart'
+ * ```
  */
 export function validateManifest(json: unknown): PluginManifest {
   if (!json || typeof json !== 'object' || Array.isArray(json)) {
@@ -174,6 +186,9 @@ export function validateManifest(json: unknown): PluginManifest {
 
 // ---------- Internal validation helpers ----------
 
+/**
+ * Require a valid compatibility range for the host version.
+ */
 function assertRange(range: string, field: string) {
   if (!isValidRange(range)) {
     throw createDocxKitError('MANIFEST_INVALID', {
@@ -182,6 +197,9 @@ function assertRange(range: string, field: string) {
   }
 }
 
+/**
+ * Require a package-relative path beginning with "./" and no parent segments.
+ */
 function assertRelativePath(path: string, field: string) {
   const normalized = path.replaceAll('\\', '/')
   const segments = normalized.split('/')
@@ -197,6 +215,9 @@ function assertRelativePath(path: string, field: string) {
   }
 }
 
+/**
+ * Check the package version against the supported semantic version pattern.
+ */
 function assertSemver(version: string, field: string) {
   if (!SEMVER_RE.test(version)) {
     throw createDocxKitError('MANIFEST_INVALID', {
@@ -205,6 +226,9 @@ function assertSemver(version: string, field: string) {
   }
 }
 
+/**
+ * Require a string containing at least one non-whitespace character.
+ */
 function assertString(value: unknown, field: string): asserts value is string {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw createDocxKitError('MANIFEST_INVALID', {
@@ -213,6 +237,9 @@ function assertString(value: unknown, field: string): asserts value is string {
   }
 }
 
+/**
+ * Check that a manifest mapping contains string values.
+ */
 function assertStringRecord(
   value: unknown,
   field: string,

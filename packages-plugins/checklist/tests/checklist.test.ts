@@ -8,6 +8,9 @@ import { checklistPlugin } from '../src'
 import type { DocxKitConfig, DocxStyleRule } from '@docxkit/core'
 import type { ChecklistOptions } from '../src'
 
+/**
+ * Render the checklist fixture and extract the Word XML for assertions.
+ */
 async function renderXml(options: ChecklistOptions) {
   const children = await checklistPlugin().render(
     options,

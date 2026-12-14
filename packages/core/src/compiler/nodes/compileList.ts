@@ -16,6 +16,9 @@ import type {
 } from '@docxkit/types'
 import type { CompilationSession } from '../numbers'
 
+/**
+ * Highest zero-based level in a nine-level Word numbering definition.
+ */
 const MAX_LIST_LEVEL = 8
 
 /**
@@ -28,6 +31,15 @@ const MAX_LIST_LEVEL = 8
  * @returns A promise that resolves to one bullet-numbered paragraph per list item
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
  * @throws If nested inline content or image data cannot be compiled
+ *
+ * @example
+ *
+ * ```typescript
+ * import { CompilationSession } from '../numbers'
+ *
+ * const session = new CompilationSession()
+ * const items = await compileBulletList({ type: 'bulletList', items: ['One'] }, {}, session)
+ * ```
  */
 export async function compileBulletList<TStyles extends StyleSheet>(
   node: BulletListNode<TStyles>,
@@ -90,6 +102,9 @@ export async function compileBulletList<TStyles extends StyleSheet>(
   )
 }
 
+/**
+ * Indent the first level by half an inch and add a quarter inch per nested level.
+ */
 function createLevelStyle(level: number) {
   return {
     paragraph: {
@@ -101,10 +116,16 @@ function createLevelStyle(level: number) {
   }
 }
 
+/**
+ * Truncate the requested level and clamp it to the supported range, starting at zero.
+ */
 function normalizeListLevel(level: number | undefined): number {
   return Math.min(MAX_LIST_LEVEL, Math.max(0, Math.trunc(level ?? 0)))
 }
 
+/**
+ * Map ordered list markers to Word numbering formats.
+ */
 const FORMAT_MAP: Record<
   string,
   (typeof LevelFormat)[keyof typeof LevelFormat]
@@ -126,6 +147,15 @@ const FORMAT_MAP: Record<
  * @returns A promise that resolves to one numbered paragraph per list item
  * @throws {DocxKitError} If a referenced style class is missing or has circular inheritance
  * @throws If nested inline content or image data cannot be compiled
+ *
+ * @example
+ *
+ * ```typescript
+ * import { CompilationSession } from '../numbers'
+ *
+ * const session = new CompilationSession()
+ * const items = await compileNumberedList({ type: 'numberedList', items: ['One'] }, {}, session)
+ * ```
  */
 export async function compileNumberedList<TStyles extends StyleSheet>(
   node: NumberedListNode<TStyles>,

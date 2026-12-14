@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { loadNpmPlugin } from '../../src/sources/npm'
 
+/**
+ * Windows package path and local module URL used by the resolver mock.
+ */
 const fixture = vi.hoisted(() => ({
   directory: String.raw`C:\app\node_modules\fixture`,
   module: new URL('../fixtures/node-plugin/index.mjs', import.meta.url),

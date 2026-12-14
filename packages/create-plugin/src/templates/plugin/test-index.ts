@@ -9,7 +9,14 @@ import { toIdentifier } from './naming'
 /**
  * Render the plugin test file.
  *
- * @param pluginName - — The plugin name (e.g. `chart`)
+ * @param pluginName - The plugin name (e.g. `chart`)
+ * @returns Vitest source exercising the generated plugin.
+ *
+ * @example
+ *
+ * ```typescript
+ * const testSource = renderPluginTest('sales-chart')
+ * ```
  */
 export function renderPluginTest(pluginName: string): string {
   const identifier = toIdentifier(pluginName)

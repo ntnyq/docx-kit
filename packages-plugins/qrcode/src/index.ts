@@ -8,7 +8,9 @@
  *
  * @example
  * ```ts
- * const doc = createDocx()
+ * import { createDocx, qrcodePlugin } from 'docx-kit/node'
+ *
+ * await createDocx()
  *   .use(qrcodePlugin())
  *   .h1('Scan Me')
  *   .plugin('qrcode', { text: 'https://example.com', caption: 'Visit us' })
@@ -99,6 +101,7 @@ export interface QRCodeStyles {
  * The plugin dynamically imports the `qrcode` package at render time,
  * keeping it an optional peer dependency of docx-kit core.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured DocxPlugin for `'qrcode'`
  *
  * @example

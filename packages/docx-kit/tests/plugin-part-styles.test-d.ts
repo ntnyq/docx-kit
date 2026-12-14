@@ -28,6 +28,9 @@ expectTypeOf<DataTableOptions['styles']>().toEqualTypeOf<
 expectTypeOf<BrowserCalloutStyles>().toEqualTypeOf<CalloutStyles>()
 expectTypeOf<BrowserDataTableStyles>().toEqualTypeOf<DataTableStyles>()
 
+/**
+ * Builder with typed plugin registrations for compile-time style assertions.
+ */
 const doc = createDocx()
   .use(
     calloutPlugin({

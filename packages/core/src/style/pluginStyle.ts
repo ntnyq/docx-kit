@@ -16,14 +16,39 @@ import type { IParagraphOptions, IRunOptions, ITableCellOptions } from 'docx'
 export interface PluginStyleAdapter {
   /**
    * Override cell borders, shading, width, alignment and explicit margin sides.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createPluginStyle } from '@docxkit/core'
+   *
+   * const cell = createPluginStyle({ backgroundColor: '#eee' }).cell({ children: [] })
+   * ```
    */
   cell(options: ITableCellOptions): ITableCellOptions
   /**
    * Override paragraph formatting and style shorthand text content.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createPluginStyle } from '@docxkit/core'
+   *
+   * const paragraph = createPluginStyle({ textAlign: 'center' }).paragraph({ text: 'Title' })
+   * ```
    */
   paragraph(options: IParagraphOptions): IParagraphOptions
   /**
    * Override run typography without changing its text, fields or breaks.
+   *
+   * @example
+   *
+   * ```typescript
+   * import { createPluginStyle } from '@docxkit/core'
+   *
+   * const run = createPluginStyle({ bold: true }).text({ text: 'Title' })
+   * console.log(run.bold) // true
+   * ```
    */
   text(options: IRunOptions): IRunOptions
 }
@@ -50,6 +75,19 @@ export interface PluginStyleOptions {
  * Apply initialization defaults, common invocation style, then part overrides.
  * Compile layers separately so shorthand, aliases and explicit false/zero values
  * respect precedence. Plain nested options merge; arrays replace as a whole.
+ *
+ * @param style - Common style applied to all parts of this invocation.
+ * @param options - Ordered defaults, part overrides and theme for resolving tokens.
+ * @returns Adapters for native cell, paragraph and text options.
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createPluginStyle } from '@docxkit/core'
+ *
+ * const style = createPluginStyle({ bold: true }, { overrides: [{ bold: false }] })
+ * console.log(style.text({ text: 'Note' }).bold) // false
+ * ```
  */
 export function createPluginStyle(
   style: DocxStyleRule = {},
@@ -164,6 +202,9 @@ function compilePluginBorders(style: DocxStyleRule) {
   }
 }
 
+/**
+ * Compile one resolved layer into independent run, paragraph and cell options.
+ */
 function compilePluginStyle(style: DocxStyleRule) {
   const compiledParagraph = compileParagraphStyle(style)
   const compiledCell = compileCellStyle(style)
@@ -247,6 +288,9 @@ function completePluginBorders<TBorders extends object>(
   )
 }
 
+/**
+ * Identify records eligible for recursive option merging.
+ */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return (
     typeof value === 'object'
@@ -255,6 +299,9 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   )
 }
 
+/**
+ * Merge defined overrides recursively for records and replace arrays as units.
+ */
 function mergeStyleOptions<TOptions extends object>(
   defaults: TOptions,
   overrides: Record<string, unknown> | undefined,

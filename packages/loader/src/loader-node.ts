@@ -19,7 +19,13 @@ import type {
 export * from './index'
 export { loadNpmPlugin } from './sources/npm'
 
+/**
+ * Load plugins from the local filesystem or installed npm packages.
+ */
 class NodePluginLoader extends PluginLoader {
+  /**
+   * Resolve a file URL or path and read the package manifest beside the entry.
+   */
   protected override async _loadLocal(
     sourcePath: string,
     authorizeManifest: PluginManifestAuthorizer,
@@ -47,6 +53,9 @@ class NodePluginLoader extends PluginLoader {
     })
   }
 
+  /**
+   * Load an installed package and require a manifest in the result.
+   */
   protected override async _loadNpm(
     packageName: string,
     authorizeManifest: PluginManifestAuthorizer,
@@ -67,6 +76,16 @@ class NodePluginLoader extends PluginLoader {
  *
  * @param options - Optional compatibility, manifest validation, and security settings
  * @returns A Node.js plugin loader using the supplied settings
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createPluginLoader } from '@docxkit/loader/node'
+ *
+ * const loader = createPluginLoader()
+ * const { plugin } = await loader.load({ type: 'local', path: './plugins/chart' })
+ * console.log(plugin.name)
+ * ```
  */
 export function createPluginLoader(
   options: PluginLoaderOptions = {},

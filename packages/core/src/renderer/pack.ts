@@ -15,12 +15,14 @@ import type { Document } from 'docx'
 /**
  * Pack a document to a base64-encoded string.
  *
- * @param doc - — A compiled `docx` `Document` instance
+ * @param doc - A compiled `docx` `Document` instance
  * @returns Base64-encoded .docx data
  *
  * @example
  * ```ts
- * const doc = await compileDocument({ ... })
+ * import { createDocx } from '@docxkit/core'
+ *
+ * const doc = await createDocx().p('Hello').toDocument()
  * const b64 = await packToBase64String(doc)
  * ```
  */
@@ -39,11 +41,14 @@ export async function packToBase64String(doc: Document): Promise<string> {
 /**
  * Pack a document to a `Blob` (browser-friendly).
  *
- * @param doc - — A compiled `docx` `Document` instance
+ * @param doc - A compiled `docx` `Document` instance
  * @returns A `Blob` containing the .docx binary
  *
  * @example
  * ```ts
+ * import { createDocx } from '@docxkit/core'
+ *
+ * const doc = await createDocx().p('Hello').toDocument()
  * const blob = await packToBlob(doc)
  * const url = URL.createObjectURL(blob)
  * // trigger download in browser
@@ -66,11 +71,14 @@ export async function packToBlob(doc: Document): Promise<Blob> {
  *
  * Uses ArrayBuffer output so no Node.js Buffer global is required.
  *
- * @param doc - — A compiled `docx` `Document` instance
+ * @param doc - A compiled `docx` `Document` instance
  * @returns Raw .docx bytes as `Uint8Array`
  *
  * @example
  * ```ts
+ * import { createDocx } from '@docxkit/core'
+ *
+ * const doc = await createDocx().p('Hello').toDocument()
  * const bytes = await packToBuffer(doc)
  * // In Node.js:
  * import { writeFileSync } from 'node:fs'
@@ -89,20 +97,3 @@ export async function packToBuffer(doc: Document): Promise<Uint8Array> {
     )
   }
 }
-
-/**
- * Save a document to a file on disk (Node.js only).
- *
- * Re-exported for backward compatibility. Prefer importing from
- * `'docx-kit/node'` directly: `import { saveDocument } from 'docx-kit/node'`.
- *
- * @param doc - — A compiled `docx` `Document` instance
- * @param filename - — Output file path (e.g. `"output.docx"`)
- *
- * @example
- * ```ts
- * Use `saveDocument` from `docx-kit/node` umbrella package instead.
- * ```
- */
-
-// saveDocument is Node.js–specific — available via the umbrella package

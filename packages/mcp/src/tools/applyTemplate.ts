@@ -64,10 +64,19 @@ export const applyTemplateToolDefinition = {
 /**
  * Apply a template with given data to produce a DocxSchema.
  *
- * @param templateName - — Template name (e.g. 'report')
- * @param data - — Template parameters
+ * @param templateName - Template name (e.g. 'report')
+ * @param data - Template parameters
  * @returns Generated DocxSchema and template name, or null if template not found
  * @throws {TypeError} If parameters do not match the template, with JSON Pointer paths
+ *
+ * @example
+ *
+ * ```typescript
+ * import { applyTemplate } from '@docxkit/mcp'
+ *
+ * const report = applyTemplate('report', { title: 'Sales' })
+ * console.log(report?.templateName) // 'report'
+ * ```
  */
 export function applyTemplate(
   templateName: string,

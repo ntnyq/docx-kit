@@ -131,38 +131,106 @@ export interface BarcodeStyles {
   imageParagraph?: ParagraphStyleRule
 }
 
+/**
+ * Runtime-specific PNG output methods provided by bwip-js.
+ */
 interface BarcodeRenderer {
+  /**
+   * Render PNG bytes directly in Node.js.
+   */
   toBuffer?: (options: BarcodeRenderOptions) => Promise<Uint8Array>
+  /**
+   * Draw the barcode on a browser canvas.
+   */
   toCanvas?: (
     canvas: HTMLCanvasElement,
     options: BarcodeRenderOptions,
   ) => HTMLCanvasElement
 }
 
+/**
+ * Normalized bwip-js options shared by both rendering paths.
+ */
 interface BarcodeRenderOptions {
+  /**
+   * PNG background color without a leading hash.
+   */
   backgroundcolor: string
+  /**
+   * Bar color without a leading hash.
+   */
   barcolor: string
+  /**
+   * Barcode symbology identifier understood by bwip-js.
+   */
   bcid: string
+  /**
+   * Bar height in millimeters.
+   */
   height: number
+  /**
+   * Include the human-readable value in the image.
+   */
   includetext: boolean
+  /**
+   * Orientation code for normal, inverted, left or right rotation.
+   */
   rotate: 'I' | 'L' | 'N' | 'R'
+  /**
+   * Raster scaling factor applied before document sizing.
+   */
   scale: number
+  /**
+   * Value to encode in the selected symbology.
+   */
   text: string
+  /**
+   * Center the human-readable value under the bars.
+   */
   textxalign: 'center'
+  /**
+   * Vertical text offset in points, negative below the bars.
+   */
   textyoffset: number
+  /**
+   * Optional color of the human-readable value.
+   */
   textcolor?: string
 }
 
+/**
+ * PNG bytes and intrinsic dimensions before scaling for Word.
+ */
 interface RenderedBarcode {
+  /**
+   * Encoded PNG file.
+   */
   data: Uint8Array
+  /**
+   * Natural image height in pixels.
+   */
   height: number
+  /**
+   * Natural image width in pixels.
+   */
   width: number
 }
 
 /**
  * Create a barcode plugin instance.
  *
+ * @param pluginConfig - Default part styles shared by this plugin instance.
  * @returns A configured plugin for the `barcode` node name
+ *
+ * @example
+ *
+ * ```typescript
+ * import { createDocx, barcodePlugin } from 'docx-kit'
+ *
+ * const doc = createDocx()
+ *   .use(barcodePlugin())
+ *   .plugin('barcode', { text: 'ORD-1042', format: 'code128' })
+ * ```
  */
 export function barcodePlugin(pluginConfig: BarcodeConfig = {}) {
   return definePlugin<'barcode', BarcodeOptions>({
@@ -218,6 +286,9 @@ export function barcodePlugin(pluginConfig: BarcodeConfig = {}) {
   })
 }
 
+/**
+ * Load the optional renderer on demand, accepting default and namespace exports.
+ */
 async function loadBarcodeRenderer(): Promise<BarcodeRenderer> {
   try {
     const module = await import('bwip-js')
@@ -230,7 +301,11 @@ async function loadBarcodeRenderer(): Promise<BarcodeRenderer> {
   }
 }
 
+/**
+ * Read pixel dimensions from the PNG header or reject an invalid result.
+ */
 function readPngDimensions(data: Uint8Array) {
+  // The PNG signature and IHDR prefix place width and height at bytes 16–23.
   const isPng =
     data.length >= 24
     && data[0] === 0x89
@@ -249,6 +324,10 @@ function readPngDimensions(data: Uint8Array) {
   }
 }
 
+/**
+ * Encode a barcode using the available buffer or canvas renderer.
+ * @returns PNG bytes and the intrinsic size used to preserve aspect ratio.
+ */
 async function renderBarcode(
   options: BarcodeOptions,
 ): Promise<RenderedBarcode> {
@@ -294,6 +373,9 @@ async function renderBarcode(
   throw new Error('No compatible bwip-js PNG renderer is available.')
 }
 
+/**
+ * Map the requested alignment to Word paragraph alignment, defaulting to center.
+ */
 function toAlignment(alignment: BarcodeOptions['alignment']) {
   switch (alignment) {
     case 'left':

@@ -4,6 +4,9 @@ import {
   STYLE_SCHEMA_DEFINITIONS,
 } from '@docxkit/ai'
 
+/**
+ * Schema fragment for a string containing at least one character.
+ */
 const nonEmptyString = { minLength: 1, type: 'string' }
 
 /**

@@ -9,6 +9,9 @@ import type {
   RevisionNode,
 } from '@docxkit/types'
 
+/**
+ * Tracked change with a stable author, timestamp and revision ID.
+ */
 const revision: RevisionNode = {
   author: 'Reviewer',
   children: ['Inherited'],
@@ -17,6 +20,9 @@ const revision: RevisionNode = {
   type: 'insertedText',
 }
 
+/**
+ * Compile the fixture and open its DOCX archive for assertions across XML parts.
+ */
 async function renderPackage(
   nodes: BlockNode[],
   config: DocxKitConfig = {},

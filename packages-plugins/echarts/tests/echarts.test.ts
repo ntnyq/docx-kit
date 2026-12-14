@@ -11,11 +11,17 @@ beforeAll(() => {
 })
 
 // Create DOM container mock
+/**
+ * Offscreen container stub used to verify DOM cleanup.
+ */
 const mockContainer: { style: CSSStyleDeclaration; remove: () => void } = {
   remove: vi.fn(),
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   style: {} as CSSStyleDeclaration,
 }
+/**
+ * Chart stub recording options, image capture and disposal.
+ */
 const mockChart = {
   dispose: vi.fn(),
   getDataURL: vi.fn().mockReturnValue('data:image/png;base64,iVBORw0KGgo='),

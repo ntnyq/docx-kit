@@ -13,7 +13,13 @@
  * @module utils/dataUrl
  */
 
+/**
+ * Minimal base64 decoder available from the global Buffer constructor.
+ */
 interface BufferConstructorLike {
+  /**
+   * Decode a base64 payload into bytes using the runtime Buffer implementation.
+   */
   from(data: string, encoding: 'base64'): Uint8Array
 }
 
@@ -22,14 +28,15 @@ interface BufferConstructorLike {
  *
  * Supports base64 payloads and percent-encoded bytes, including SVG data URLs.
  *
- * @param dataUrl - — A data-URI string (e.g. `"data:image/png;base64,iVBO..."`)
+ * @param dataUrl - A data-URI string (e.g. `"data:image/png;base64,iVBO..."`)
  * @returns Raw bytes as `Uint8Array`
  *
  * @example
  * ```ts
  * import { dataUrlToUint8Array } from 'docx-kit'
  *
- * const bytes = await dataUrlToUint8Array('data:image/png;base64,iVBORw...')
+ * const bytes = await dataUrlToUint8Array('data:text/plain;base64,SGk=')
+ * console.log([...bytes]) // [72, 105]
  * ```
  */
 export async function dataUrlToUint8Array(
@@ -73,6 +80,9 @@ export async function dataUrlToUint8Array(
   return new Uint8Array(bufferConstructor.from(base64, 'base64'))
 }
 
+/**
+ * Check for the Buffer factory used when the runtime lacks atob.
+ */
 function isBufferConstructorLike(
   value: unknown,
 ): value is BufferConstructorLike {
