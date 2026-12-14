@@ -10,7 +10,7 @@
 
 import type { SectionConfig } from '../document.js'
 import type { BorderRule, DocxStyleRule, StyleSheet } from '../style.js'
-import type { UnitValue } from '../utility.js'
+import type { AbsoluteLength, UnitValue } from '../utility.js'
 
 /**
  * Common properties shared by all nodes.
@@ -297,7 +297,7 @@ export interface ImageNode<
   /**
    * Display height.
    */
-  height?: UnitValue
+  height?: AbsoluteLength
   /**
    * Image format hint. Auto-detected if omitted.
    */
@@ -305,7 +305,7 @@ export interface ImageNode<
   /**
    * Display width.
    */
-  width?: UnitValue
+  width?: AbsoluteLength
   /**
    * Floating layout configuration.
    *
@@ -322,11 +322,11 @@ export interface ImageNode<
         /**
          * Horizontal offset.
          */
-        x?: UnitValue
+        x?: AbsoluteLength
         /**
          * Vertical offset.
          */
-        y?: UnitValue
+        y?: AbsoluteLength
       }
 }
 
@@ -662,7 +662,7 @@ export interface TableFloatingOptions {
   /**
    * Bottom distance from surrounding text.
    */
-  bottomFromText?: UnitValue
+  bottomFromText?: AbsoluteLength
   /**
    * Horizontal anchor.
    */
@@ -670,7 +670,7 @@ export interface TableFloatingOptions {
   /**
    * Left distance from surrounding text.
    */
-  leftFromText?: UnitValue
+  leftFromText?: AbsoluteLength
   /**
    * Whether the table may overlap other floating objects.
    */
@@ -678,11 +678,11 @@ export interface TableFloatingOptions {
   /**
    * Right distance from surrounding text.
    */
-  rightFromText?: UnitValue
+  rightFromText?: AbsoluteLength
   /**
    * Top distance from surrounding text.
    */
-  topFromText?: UnitValue
+  topFromText?: AbsoluteLength
   /**
    * Vertical anchor.
    */
@@ -690,11 +690,11 @@ export interface TableFloatingOptions {
   /**
    * Absolute horizontal offset.
    */
-  x?: UnitValue
+  x?: AbsoluteLength
   /**
    * Absolute vertical offset.
    */
-  y?: UnitValue
+  y?: AbsoluteLength
   /**
    * Relative horizontal placement.
    */
@@ -820,15 +820,15 @@ export interface TextBoxOptions {
   /**
    * Text box width.
    */
-  width: UnitValue
+  width: AbsoluteLength
   /**
    * Text box height.
    */
-  height?: UnitValue
+  height?: AbsoluteLength
   /**
    * Horizontal offset.
    */
-  left?: UnitValue
+  left?: AbsoluteLength
   /**
    * Shape positioning mode.
    */
@@ -836,7 +836,7 @@ export interface TextBoxOptions {
   /**
    * Vertical offset.
    */
-  top?: UnitValue
+  top?: AbsoluteLength
   /**
    * Text wrapping behavior.
    */

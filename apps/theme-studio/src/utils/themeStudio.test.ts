@@ -1,7 +1,8 @@
-import { THEME_LIST } from 'docx-kit'
+import { createDocx, THEME_LIST } from 'docx-kit'
+import JSZip from 'jszip'
 import { transform } from 'sucrase'
 import { describe, expect, it } from 'vitest'
-import { createThemeSample } from './documentSamples'
+import { createThemeSample, createThemeSampleConfig } from './documentSamples'
 import {
   cloneThemeForEditing,
   serializeThemeToSnippet,
@@ -13,6 +14,32 @@ import type { BuiltinTheme } from './themeStudio'
 const builtinThemes = THEME_LIST as readonly BuiltinTheme[]
 
 describe('themeStudio helpers', () => {
+  it.each(['classic', 'academic'])(
+    'indents two characters in %s for equivalent sizes',
+    async layout => {
+      for (const base of [16, '16pt', '21.333333px'] as const) {
+        const config = createThemeSampleConfig(layout, {
+          ...builtinThemes[0],
+          fontSize: { base },
+        })
+        expect(config.defaults?.paragraph?.textIndent).toBe(32)
+        expect(config.styles?.p?.textIndent).toBe(32)
+        const zip = await JSZip.loadAsync(
+          await createDocx({
+            ...config,
+            styles: { ...config.styles, custom: { bold: true } },
+          })
+            .p('Body')
+            .p('Custom', { className: 'custom' })
+            .toBuffer(),
+        )
+        const xml = await zip.file('word/document.xml')!.async('string')
+        expect(xml.match(/w:firstLine="640"/g)).toHaveLength(2)
+        expect(xml.match(/<w:sz w:val="32"/g)).toHaveLength(2)
+      }
+    },
+  )
+
   it('round-trips edited metadata and token keys as valid TypeScript', async () => {
     const editable = {
       ...cloneThemeForEditing(builtinThemes[0]!),

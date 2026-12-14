@@ -43,7 +43,7 @@ describe('browser manifest entry points', () => {
         type: 'url',
         url: source.href,
       })
-      expect(fetch).toHaveBeenCalledWith(manifestUrl)
+      expect(fetch).toHaveBeenCalledWith(manifestUrl, { redirect: 'error' })
       expect(result.plugin.name).toBe('fixture')
     },
   )

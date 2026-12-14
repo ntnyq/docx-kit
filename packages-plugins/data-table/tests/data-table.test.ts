@@ -12,6 +12,36 @@ const sampleData = [
 ]
 
 describe('dataTablePlugin', () => {
+  it.each([
+    ['currency', '¥0.00'],
+    ['number', '0'],
+    ['percent', '0.0%'],
+  ] as const)(
+    'distinguishes blank values from zero in %s cells',
+    async (format, zero) => {
+      const builder = createDocx()
+        .use(dataTablePlugin())
+        .plugin('dataTable', {
+          format: { value: format },
+          data: [null, '', '  ', 0, '0', 'invalid'].map(value => ({
+            value,
+          })),
+        })
+      const zip = await JSZip.loadAsync(await builder.toBuffer())
+      const xml = await zip.file('word/document.xml')!.async('string')
+      const cells = [...xml.matchAll(/<w:tc>(.*?)<\/w:tc>/g)]
+      expect(cells.map(cell => cell[1].replaceAll(/<[^>]+>/g, ''))).toEqual([
+        'value',
+        '',
+        '',
+        '',
+        zero,
+        zero,
+        'invalid',
+      ])
+    },
+  )
+
   it('renders columns named after prototype properties with empty option maps', async () => {
     const data: Record<string, unknown>[] = [
       JSON.parse(

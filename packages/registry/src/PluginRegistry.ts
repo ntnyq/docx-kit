@@ -20,10 +20,12 @@ interface CacheEntry {
  * Default cache TTL in milliseconds (5 minutes).
  */
 const DEFAULT_CACHE_TTL = 5 * 60 * 1000
+const MAX_CACHE_ENTRIES = 256
 
 /**
  * Plugin registry — discovers and queries docx-kit plugins
- * from the npm registry with local caching.
+ * from the npm registry with local caching. At most 256 recent results
+ * are kept. Set cacheTTL to zero or a negative value to disable caching.
  *
  * @example
  * ```ts
@@ -57,18 +59,15 @@ export class PluginRegistry {
     const cacheKey = `get:${packageName}`
     const cache = this.cache
 
-    const cached = cache.get(cacheKey)
-    if (cached && cached.expiresAt > Date.now()) {
+    const cached = this.readCache(cacheKey)
+    if (cached) {
       return cached.entries[0] ?? null
     }
 
     const entry = await getPlugin(packageName)
 
     if (entry) {
-      cache.set(cacheKey, {
-        entries: [entry],
-        expiresAt: Date.now() + this.cacheTTL,
-      })
+      this.store(cache, cacheKey, [entry])
     }
 
     return entry
@@ -99,19 +98,46 @@ export class PluginRegistry {
     const cacheKey = `search:${query ?? ''}`
     const cache = this.cache
 
-    const cached = cache.get(cacheKey)
-    if (cached && cached.expiresAt > Date.now()) {
+    const cached = this.readCache(cacheKey)
+    if (cached) {
       return cached.entries
     }
 
     const entries = await searchPlugins(query)
 
-    cache.set(cacheKey, {
-      entries,
-      expiresAt: Date.now() + this.cacheTTL,
-    })
-
+    this.store(cache, cacheKey, entries)
     return entries
+  }
+
+  private readCache(key: string) {
+    const now = performance.now()
+    // All entries share one TTL, so insertion order is also expiration order.
+    for (const [oldest, value] of this.cache) {
+      if (value.expiresAt > now) {
+        break
+      }
+      this.cache.delete(oldest)
+    }
+    return this.cache.get(key)
+  }
+
+  private store(
+    cache: Map<string, CacheEntry>,
+    key: string,
+    entries: RegistryPluginEntry[],
+  ) {
+    if (!(this.cacheTTL > 0) || cache !== this.cache) {
+      return
+    }
+    // Concurrent requests for one key can finish in either order.
+    cache.delete(key)
+    if (cache.size >= MAX_CACHE_ENTRIES) {
+      const oldest = cache.keys().next()
+      if (!oldest.done) {
+        cache.delete(oldest.value)
+      }
+    }
+    cache.set(key, { entries, expiresAt: performance.now() + this.cacheTTL })
   }
 }
 

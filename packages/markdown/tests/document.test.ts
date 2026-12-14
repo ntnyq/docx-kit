@@ -72,7 +72,76 @@ describe('Markdown document integration', () => {
     expect(xml).not.toContain('[object Object]')
     expect(relations).toContain('https://example.com/table')
     expect(numbering).toMatch(/<w:lvl w:ilvl="1"[^>]*><w:start w:val="3"\/>/)
+    expect(numbering).toContain('<w:lvlText w:val="%2."/>')
   })
+
+  it('shares the parent numbering instance across ordered descendants', async () => {
+    const doc = createDocx()
+    const source = [
+      '3. parent',
+      '   1. child',
+      '      1. grandchild',
+      '   2. sibling',
+      '4. next',
+      '   1. other child',
+      '5. last',
+    ].join('\n')
+    for (const node of markdownToNodes(source)) {
+      doc.add(node)
+    }
+    const archive = await JSZip.loadAsync(await doc.toBuffer())
+    const xml = await archive.file('word/document.xml')!.async('string')
+    const numbering = await archive.file('word/numbering.xml')!.async('string')
+    const ids = [...xml.matchAll(/<w:numId w:val="(\d+)"/g)].map(
+      match => match[1],
+    )
+    expect(ids).toHaveLength(7)
+    expect(new Set(ids).size).toBe(1)
+    expect(
+      [...xml.matchAll(/<w:ilvl w:val="(\d+)"/g)].map(match =>
+        Number(match[1]),
+      ),
+    ).toEqual([0, 1, 2, 1, 0, 1, 0])
+    const definition = numberingDefinition(numbering, ids[0])
+    expect(definition).toMatch(/<w:lvl w:ilvl="0"[^>]*><w:start w:val="3"\/>/)
+    expect(definition).toContain('<w:lvlText w:val="%1.%2."/>')
+    expect(definition).toContain('<w:lvlText w:val="%1.%2.%3."/>')
+  })
+
+  it.each([1, 7])(
+    'keeps a list following a continuation paragraph independent at %i',
+    async start => {
+      const source = [
+        '3. parent',
+        '',
+        '   continuation',
+        '',
+        `   ${start}. child`,
+        '4. next',
+      ].join('\n')
+      const doc = createDocx()
+      for (const node of markdownToNodes(source)) {
+        doc.add(node)
+      }
+      const archive = await JSZip.loadAsync(await doc.toBuffer())
+      const xml = await archive.file('word/document.xml')!.async('string')
+      const numbering = await archive
+        .file('word/numbering.xml')!
+        .async('string')
+      expect(xml).toMatch(/>parent<.*>continuation<.*>child<.*>next</)
+      const ids = [...xml.matchAll(/<w:numId w:val="(\d+)"/g)].map(
+        match => match[1],
+      )
+      expect(new Set(ids).size).toBe(3)
+      const child = numberingDefinition(numbering, ids[1])
+      const level = child?.match(/<w:lvl w:ilvl="1".*?<\/w:lvl>/)?.[0]
+      expect(level).toContain(`<w:start w:val="${start}"/>`)
+      expect(level).toContain('<w:lvlText w:val="%2."/>')
+      expect(numberingDefinition(numbering, ids[2])).toMatch(
+        /<w:lvl w:ilvl="0"[^>]*><w:start w:val="4"\/>/,
+      )
+    },
+  )
 
   it('reports missing plugins through the existing compiler', async () => {
     const doc = createDocx()
@@ -180,3 +249,16 @@ describe('Markdown document integration', () => {
     },
   )
 })
+
+function numberingDefinition(numbering: string, id: string) {
+  const mapping = [
+    ...numbering.matchAll(
+      /<w:num w:numId="(\d+)"><w:abstractNumId w:val="(\d+)"\/>/g,
+    ),
+  ].find(match => match[1] === id)
+  return [
+    ...numbering.matchAll(
+      /<w:abstractNum w:abstractNumId="(\d+)".*?<\/w:abstractNum>/g,
+    ),
+  ].find(match => match[1] === mapping?.[2])?.[0]
+}

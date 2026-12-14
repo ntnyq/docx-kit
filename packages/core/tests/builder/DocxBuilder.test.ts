@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { Buffer } from 'node:buffer'
+import { Paragraph } from 'docx'
+import JSZip from 'jszip'
+import { describe, expect, it, vi } from 'vitest'
 import { DocxBuilder } from '../../src/builder/DocxBuilder'
 
 describe('DocxBuilder', () => {
@@ -192,16 +195,20 @@ describe('DocxBuilder', () => {
 
   describe('plugin', () => {
     it('adds a plugin node', () => {
-      const builder = new DocxBuilder() as any
-      builder.plugins.toMap().set('custom', { name: 'custom' })
+      const builder = new DocxBuilder().use({
+        name: 'custom',
+        render: () => [],
+      })
       builder.plugin('custom', { value: 42 })
       const node = builder.toJSON().content![0]
       expect(node).toMatchObject({ name: 'custom', type: 'plugin' })
     })
 
     it('plugin accepts optional style param', () => {
-      const builder = new DocxBuilder() as any
-      builder.plugins.toMap().set('custom', { name: 'custom' })
+      const builder = new DocxBuilder().use({
+        name: 'custom',
+        render: () => [],
+      })
       builder.plugin('custom', {}, { color: '#f00' })
       const node = builder.toJSON().content![0]
       expect(node).toMatchObject({ name: 'custom', style: { color: '#f00' } })
@@ -209,11 +216,13 @@ describe('DocxBuilder', () => {
   })
 
   describe('use', () => {
-    it('registers a plugin and returns builder', () => {
+    it('registers a plugin and returns builder', async () => {
       const builder = new DocxBuilder()
-      const result = builder.use({ name: 'myPlugin', render: () => 'ok' })
+      const render = vi.fn(() => [])
+      const result = builder.use({ name: 'myPlugin', render })
       expect(result).toBe(builder)
-      expect((builder as any).plugins.toMap().has('myPlugin')).toBe(true)
+      await result.plugin('myPlugin', {}).toDocument()
+      expect(render).toHaveBeenCalledOnce()
     })
   })
 
@@ -245,5 +254,44 @@ describe('DocxBuilder', () => {
       })
       expect(json.content![2]).toMatchObject({ type: 'pageBreak' })
     })
+  })
+})
+
+describe('concurrent builder exports', () => {
+  it('captures content synchronously for each packing format', async () => {
+    const builder = new DocxBuilder().p('First paragraph')
+    const pending = [
+      builder.toBuffer(),
+      builder.toUint8Array(),
+      builder.toBase64().then(data => Buffer.from(data, 'base64')),
+      builder.toBlob().then(data => data.arrayBuffer()),
+    ]
+    const later = builder.p('Later paragraph').toBuffer()
+    const documents = await Promise.all([...pending, later])
+    for (const [index, data] of documents.entries()) {
+      const archive = await JSZip.loadAsync(data)
+      const xml = await archive.file('word/document.xml')?.async('string')
+      expect(xml).toContain('First paragraph')
+      expect(xml?.includes('Later paragraph')).toBe(index === pending.length)
+    }
+  })
+
+  it('isolates later plugin registrations and waits for setup before rendering', async () => {
+    const builder = new DocxBuilder().p('First paragraph')
+    const before = builder.toDocument()
+    let finishSetup!: () => void
+    const setup = new Promise<void>(resolve => {
+      finishSetup = resolve
+    })
+    const render = vi.fn(() => new Paragraph('Plugin paragraph'))
+    const after = builder
+      .use({ name: 'later', render, setup: () => setup })
+      .plugin('later', {})
+      .toDocument()
+    await before
+    expect(render).not.toHaveBeenCalled()
+    finishSetup()
+    await after
+    expect(render).toHaveBeenCalledOnce()
   })
 })

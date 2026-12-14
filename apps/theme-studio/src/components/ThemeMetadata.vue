@@ -17,8 +17,8 @@ const props = defineProps<{ description: string; name: string }>()
 const emit = defineEmits<{ save: [name: string, description: string] }>()
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
-const nameDraft = shallowRef('')
-const descriptionDraft = shallowRef('')
+const nameDraft = shallowRef(props.name)
+const descriptionDraft = shallowRef(props.description)
 watch(open, value => {
   if (!value) {
     return
@@ -79,7 +79,7 @@ function save() {
             variant="outline"
             type="button"
           >
-            {{ t('keepChanges') }}
+            {{ t('cancel') }}
           </Button>
           <Button
             :disabled="!nameDraft.trim()"

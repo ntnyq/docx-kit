@@ -1,11 +1,14 @@
 import * as docxKit from 'docx-kit'
+import JSZip from 'jszip'
 import { describe, expect, it, vi } from 'vitest'
 import {
+  BASIC_CODE,
   CHECKLIST_CODE,
   COMPREHENSIVE_CODE,
   REFERENCES_CODE,
   RICH_CONTENT_CODE,
 } from '../constants/templates'
+import { mergeWithPreset } from './mergeWithPreset'
 import { executePlaygroundCode } from './playgroundRunner'
 import { prepareCode } from './prepareCode'
 
@@ -181,6 +184,42 @@ describe('playground runtime', () => {
       expect(() => prepareCode(source)).toThrow(SyntaxError)
     },
   )
+
+  it.each([
+    [docxKit.classicPreset, 1587],
+    [docxKit.modernPreset, 1361],
+  ] as const)(
+    'uses the selected preset in the basic example (%s)',
+    async (preset, margin) => {
+      const result = await executePlaygroundCode(BASIC_CODE, {
+        transformConfig: config => mergeWithPreset(preset.config, config),
+      })
+      expect(result).toBeInstanceOf(Blob)
+      const zip = await JSZip.loadAsync(await (result as Blob).arrayBuffer())
+      const xml = await zip.file('word/document.xml')!.async('string')
+      expect(xml).toMatch(new RegExp(`<w:pgMar [^>]*w:left="${margin}"`))
+    },
+  )
+
+  it('uses the preset once per constructor and JSON call and preserves class identity', async () => {
+    const transformConfig = vi.fn(config =>
+      mergeWithPreset(docxKit.modernPreset.config, config),
+    )
+    const result = await executePlaygroundCode(
+      `
+      import { createDocx, DocxBuilder, renderDocx } from 'docx-kit'
+      class Report extends DocxBuilder {}
+      const schema = await renderDocx({ content: [{ type: 'paragraph', text: 'JSON' }] })
+      const report = new Report()
+      return [report.toJSON().page, schema.toJSON().page, schema.toJSON().content[0].text,
+        report instanceof Report, schema instanceof DocxBuilder, createDocx() instanceof DocxBuilder]
+    `,
+      { transformConfig },
+    )
+    const page = docxKit.modernPreset.config.page
+    expect(result).toEqual([page, page, 'JSON', true, true, true])
+    expect(transformConfig).toHaveBeenCalledTimes(3)
+  })
 
   it('transforms createDocx configuration through runtime overrides', async () => {
     const transformConfig = vi.fn(config => config)

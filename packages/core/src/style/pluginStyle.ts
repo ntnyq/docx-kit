@@ -208,7 +208,11 @@ function compilePluginStyle(style: DocxStyleRule) {
         ? undefined
         : compiledCell.verticalAlign,
   }
+  // Native run options may include content. Only plugins own their output.
   const text = compileTextStyle(style)
+  delete text.text
+  delete text.children
+  delete text.break
   return {
     cell,
     paragraph,

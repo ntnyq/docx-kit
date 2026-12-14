@@ -127,7 +127,7 @@ const preview = createDocxPreview(container, {
 
 ### 连续模式
 
-渲染为连续滚动的文档，不显示分页。
+连续模式忽略节内的显式分页符。DOM 渲染器仍可在分节处或设置了 `pageBreakBefore` 的段落前分页。默认情况下，两节内容分别显示在两个预览页面中，各自保留页眉和页脚。
 
 ```ts
 const preview = createDocxPreview(container, {
@@ -193,15 +193,17 @@ preview.destroy()
 | `pageMode` | `'paged' \| 'continuous'` | `'paged'` | 页面显示模式 |
 | `className` | `string` | `'docx-kit-preview'` | 容器 CSS 类名 |
 | `inWrapper` | `boolean` | `true` | 在页面外添加 `<div>` 包装 |
-| `breakPages` | `boolean` | `true` | 启用分页，覆盖 `pageMode` |
-| `renderHeaders` | `boolean` | `false` | 渲染页眉 |
-| `renderFooters` | `boolean` | `false` | 渲染页脚 |
-| `renderFootnotes` | `boolean` | `false` | 渲染脚注 |
-| `renderEndnotes` | `boolean` | `false` | 渲染尾注 |
+| `breakPages` | `boolean` | `true` | 省略 `pageMode` 时控制是否按显式分页符分页 |
+| `renderHeaders` | `boolean` | `true` | 渲染页眉 |
+| `renderFooters` | `boolean` | `true` | 渲染页脚 |
+| `renderFootnotes` | `boolean` | `true` | 渲染脚注 |
+| `renderEndnotes` | `boolean` | `true` | 渲染尾注 |
 | `ignoreFonts` | `boolean` | `false` | 不加载网页字体 |
 | `useBase64URL` | `boolean` | `false` | 使用 base64 图片，替代 ObjectURL |
 | `renderAltChunks` | `boolean` | `false` | 在受限沙箱 iframe 中渲染嵌入 HTML |
 | `microsoftViewerUrl` | `string` | Office Online URL | 自定义 OOS 服务端 |
+
+DOM 预览按节设置 `PAGE` 的起始页码和格式，支持阿拉伯数字、罗马数字和英文字母。`NUMPAGES` 显示预览的总页数。同时指定 `pageMode` 和 `breakPages` 时，以 `pageMode` 为准。
 
 ---
 

@@ -4,6 +4,11 @@
  * @module mcp-server/tools/validateSchema
  */
 
+import {
+  NODE_LAYOUT_SCHEMAS,
+  referenceStyleSchemas,
+  STYLE_SCHEMA_DEFINITIONS,
+} from '@docxkit/ai'
 import Ajv from 'ajv'
 import {
   BLOCK_NODE_DEFINITIONS,
@@ -22,8 +27,20 @@ import type {
   SchemaFieldRule,
 } from '../schema/blockNodes'
 
-const validateOptions = new Ajv({ allErrors: true }).compile(
-  DOCUMENT_OPTIONS_SCHEMA,
+const ajv = new Ajv({ allErrors: true })
+const validateOptions = ajv.compile(DOCUMENT_OPTIONS_SCHEMA)
+const validateRow = ajv.compile({
+  ...STYLE_SCHEMA_DEFINITIONS.tableRowNode,
+  definitions: STYLE_SCHEMA_DEFINITIONS,
+})
+const layoutValidators = new Map(
+  Object.entries(NODE_LAYOUT_SCHEMAS).map(([type, schema]) => [
+    type,
+    ajv.compile({
+      ...referenceStyleSchemas(schema),
+      definitions: STYLE_SCHEMA_DEFINITIONS,
+    }),
+  ]),
 )
 
 /**
@@ -208,11 +225,15 @@ function validateCollection(
   for (const [index, node] of nodes.entries()) {
     const nodePath = `${path}/${index}`
     if (kind === 'tableRow') {
-      if (!isRecord(node)) {
-        errors.push({
-          message: 'Table data row must be an object',
-          path: nodePath,
-        })
+      if (!validateRow(node)) {
+        for (const error of validateRow.errors ?? []) {
+          errors.push({
+            path: nodePath + error.instancePath,
+            message: error.instancePath
+              ? `Cell style ${error.message ?? 'is invalid'}`
+              : 'Table data row must be an object',
+          })
+        }
       }
       continue
     }
@@ -419,7 +440,26 @@ function validateNode(
 ) {
   const definition = BLOCK_NODE_DEFINITIONS[nodeType]
 
+  const previousErrorCount = errors.length
   validateDefinition(node, definition, path, errors, depth)
+
+  const validateLayout = layoutValidators.get(nodeType)
+  if (validateLayout && !validateLayout(node)) {
+    // A length's anyOf alternatives can fail at the same JSON Pointer.
+    const reported = new Set(
+      errors.slice(previousErrorCount).map(error => error.path),
+    )
+    for (const error of validateLayout.errors ?? []) {
+      const field =
+        error.keyword === 'required' ? error.params.missingProperty : undefined
+      const pointer =
+        path + error.instancePath + (field ? `/${escapePointer(field)}` : '')
+      if (!reported.has(pointer)) {
+        reported.add(pointer)
+        errors.push({ message: 'Invalid document layout value', path: pointer })
+      }
+    }
+  }
 
   if (nodeType === 'plugin') {
     validatePluginOptions(node.name, node.options, `${path}/options`, errors)
@@ -433,35 +473,6 @@ function validateNode(
       if (node[field] !== undefined && typeof node[field] !== 'function') {
         validateStyle(node[field], `${path}/${field}`, errors)
       }
-    }
-    if (Array.isArray(node.data)) {
-      for (const [index, row] of node.data.entries()) {
-        if (!isRecord(row)) {
-          continue
-        }
-        for (const column of Array.isArray(node.columns) ? node.columns : []) {
-          if (!isRecord(column) || typeof column.key !== 'string') {
-            continue
-          }
-          const hint = `_${column.key}_style`
-          if (row[hint] !== undefined) {
-            validateStyle(
-              row[hint],
-              `${path}/data/${index}/${escapePointer(hint)}`,
-              errors,
-            )
-          }
-        }
-      }
-    }
-  }
-  if (nodeType === 'textBox') {
-    const box = node.box as Record<string, unknown> | undefined
-    if (box && !Object.hasOwn(box, 'width')) {
-      errors.push({
-        message: 'textBox box missing required "width" field',
-        path: `${path}/box/width`,
-      })
     }
   }
 }

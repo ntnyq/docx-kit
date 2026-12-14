@@ -35,13 +35,14 @@ MCP 服务端提供 **6 个工具**：
 
 **返回：** 生成文件的绝对 `filePath` 与字节数 `size`。
 
-21 个兼容 Node.js 的内置插件会自动注册。ECharts
+兼容 Node.js 的内置插件会自动注册。ECharts
 需要浏览器，因此不会出现在 `list_plugins` 中。外部插件来源
 仍需要显式配置 `pluginLoader`。
 
 输出文件限制在 `outputDirectory` 内，默认使用工作目录。
 该目录及其父目录应由服务端所有者控制；请求运行期间，
 不要允许不受信任的本地进程替换目录。
+服务端需要目标目录和已有文件的写权限。服务端在目标目录中写入临时文件，成功后原子替换目标文件。目标文件不能是符号链接。
 
 ### `validate_schema`
 
@@ -74,7 +75,7 @@ MCP 服务端提供 **6 个工具**：
 **参数：**
 - `pluginName`（string）：插件名称
 
-**返回：** 包含说明、用法示例与选项 schema 的插件帮助信息。
+**返回：** 内置插件的说明、用法示例、可用性标记 `available` 和已定义的选项 `optionsSchema`。未知插件名称返回通用示例。
 
 ### `list_templates`
 
@@ -134,7 +135,7 @@ const info = buildPluginInfoList(plugins, 'code')  // Filtered by name
 console.log(info)  // [{ name: 'qrcode', description: '...' }]
 
 // Build plugin help
-const help = buildPluginHelp({ name: 'qrcode', render: () => 'qr' })
+const help = buildPluginHelp('qrcode')
 console.log(help.usageExample)  // '{ type: "plugin", name: "qrcode", ... }'
 
 // List templates

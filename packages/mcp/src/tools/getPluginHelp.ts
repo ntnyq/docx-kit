@@ -25,6 +25,10 @@ export interface PluginHelpInfo {
    */
   usageExample: string
   /**
+   * Whether the MCP server can render this built-in plugin.
+   */
+  available?: boolean
+  /**
    * Serializable options contract when available for a built-in plugin.
    */
   optionsSchema?: Record<string, unknown>
@@ -57,22 +61,24 @@ export const getPluginHelpToolDefinition = {
  * Provides a usage example based on the plugin name,
  * referencing a built-in map of known plugins.
  *
- * @param plugin - — The DocxPlugin to build help for
+ * @param plugin - The plugin or its name
  * @returns PluginHelpInfo with description, name, and usage example
  */
-export function buildPluginHelp(plugin: DocxPlugin): PluginHelpInfo {
-  const metadata = findBuiltinPlugin(plugin.name)
+export function buildPluginHelp(plugin: string | DocxPlugin): PluginHelpInfo {
+  const name = typeof plugin === 'string' ? plugin : plugin.name
+  const metadata = findBuiltinPlugin(name)
 
   return {
-    name: plugin.name,
+    available: metadata?.available,
+    name,
     description:
       metadata?.description
-      ?? `Plugin: ${plugin.name}. Renders ${plugin.name} content in the document.`,
-    optionsSchema: Object.hasOwn(BUILTIN_PLUGIN_OPTION_SCHEMAS, plugin.name)
-      ? BUILTIN_PLUGIN_OPTION_SCHEMAS[plugin.name]
+      ?? `Plugin: ${name}. Renders ${name} content in the document.`,
+    optionsSchema: Object.hasOwn(BUILTIN_PLUGIN_OPTION_SCHEMAS, name)
+      ? BUILTIN_PLUGIN_OPTION_SCHEMAS[name]
       : undefined,
     usageExample:
       metadata?.usageExample
-      ?? `{ type: "plugin", name: "${plugin.name}", options: { ... } }`,
+      ?? `{ type: "plugin", name: ${JSON.stringify(name)}, options: { ... } }`,
   }
 }

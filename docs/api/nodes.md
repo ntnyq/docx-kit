@@ -137,16 +137,16 @@ interface TextNode<TStyles> extends BaseNode<TStyles> {
 interface ImageNode<TStyles> extends BaseNode<TStyles> {
   type: 'image'
   data: string | ArrayBuffer | Blob | Uint8Array
-  width?: UnitValue
-  height?: UnitValue
+  width?: AbsoluteLength
+  height?: AbsoluteLength
   alt?: string
   imageType?: 'png' | 'jpeg' | 'jpg' | 'gif' | 'bmp'
   floating?:
     | boolean
     | {
         wrap?: 'square' | 'tight' | 'topAndBottom'
-        x?: UnitValue
-        y?: UnitValue
+        x?: AbsoluteLength
+        y?: AbsoluteLength
       }
 }
 ```

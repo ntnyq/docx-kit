@@ -1,4 +1,5 @@
 import {
+  ABSOLUTE_LENGTH_SCHEMA,
   CELL_STYLE_SCHEMA,
   PARAGRAPH_STYLE_SCHEMA,
   TEXT_STYLE_SCHEMA,
@@ -280,7 +281,11 @@ export const BUILTIN_PLUGIN_OPTION_SCHEMAS: Record<
       source: TEXT_STYLE_SCHEMA,
       sourceParagraph: PARAGRAPH_STYLE_SCHEMA,
     },
-    { data: { anyOf: [nonEmptyString, { type: 'object' }] } },
+    {
+      data: { anyOf: [nonEmptyString, { type: 'object' }] },
+      height: ABSOLUTE_LENGTH_SCHEMA,
+      width: ABSOLUTE_LENGTH_SCHEMA,
+    },
     ['data'],
   ),
   glossary: pluginOptions(

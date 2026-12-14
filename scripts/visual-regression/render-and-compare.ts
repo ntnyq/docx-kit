@@ -15,6 +15,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
+import { finishVisualRun } from './finishVisualRun'
 
 const updateBaselines = process.argv.includes('--update')
 const useSystemRenderer = process.argv.includes('--system')
@@ -90,7 +91,6 @@ for (const directory of [pdfRoot, currentRoot, profileRoot, artifactRoot]) {
 }
 mkdirSync(diffRoot, { recursive: true })
 mkdirSync(currentArtifactRoot, { recursive: true })
-mkdirSync(baselineRoot, { recursive: true })
 
 for (const fixture of fixtures) {
   renderFixture(fixture)
@@ -103,42 +103,29 @@ for (const path of currentPages) {
   copyFileSync(path, join(currentArtifactRoot, basename(path)))
 }
 
-if (updateBaselines) {
-  for (const path of listPngFiles(baselineRoot)) {
-    if (!expectedBaselines.has(basename(path))) {
-      rmSync(path)
-    }
-  }
-  for (const path of currentPages) {
-    copyFileSync(path, join(baselineRoot, basename(path)))
-  }
-  console.log(`Updated ${currentPages.length} visual regression baselines.`)
-} else {
+if (!updateBaselines) {
   comparePages(currentPages)
   detectStaleBaselines(expectedBaselines)
 }
 
-writeFileSync(
-  join(artifactRoot, 'report.json'),
-  `${JSON.stringify(
-    {
-      errors,
-      fixtureCount: fixtures.length,
-      libreOffice: getVersion(libreOffice),
-      pageCount: currentPages.length,
-      renderer: useSystemRenderer ? 'system' : dockerImage,
-      updateBaselines,
-    },
-    null,
-    2,
-  )}\n`,
-)
+finishVisualRun({
+  artifactRoot,
+  baselineRoot,
+  currentPages,
+  errors,
+  fixtures,
+  libreOffice: getVersion(libreOffice),
+  renderer: useSystemRenderer ? 'system' : dockerImage,
+  updateBaselines,
+})
 
 if (errors.length > 0) {
   console.error('Visual regression failed:')
   errors.forEach(error => console.error(`  - ${error}`))
   process.exitCode = 1
-} else if (!updateBaselines) {
+} else if (updateBaselines) {
+  console.log(`Updated ${currentPages.length} visual regression baselines.`)
+} else {
   console.log(
     `Visual regression passed: ${fixtures.length} fixtures, ${currentPages.length} rendered pages.`,
   )

@@ -7,16 +7,23 @@ import type {
 
 const numberPattern = '-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?'
 const tokenPattern = '\\$(?:colors|fonts|fontSize|spacing)\\.[^\\s]+'
-const lengthPattern = `(?:${numberPattern}(?:%|cm|in|mm|pt|px)|${tokenPattern})`
+const lengthPattern = `(?:${numberPattern}(?:cm|in|mm|pt|px)|${tokenPattern})`
 const shorthandPartPattern = `(?:${numberPattern}|${lengthPattern})`
 
 /**
  * Shared style contracts for the MCP resource and runtime validation.
  */
-export const UNIT_VALUE_SCHEMA = {
+export const ABSOLUTE_LENGTH_SCHEMA = {
   anyOf: [
     { type: 'number' },
     { pattern: `^${lengthPattern}$`, type: 'string' },
+  ],
+}
+
+export const UNIT_VALUE_SCHEMA = {
+  anyOf: [
+    ...ABSOLUTE_LENGTH_SCHEMA.anyOf,
+    { pattern: `^${numberPattern}%$`, type: 'string' },
   ],
 }
 
@@ -25,7 +32,7 @@ const boolean = { type: 'boolean' }
 const number = { type: 'number' }
 const margin = {
   anyOf: [
-    UNIT_VALUE_SCHEMA,
+    ABSOLUTE_LENGTH_SCHEMA,
     {
       pattern: `^${shorthandPartPattern}(?:\\s+${shorthandPartPattern})(?:(?:\\s+${shorthandPartPattern}){2})?$`,
       type: 'string',
@@ -38,7 +45,7 @@ const border = {
   properties: {
     color: string,
     style: { enum: ['dashed', 'dotted', 'double', 'none', 'single'] },
-    width: UNIT_VALUE_SCHEMA,
+    width: ABSOLUTE_LENGTH_SCHEMA,
   },
 }
 
@@ -58,20 +65,20 @@ const properties = {
   emboss: boolean,
   fontFamily: string,
   fontFamilyEastAsia: string,
-  fontSize: UNIT_VALUE_SCHEMA,
+  fontSize: ABSOLUTE_LENGTH_SCHEMA,
   fontStyle: { enum: ['italic', 'normal'] },
-  height: UNIT_VALUE_SCHEMA,
+  height: ABSOLUTE_LENGTH_SCHEMA,
   imprint: boolean,
   italic: boolean,
   keepLines: boolean,
   keepNext: boolean,
-  letterSpacing: UNIT_VALUE_SCHEMA,
-  lineHeight: UNIT_VALUE_SCHEMA,
+  letterSpacing: ABSOLUTE_LENGTH_SCHEMA,
+  lineHeight: ABSOLUTE_LENGTH_SCHEMA,
   margin,
-  marginBottom: UNIT_VALUE_SCHEMA,
-  marginLeft: UNIT_VALUE_SCHEMA,
-  marginRight: UNIT_VALUE_SCHEMA,
-  marginTop: UNIT_VALUE_SCHEMA,
+  marginBottom: ABSOLUTE_LENGTH_SCHEMA,
+  marginLeft: ABSOLUTE_LENGTH_SCHEMA,
+  marginRight: ABSOLUTE_LENGTH_SCHEMA,
+  marginTop: ABSOLUTE_LENGTH_SCHEMA,
   outlineLevel: number,
   pageBreakBefore: boolean,
   rightToLeft: boolean,
@@ -80,7 +87,7 @@ const properties = {
   subScript: boolean,
   superScript: boolean,
   textAlign: { enum: ['center', 'justify', 'left', 'right'] },
-  textIndent: UNIT_VALUE_SCHEMA,
+  textIndent: ABSOLUTE_LENGTH_SCHEMA,
   underline: { anyOf: [boolean, { enum: ['double', 'single'] }] },
   verticalAlign: { enum: ['bottom', 'middle', 'top'] },
   widowControl: boolean,
@@ -117,7 +124,7 @@ const properties = {
       type: 'object',
       properties: {
         leader: { enum: ['dot', 'hyphen', 'middleDot', 'none', 'underscore'] },
-        position: UNIT_VALUE_SCHEMA,
+        position: ABSOLUTE_LENGTH_SCHEMA,
         type: {
           enum: [
             'bar',

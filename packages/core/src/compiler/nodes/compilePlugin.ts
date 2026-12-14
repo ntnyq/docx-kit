@@ -5,7 +5,7 @@
  */
 
 import { createDocxKitError } from '@docxkit/errors'
-import { FileChild } from 'docx'
+import { isFileChild } from '../../../../../packages-internal/docxBlocks'
 import { resolveStyle } from '../../style/normalizeStyle'
 import { dataUrlToUint8Array } from '../../utils/dataUrl'
 import { compileNode } from '../compileNode'
@@ -17,6 +17,7 @@ import type {
   PluginRenderContext,
   StyleSheet,
 } from '@docxkit/types'
+import type { FileChild } from 'docx'
 import type { CompilationSession } from '../numbers'
 
 export async function compilePlugin<TStyles extends StyleSheet>(
@@ -58,23 +59,28 @@ export async function compilePlugin<TStyles extends StyleSheet>(
 
   try {
     const output: unknown = await plugin.render(node.options, ctx)
-    if (output instanceof FileChild) {
-      return output
+    if (Array.isArray(output)) {
+      // Iteration visits empty slots, which Array.every would skip.
+      for (const child of output) {
+        assertBlock(child)
+      }
+    } else {
+      assertBlock(output)
     }
-    if (
-      Array.isArray(output)
-      && output.every(child => child instanceof FileChild)
-    ) {
-      return output
-    }
-    throw new TypeError(
-      'Plugin render must return docx block objects or an array of blocks; compile DSL nodes with context.compileNode()',
-    )
+    return output
   } catch (error) {
     throw createDocxKitError(
       'PLUGIN_RENDER_FAILED',
       { pluginName: plugin.name },
       { cause: error },
+    )
+  }
+}
+
+function assertBlock(value: unknown): asserts value is FileChild {
+  if (!isFileChild(value)) {
+    throw new TypeError(
+      'Plugin render must return docx FileChild blocks or a flat array of blocks. Use a compatible docx peer dependency or compile DSL nodes with context.compileNode().',
     )
   }
 }

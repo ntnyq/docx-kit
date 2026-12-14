@@ -32,15 +32,16 @@ Every plugin should include a `docx-kit.plugin.json` manifest in its package roo
 {
   "name": "docx-kit-plugin-chart",
   "version": "1.0.0",
-  "docxKit": "^0.2.0",
+  "docxKit": "^0.8.0",
   "main": "./dist/index.js",
   "plugin": {
-    "name": "chart"
+    "name": "chart",
+    "description": "A chart plugin for docx-kit"
   },
-  "description": "A chart plugin for docx-kit",
   "types": "./dist/index.d.ts",
   "peerDependencies": {
-    "docx-kit": "^0.2.0"
+    "docx": "^9.15.0",
+    "docx-kit": "^0.8.0"
   }
 }
 ```
@@ -55,7 +56,7 @@ Required fields:
 | `plugin.name`  | string | Short plugin name (used in DSL)                  |
 | `main`         | string | Entry point path                                 |
 
-Optional fields: `description`, `types`, `dependencies`, `peerDependencies`, `exports`.
+Optional fields: `plugin.description`, `types`, `dependencies`, `peerDependencies`, `exports`.
 
 The manifest is validated by the `PluginLoader` when loading from npm, URL, or local sources. A valid manifest ensures compatibility and provides metadata for the plugin registry.
 
@@ -63,60 +64,32 @@ The manifest is validated by the `PluginLoader` when loading from npm, URL, or l
 
 The `definePlugin()` function is the identity function that provides type inference for your plugin definition:
 
-```ts
-import { definePlugin } from 'docx-kit'
-import { Paragraph } from 'docx'
-
-interface ChartOptions {
-  data: number[]
-  title: string
-  type: 'bar' | 'line' | 'pie'
-}
-
-export function chartPlugin() {
-  return definePlugin<'chart', ChartOptions>({
-    name: 'chart',
-
-    // Optional: called once when the plugin is registered
-    setup(context) {
-      // Register types, load assets, configure defaults
-    },
-
-    // Required: called each time a plugin node is encountered
-    render(options, context) {
-      return new Paragraph({
-        children: [
-          new TextRun({ text: options.title, bold: true }),
-        ],
-      })
-    },
-  })
-}
-```
+<<< @/../packages/docx-kit/tests/fixtures/chart-plugin.ts
 
 ### Type Parameters
 
-- **TName** — A string literal for the plugin name. This becomes the node `type` in the DSL and enables autocomplete for `.chart()` on the builder.
-- **TOptions** — The options type that the `render()` function receives. This is what consumers pass via `{ options: { ... } }`.
+- **TName** is the plugin name used by `.plugin('chart', options)` and the JSON node's `name` field.
+- **TOptions** describes the options passed to `render()`.
 
 ### setup() Hook
 
-The optional `setup()` hook is called once when `builder.use(plugin)` registers the plugin. It receives a `PluginRenderContext` with:
-
-- `builder` — The DocxBuilder instance
-- `config` — The document configuration
-- `styles` — The current stylesheet
-
-Use it for one-time initialization like registering helper styles or pre-loading assets.
+Each `builder.use(plugin)` registration calls the optional `setup()` hook once, with no arguments. Return a promise to preload assets. An export waits for the plugins registered when it starts.
 
 ### render() Function
 
-The `render()` function is called each time the compiler encounters a node with `type === pluginName`. It receives:
+The compiler calls `render(options, context)` for each `{ type: 'plugin', name: 'chart', options }` node. The context exposes `config`, `style`, `utils.image`, and `compileNode`.
 
-1. `options` — The TOptions object from the DSL node
-2. `context` — A `PluginRenderContext` with builder, config, and styles
+Return a `docx` block (`FileChild`) such as a `Paragraph` or a `Table`, or a flat array of blocks. Wrap inline objects such as `ImageRun` in a `Paragraph`. Use a compatible `docx` peer dependency and keep it external when bundling the plugin. To let the host create the block from a DSL node, use the following render method.
 
-It must return a `docx` document child (Paragraph, Table, ImageRun, etc.) or an array of children.
+```ts
+render(options, context) {
+  return context.compileNode({
+    type: 'paragraph',
+    text: options.title,
+    style: { bold: true },
+  })
+}
+```
 
 ## Plugin Render Patterns
 
@@ -169,6 +142,7 @@ async render(options, context) {
     children: [
       new ImageRun({
         data: imageData,
+        type: 'png',
         transformation: { width: options.width, height: options.height },
       }),
     ],
@@ -252,8 +226,8 @@ import { createDocx } from 'docx-kit'
 import { chartPlugin } from 'docx-kit-plugin-chart'
 
 const doc = createDocx()
-  .use(chartPlugin())               // Register the plugin
-  .chart({                           // Use the plugin DSL method
+  .use(chartPlugin())
+  .plugin('chart', {
     data: [10, 20, 30],
     title: 'Revenue Chart',
     type: 'bar',
@@ -264,6 +238,7 @@ Or via the JSON schema:
 
 ```ts
 import { renderDocx } from 'docx-kit'
+import { chartPlugin } from 'docx-kit-plugin-chart'
 
 const builder = await renderDocx({
   plugins: [{ plugin: chartPlugin(), type: 'inline' }],
@@ -275,32 +250,29 @@ const builder = await renderDocx({
 
 ## Plugin Loading
 
-For loading external plugins from npm, URLs, or local files:
+Select the loader for your runtime and one trusted source. The Node.js loader supports npm packages and local directories. The browser loader supports same-origin local paths and explicit URLs.
 
 ```ts
-import { createPluginLoader } from 'docx-kit/loader/node'  // Node.js
-// import { createPluginLoader } from 'docx-kit/loader/browser'  // Browser
+import { createDocx } from 'docx-kit'
+import { createPluginLoader } from 'docx-kit/loader/node'
 
 const loader = createPluginLoader()
-
-// From npm
 const { plugin } = await loader.load({
   type: 'npm',
   package: 'docx-kit-plugin-chart',
+  // Local alternative: { type: 'local', path: './my-plugins/chart' }
 })
+const doc = createDocx().use(plugin)
+```
 
-// From URL (browser only)
+```ts
+import { createDocx } from 'docx-kit'
+import { createPluginLoader } from 'docx-kit/loader/browser'
+
+const loader = createPluginLoader()
 const { plugin } = await loader.load({
   type: 'url',
   url: 'https://cdn.example.com/docx-kit-plugin-chart/docx-kit.plugin.json',
 })
-
-// From local file
-const { plugin } = await loader.load({
-  type: 'local',
-  path: './my-plugins/chart.js',
-})
-
-// Then register
-doc.use(plugin)
+const doc = createDocx().use(plugin)
 ```

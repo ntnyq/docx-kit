@@ -4,9 +4,10 @@ import { resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { renderDocx, validateManifest } from '@docxkit/core'
+import { createDocx, renderDocx, validateManifest } from '@docxkit/core'
 import JSZip from 'jszip'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { chartPlugin } from '../../packages/docx-kit/tests/fixtures/chart-plugin'
 import { createPluginLoader } from '../../packages/loader/src/loader-node'
 import { PluginRegistry } from '../../packages/registry/src/PluginRegistry'
 
@@ -21,6 +22,29 @@ afterEach(() => {
 })
 
 describe('third-party plugin lifecycle', () => {
+  it('exports the authoring guide example through the builder and schema', async () => {
+    const options = {
+      data: [10, 20, 3000],
+      title: 'Revenue Chart',
+      type: 'bar' as const,
+    }
+    const plugin = chartPlugin()
+    const setup = vi.spyOn(plugin, 'setup')
+    const document = createDocx().use(plugin).plugin('chart', options)
+    expect(setup.mock.calls).toEqual([[]])
+    const schema = await renderDocx({
+      content: [{ name: 'chart', options, type: 'plugin' }],
+      plugins: [{ plugin: chartPlugin(), type: 'inline' }],
+    })
+    for (const builder of [document, schema]) {
+      const archive = await JSZip.loadAsync(await builder.toBuffer())
+      const xml = await archive.file('word/document.xml')?.async('string')
+      expect(xml).toContain('Revenue Chart')
+      expect(xml).toContain('(bar) 10, 20, 3,000')
+    }
+    expect(setup).toHaveBeenCalledOnce()
+  })
+
   it('builds, discovers, loads, registers, and renders a manifest plugin', async () => {
     await buildFixture()
 

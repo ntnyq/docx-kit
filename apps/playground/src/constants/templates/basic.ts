@@ -1,9 +1,9 @@
 import { unindent } from '@ntnyq/utils'
 
 export const BASIC_CODE = unindent(`
-  import { DocxBuilder } from 'docx-kit'
+  import { createDocx } from 'docx-kit'
 
-  const doc = new DocxBuilder()
+  const doc = createDocx()
     .h1('Hello from docx-kit!')
     .p('This is a basic document generated in the browser.')
     .p('Edit the code on the left and click Run to regenerate.')

@@ -4,11 +4,11 @@
  * @module mcp-server/tools/createDocx
  */
 
-import { constants } from 'node:fs'
-import { lstat, mkdir, open, realpath } from 'node:fs/promises'
+import { mkdir, realpath } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { createPluginLoader, renderDocx } from '@docxkit/core'
+import { writeDocument } from '../../../../packages-internal/node/writeDocument'
 import { createBuiltinPluginSources } from '../plugins/catalog'
 import type { DocxSchema, PluginLoader } from '@docxkit/core'
 
@@ -138,35 +138,7 @@ export async function createDocument(
     path.basename(filePath),
   )
 
-  // O_NOFOLLOW is unavailable on Windows. Inspect the leaf itself (including
-  // dangling links) before truncating, within the owner-controlled directory.
-  try {
-    if ((await lstat(safeFilePath)).isSymbolicLink()) {
-      throw new Error('Output path must not be a symbolic link')
-    }
-  } catch (error) {
-    if (
-      !(error instanceof Error)
-      || !('code' in error)
-      || error.code !== 'ENOENT'
-    ) {
-      throw error
-    }
-  }
-
-  const file = await open(
-    safeFilePath,
-    constants.O_CREAT
-      | (constants.O_NOFOLLOW ?? 0)
-      | constants.O_TRUNC
-      | constants.O_WRONLY,
-    0o600,
-  )
-  try {
-    await file.writeFile(bytes)
-  } finally {
-    await file.close()
-  }
+  await writeDocument(safeFilePath, bytes, 0o600)
 
   return {
     filePath,

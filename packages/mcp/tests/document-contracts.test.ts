@@ -72,3 +72,31 @@ it('keeps custom plugin options extensible and accepts supported page lengths', 
   expect(validateSchema(schema).valid).toBe(true)
   expect(validateJson(schema)).toBe(true)
 })
+
+it.each([
+  { valid: true, width: '35%' },
+  { valid: true, width: '23mm' },
+  { valid: true, width: 42 },
+  { valid: false, width: '20$' },
+  { valid: false, width: null },
+])(
+  'validates table and column width $width consistently',
+  ({ valid, width }) => {
+    const schema = {
+      content: [
+        {
+          columns: [{ key: 'name', title: 'Name', width }],
+          data: [{ name: 'Item' }],
+          type: 'table',
+          width,
+        },
+      ],
+    }
+    expect(validateJson(schema)).toBe(valid)
+    const result = validateSchema(schema)
+    expect(result.valid).toBe(valid)
+    expect(result.errors.map(error => error.path)).toEqual(
+      valid ? [] : ['/content/0/width', '/content/0/columns/0/width'],
+    )
+  },
+)

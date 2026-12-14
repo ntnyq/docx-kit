@@ -35,13 +35,14 @@ MCP 伺服器端提供 **6 個工具**：
 
 **回傳：** 產生檔案的絕對 `filePath` 與位元組數 `size`。
 
-21 個兼容 Node.js 的內建外掛會自動註冊。ECharts
+相容於 Node.js 的內建外掛會自動註冊。ECharts
 需要瀏覽器，因此不會出現在 `list_plugins` 中。外部外掛來源
 仍需要顯式設定 `pluginLoader`。
 
 輸出檔案限制在 `outputDirectory` 內，預設使用工作目錄。
 該目錄及其父目錄應由伺服器端所有者控制；請求執行期間，
 不要允許不受信任的本地進程替換目錄。
+伺服器需要目標目錄和既有檔案的寫入權限。伺服器在目標目錄中寫入暫存檔，成功後原子替換目標檔案。目標檔案不能是符號連結。
 
 ### `validate_schema`
 
@@ -74,7 +75,7 @@ MCP 伺服器端提供 **6 個工具**：
 **參數：**
 - `pluginName`（string）：外掛名稱
 
-**回傳：** 包含說明、用法範例與選項 schema 的外掛幫助資訊。
+**回傳：** 內建外掛的說明、用法範例、可用性標記 `available` 和已定義的選項 `optionsSchema`。未知外掛名稱傳回通用範例。
 
 ### `list_templates`
 
@@ -134,7 +135,7 @@ const info = buildPluginInfoList(plugins, 'code')  // Filtered by name
 console.log(info)  // [{ name: 'qrcode', description: '...' }]
 
 // Build plugin help
-const help = buildPluginHelp({ name: 'qrcode', render: () => 'qr' })
+const help = buildPluginHelp('qrcode')
 console.log(help.usageExample)  // '{ type: "plugin", name: "qrcode", ... }'
 
 // List templates

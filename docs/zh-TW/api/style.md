@@ -9,7 +9,7 @@ CSS 風格的樣式屬性與樣式表系統。
 ```ts
 interface DocxStyleRule {
   // ── Text ──
-  fontSize?: UnitValue
+  fontSize?: AbsoluteLength
   fontWeight?: FontWeight
   fontStyle?: 'italic' | 'normal'
   bold?: boolean
@@ -30,10 +30,10 @@ interface DocxStyleRule {
   emboss?: boolean
   imprint?: boolean
   characterSpacing?: number
-  letterSpacing?: UnitValue
+  letterSpacing?: AbsoluteLength
 
   // ── Spacing ──
-  lineHeight?: number | UnitValue
+  lineHeight?: AbsoluteLength
   keepLines?: boolean
   keepNext?: boolean
   pageBreakBefore?: boolean
@@ -41,20 +41,17 @@ interface DocxStyleRule {
 
   // ── Alignment ──
   textAlign?: TextAlign
-  textIndent?: UnitValue
+  textIndent?: AbsoluteLength
   verticalAlign?: VerticalAlign
   outlineLevel?: number
   tabStops?: TabStopRule[]
 
   // ── Box model ──
-  margin?:
-    | UnitValue
-    | `${string} ${string}`
-    | `${string} ${string} ${string} ${string}`
-  marginTop?: UnitValue
-  marginBottom?: UnitValue
-  marginLeft?: UnitValue
-  marginRight?: UnitValue
+  margin?: MarginValue
+  marginTop?: AbsoluteLength
+  marginBottom?: AbsoluteLength
+  marginLeft?: AbsoluteLength
+  marginRight?: AbsoluteLength
 
   // ── Border ──
   border?: BorderRule
@@ -65,7 +62,7 @@ interface DocxStyleRule {
 
   // ── Size ──
   width?: UnitValue
-  height?: UnitValue
+  height?: AbsoluteLength
 
   // ── Escape hatch ──
   docx?: Record<string, unknown>
@@ -111,7 +108,7 @@ type TextAlign = 'left' | 'center' | 'right' | 'justify'
 
 ```ts
 interface TabStopRule {
-  position: UnitValue
+  position: AbsoluteLength
   type:
     | 'bar'
     | 'center'
@@ -138,7 +135,7 @@ type VerticalAlign = 'top' | 'middle' | 'bottom'
 interface BorderRule {
   color?: string | HexColor
   style?: BorderStyle
-  width?: UnitValue
+  width?: AbsoluteLength
 }
 ```
 

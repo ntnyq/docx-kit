@@ -146,7 +146,8 @@ const blob = await doc.toBlob()
   Conversion does not load images. Linked images become their alt text because
   hyperlink children only accept text runs.
 - Raw HTML remains literal text and is not interpreted as document markup.
-- Lists use the existing Word numbering model, cap nesting at level 8, and split
-  around nested blocks while preserving content order. Continuation blocks are
-  ordinary DSL blocks rather than nested list containers.
+- Lists use Word numbering up to level 8. A nested ordered list starting at 1
+  shares the parent counter when it follows the parent text directly and
+  needs no separate formatting. Other nested blocks split the list in source
+  order. Independent lists show only their own numbering and descendants.
 - Fragment links do not automatically generate matching heading bookmarks.

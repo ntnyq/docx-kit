@@ -5,6 +5,27 @@
  */
 
 /**
+ * Absolute length for fields without a percentage reference.
+ *
+ * Supports bare numbers, explicit unit strings
+ * (`cm`, `in`, `mm`, `pt`, `px`), and theme token references
+ * (e.g. `"$spacing.lg"`, `"$fontSize.base"`).
+ *
+ * Bare-number conventions vary by context:
+ * - `fontSize` → interpreted as `pt`
+ * - spacing / indent → interpreted as `pt`
+ * - image size → interpreted as `px`
+ */
+export type AbsoluteLength =
+  | `${number}cm`
+  | `${number}in`
+  | `${number}mm`
+  | `${number}pt`
+  | `${number}px`
+  | number
+  | ThemeToken
+
+/**
  * Generic dictionary with string keys.
  */
 export type Dict<T = unknown> = Record<string, T>
@@ -22,6 +43,15 @@ export type HexColor = `#${string}`
  * @template U — The base type, defaults to `string`
  */
 export type LiteralUnion<T extends U, U = string> = T | (U & {})
+
+/**
+ * Page margins, paragraph margins and cell padding accept one, two or four
+ * absolute lengths. Unitless shorthand components are points.
+ */
+export type MarginValue =
+  | `${AbsoluteLength} ${AbsoluteLength}`
+  | `${AbsoluteLength} ${AbsoluteLength} ${AbsoluteLength} ${AbsoluteLength}`
+  | AbsoluteLength
 
 /**
  * A value that might be synchronous or wrapped in a Promise.
@@ -52,23 +82,6 @@ export type StyleTokenCategory = '$colors' | '$fonts' | '$fontSize' | '$spacing'
 export type ThemeToken = `${StyleTokenCategory}.${string}`
 
 /**
- * CSS-like length value.
- *
- * Supports bare numbers, explicit unit strings
- * (`%`, `cm`, `in`, `mm`, `pt`, `px`), and theme token references
- * (e.g. `"$spacing.lg"`, `"$fontSize.base"`).
- *
- * Bare-number conventions vary by context:
- * - `fontSize` → interpreted as `pt`
- * - spacing / indent → interpreted as `pt`
- * - image size → interpreted as `px`
+ * A length that can also be relative to a table or column's available width.
  */
-export type UnitValue =
-  | `${number}%`
-  | `${number}cm`
-  | `${number}in`
-  | `${number}mm`
-  | `${number}pt`
-  | `${number}px`
-  | number
-  | ThemeToken
+export type UnitValue = `${number}%` | AbsoluteLength

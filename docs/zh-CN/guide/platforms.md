@@ -48,8 +48,9 @@ import { saveDocument, dataUrlToUint8Array } from 'docx-kit/node'
 
 #### 流式输出
 
-`save()` 将编译后的文档直接流式写入磁盘。当其他 Node.js 目标负责写入时，
-可使用 `toStream()` 或 `streamDocument()`：
+`save()` 和 `saveDocument()` 在目标目录中写入临时文件，写入成功并关闭文件后再原子替换目标。目标路径可以是新路径或已有的普通文件，禁止使用符号链接。进程需要在目标目录中创建和重命名文件的权限，覆盖已有文件时还需要该文件的写权限。
+
+`toStream()` 和 `streamDocument()` 返回 Node.js 的 `Readable` 流。首次读取时，打包器在内存中生成完整的 DOCX 缓冲区。可读流支持延迟读取和异步迭代。
 
 ```ts
 import { createDocx, saveDocument, streamDocument } from 'docx-kit/node'

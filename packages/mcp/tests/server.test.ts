@@ -56,15 +56,32 @@ describe('MCP server integration', () => {
       expect(listed.content).toEqual([
         expect.objectContaining({ text: expect.stringContaining('badge') }),
       ])
-      const help = await client.callTool({
-        arguments: { pluginName: 'badge' },
-        name: 'get_plugin_help',
+      async function getHelp(pluginName: string) {
+        const help = await client.callTool({
+          arguments: { pluginName },
+          name: 'get_plugin_help',
+        })
+        if (!Array.isArray(help.content) || help.content[0]?.type !== 'text') {
+          throw new Error('Expected plugin help as text')
+        }
+        return JSON.parse(help.content[0].text)
+      }
+      expect(await getHelp('badge')).toMatchObject({
+        available: true,
+        name: 'badge',
+        optionsSchema: { properties: { text: { type: 'string' } } },
+        usageExample: expect.stringContaining('badge'),
       })
-      expect(help.content).toEqual([
-        expect.objectContaining({
-          text: expect.stringContaining('usageExample'),
-        }),
-      ])
+      expect(await getHelp('echarts')).toMatchObject({
+        available: false,
+        name: 'echarts',
+      })
+      const unknown = await getHelp('custom')
+      expect(unknown).toMatchObject({
+        name: 'custom',
+        usageExample: expect.stringContaining('custom'),
+      })
+      expect(unknown).not.toHaveProperty('optionsSchema')
       const result = await client.callTool({
         name: 'create_document',
         arguments: {

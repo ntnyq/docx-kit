@@ -20,7 +20,9 @@ Small helper types used throughout the library:
 
 | Type | Definition |
 |---|---|
-| `UnitValue` | `number \| \`${number}%\` \| \`${number}pt\` \| \`${number}px\` \| \`${number}mm\` \| \`${number}cm\` \| \`${number}in\`` |
+| `AbsoluteLength` | `number \| ThemeToken \| \`${number}pt\` \| \`${number}px\` \| \`${number}mm\` \| \`${number}cm\` \| \`${number}in\`` |
+| `UnitValue` | `AbsoluteLength \| \`${number}%\`` |
+| `MarginValue` | One, two, or four absolute lengths for margins and cell padding. |
 | `MaybePromise<T>` | `T \| Promise<T>` |
 | `LiteralUnion<T, U>` | `T \| (U & {})` — autocomplete-friendly union |
 | `HexColor` | `` `#${string}` `` |

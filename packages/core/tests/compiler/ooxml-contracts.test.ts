@@ -197,7 +197,7 @@ describe('compiler OOXML contracts', () => {
     expect(footnotesXml).toContain('Footnote body')
     expect(documentXml).toContain('<w:commentRangeStart w:id="0"/>')
     expect(documentXml).toContain('<w:commentRangeEnd w:id="0"/>')
-    expect(documentXml).toContain('<w:commentReference w:id="0"/>')
+    expect(documentXml).toContain('<w:r><w:commentReference w:id="0"/></w:r>')
     expect(commentsXml).toContain('w:author="Ada Lovelace"')
     expect(commentsXml).toContain('w:initials="AL"')
     expect(commentsXml).toContain('Comment body')

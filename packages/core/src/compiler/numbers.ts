@@ -1,10 +1,6 @@
 /**
  * Compilation session — scoped numbering state for a single compilation.
  *
- * Replaces the old module-level globals (`numberingConfigMap`, `numberingCounter`)
- * with a per-compilation session object, eliminating race conditions when
- * multiple documents are compiled concurrently.
- *
  * @module compiler/numbers
  */
 
@@ -152,26 +148,4 @@ export function hasSessionRevisions(session: CompilationSession): boolean {
  */
 export function registerSessionRevision(session: CompilationSession) {
   revisionSessions.add(session)
-}
-
-// -----------------------------------------------------------------
-// Backward-compatible module-level exports (deprecated).
-//
-// These exist only so existing tests that import numberingConfigMap /
-// resetNumberingState directly continue to work. New code should use
-// `CompilationSession` instead.
-// -----------------------------------------------------------------
-
-/**
- * @deprecated Use `CompilationSession` instead. Retained for test compatibility.
- */
-export const numberingConfigMap = new Map<string, NumberingConfigEntry>()
-
-/**
- * Clear the legacy numbering configuration map.
- *
- * @deprecated Use `CompilationSession` instead. Retained for test compatibility.
- */
-export function resetNumberingState() {
-  numberingConfigMap.clear()
 }

@@ -20,7 +20,9 @@ docx-kit 的类型系统按功能划分。选择以下章节查看详细类型�
 
 | 类型 | 定义 |
 |---|---|
-| `UnitValue` | `number \| \`${number}%\` \| \`${number}pt\` \| \`${number}px\` \| \`${number}mm\` \| \`${number}cm\` \| \`${number}in\`` |
+| `AbsoluteLength` | `number \| ThemeToken \| \`${number}pt\` \| \`${number}px\` \| \`${number}mm\` \| \`${number}cm\` \| \`${number}in\`` |
+| `UnitValue` | `AbsoluteLength \| \`${number}%\`` |
+| `MarginValue` | 由一、二或四个绝对长度组成，用于页边距、段落边距和单元格内边距。 |
 | `MaybePromise<T>` | `T \| Promise<T>` |
 | `LiteralUnion<T, U>` | `T \| (U & {})` — 支持自动补全的联合类型 |
 | `HexColor` | `` `#${string}` `` |

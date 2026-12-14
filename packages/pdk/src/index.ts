@@ -6,7 +6,7 @@
  */
 
 import { dataUrlToUint8Array, DocxKitError } from '@docxkit/core'
-import { Paragraph } from 'docx'
+import { isParagraph } from '../../../packages-internal/docxBlocks'
 import type {
   BlockNode,
   DocxKitConfig,
@@ -103,8 +103,7 @@ export function assertRendersChildType(
 
 /**
  * Assert that render output contains a Paragraph with optional
- * text matching. Works with `Paragraph` instances from the `docx`
- * package or similar objects with a `type` or constructor name.
+ * text matching. Supports Paragraphs from ESM and CommonJS copies of docx.
  *
  * @param result - — The render output (single object or array)
  * @param expectedText - — If provided, checks paragraph text content
@@ -232,22 +231,20 @@ function collectText(value: unknown, seen: WeakSet<object>): string {
     return ''
   }
 
+  // Only ancestors form a cycle. A later sibling may reuse the same TextRun.
   seen.add(value)
-  if (Array.isArray(value)) {
-    return value.map(item => collectText(item, seen)).join('')
+  try {
+    if (Array.isArray(value)) {
+      return value.map(item => collectText(item, seen)).join('')
+    }
+    const object = value as Record<string, unknown>
+    if (typeof object.text === 'string') {
+      return object.text
+    }
+    return collectText(object.root ?? object.options, seen)
+  } finally {
+    seen.delete(value)
   }
-
-  const object = value as Record<string, unknown>
-  if (typeof object.text === 'string') {
-    return object.text
-  }
-  if (object.root !== undefined) {
-    return collectText(object.root, seen)
-  }
-  if (object.options !== undefined) {
-    return collectText(object.options, seen)
-  }
-  return ''
 }
 
 /**
@@ -258,13 +255,4 @@ function collectText(value: unknown, seen: WeakSet<object>): string {
  */
 function hasText(value: unknown, expectedText: string): boolean {
   return collectText(value, new WeakSet()).includes(expectedText)
-}
-
-/**
- * Check if a value is a Paragraph instance from the `docx` package.
- *
- * Uses `instanceof` for reliable detection.
- */
-function isParagraph(value: unknown): boolean {
-  return value instanceof Paragraph
 }

@@ -231,6 +231,23 @@ describe('invoice template', () => {
 })
 
 describe('resume template', () => {
+  it.each([
+    [{ startDate: 'Jan 2024' }, 'Developer (Start: Jan 2024)'],
+    [{ endDate: 'Jun 2025' }, 'Developer (End: Jun 2025)'],
+    [{ endDate: 'Present', startDate: '2024' }, 'Developer (2024 – Present)'],
+    [{}, 'Developer'],
+  ])('keeps the available experience dates for %o', (dates, expected) => {
+    const result = resumeTemplate.generate({
+      experience: [{ role: 'Developer', ...dates }],
+      name: 'John Doe',
+    })
+    expect(result.content).toContainEqual({
+      level: 3,
+      text: expected,
+      type: 'heading',
+    })
+  })
+
   // eslint-disable-next-line vitest/expect-expect
   it('has valid structure', () => {
     validateTemplate(resumeTemplate)

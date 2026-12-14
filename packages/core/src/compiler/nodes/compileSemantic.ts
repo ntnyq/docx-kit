@@ -36,6 +36,7 @@ import { registerSessionRevision } from '../numbers'
 import { toPx } from '../units'
 import { compileInlineNodes } from './compileInline'
 import type {
+  AbsoluteLength,
   BookmarkNode,
   CheckboxNode,
   CommentNode,
@@ -49,7 +50,6 @@ import type {
   TextBoxNode,
   TextNode,
   ThematicBreakNode,
-  UnitValue,
 } from '@docxkit/types'
 import type { IFloating, MathComponent, ParagraphChild } from 'docx'
 import type { CompilationSession } from '../numbers'
@@ -162,7 +162,7 @@ export async function compileComment<TStyles extends StyleSheet>(
     new CommentRangeStart(commentId),
     ...children,
     new CommentRangeEnd(commentId),
-    new CommentReference(commentId),
+    new TextRun({ children: [new CommentReference(commentId)] }),
   ]
 }
 
@@ -460,12 +460,12 @@ function compileTextBoxFloating(
   }
 }
 
-function toEmu(value: UnitValue | undefined): number | undefined {
+function toEmu(value: AbsoluteLength | undefined): number | undefined {
   const pixels = toTextBoxPx(value)
   return pixels === undefined ? undefined : Math.round(pixels * 9525)
 }
 
-function toTextBoxPx(value: UnitValue | undefined): number | undefined {
+function toTextBoxPx(value: AbsoluteLength | undefined): number | undefined {
   // Text-box lengths historically interpret bare numbers as points, while
   // the shared image conversion interprets them as pixels.
   return typeof value === 'number' ? (toPx(value)! * 96) / 72 : toPx(value)

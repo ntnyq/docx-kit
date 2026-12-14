@@ -1,5 +1,7 @@
+import { createRequire } from 'node:module'
 import { createDocx } from '@docxkit/core'
 import { createPluginTestContext } from '@docxkit/pdk'
+import { Document, Packer } from 'docx'
 import JSZip from 'jszip'
 import { PNG } from 'pngjs'
 import { describe, expect, it, vi } from 'vitest'
@@ -122,6 +124,28 @@ describe('figurePlugin', () => {
     const xml = await archive.file('word/document.xml')!.async('string')
     expect(xml.match(/<w:jc w:val="right"\/>/g)).toHaveLength(3)
     expect(xml).toContain('<w:color w:val="789ABC"/>')
+  })
+
+  it('accepts image paragraphs from a CommonJS host', async () => {
+    const common: typeof import('docx') = createRequire(import.meta.url)('docx')
+    const context = createPluginTestContext({
+      async compileNode() {
+        return new common.Paragraph({
+          children: [
+            new common.ImageRun({
+              data: png,
+              transformation: { height: 1, width: 1 },
+              type: 'png',
+            }),
+          ],
+        })
+      },
+    })
+    const result = await figurePlugin().render({ data: png }, context)
+    const document = new Document({ sections: [{ children: result }] })
+    const archive = await JSZip.loadAsync(await Packer.toBuffer(document))
+    const [image] = archive.file(/word\/media\/.*\.png$/)
+    expect(await image.async('uint8array')).toEqual(png)
   })
 
   it('rejects invalid child compiler output', async () => {

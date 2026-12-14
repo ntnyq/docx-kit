@@ -8,8 +8,10 @@
  */
 
 import type {
+  AbsoluteLength,
   HexColor,
   LiteralUnion,
+  MarginValue,
   StyleToken,
   UnitValue,
 } from './utility.js'
@@ -31,7 +33,7 @@ export interface BorderRule {
   /**
    * Line width (bare number treated as pt).
    */
-  width?: UnitValue
+  width?: AbsoluteLength
 }
 
 /**
@@ -72,23 +74,27 @@ export interface CellStyleRule {
   /**
    * Element height.
    */
-  height?: UnitValue
+  height?: AbsoluteLength
+  /**
+   * CSS-like margin shorthand (used as cell padding).
+   */
+  margin?: MarginValue
   /**
    * Bottom margin (cell padding).
    */
-  marginBottom?: UnitValue
+  marginBottom?: AbsoluteLength
   /**
    * Left margin (cell padding).
    */
-  marginLeft?: UnitValue
+  marginLeft?: AbsoluteLength
   /**
    * Right margin (cell padding).
    */
-  marginRight?: UnitValue
+  marginRight?: AbsoluteLength
   /**
    * Top margin (cell padding).
    */
-  marginTop?: UnitValue
+  marginTop?: AbsoluteLength
   /**
    * Vertical alignment (mostly for table cells).
    */
@@ -97,13 +103,6 @@ export interface CellStyleRule {
    * Element width.
    */
   width?: UnitValue
-  /**
-   * CSS-like margin shorthand (used as cell padding).
-   */
-  margin?:
-    | `${string} ${string}`
-    | `${string} ${string} ${string} ${string}`
-    | UnitValue
 }
 
 /**
@@ -193,23 +192,30 @@ export interface ParagraphStyleRule {
   /**
    * Line height multiplier or explicit unit value.
    */
-  lineHeight?: number | UnitValue
+  lineHeight?: AbsoluteLength
+  /**
+   * CSS-like margin shorthand.
+   *
+   * Supports 1-value, 2-value, and 4-value string syntax
+   * (e.g. `"10pt"`, `"10pt 20pt"`, `"10pt 20pt 30pt 40pt"`).
+   */
+  margin?: MarginValue
   /**
    * Bottom margin.
    */
-  marginBottom?: UnitValue
+  marginBottom?: AbsoluteLength
   /**
    * Left margin.
    */
-  marginLeft?: UnitValue
+  marginLeft?: AbsoluteLength
   /**
    * Right margin.
    */
-  marginRight?: UnitValue
+  marginRight?: AbsoluteLength
   /**
    * Top margin.
    */
-  marginTop?: UnitValue
+  marginTop?: AbsoluteLength
   /**
    * Outline level used by Word navigation and table-of-contents fields (0–9).
    */
@@ -229,21 +235,11 @@ export interface ParagraphStyleRule {
   /**
    * First-line indent.
    */
-  textIndent?: UnitValue
+  textIndent?: AbsoluteLength
   /**
    * Prevent isolated first or last lines across page boundaries.
    */
   widowControl?: boolean
-  /**
-   * CSS-like margin shorthand.
-   *
-   * Supports 1-value, 2-value, and 4-value string syntax
-   * (e.g. `"10pt"`, `"10pt 20pt"`, `"10pt 20pt 30pt 40pt"`).
-   */
-  margin?:
-    | `${string} ${string}`
-    | `${string} ${string} ${string} ${string}`
-    | UnitValue
 }
 
 /**
@@ -290,7 +286,7 @@ export interface TabStopRule {
   /**
    * Position from the paragraph's left edge.
    */
-  position: UnitValue
+  position: AbsoluteLength
   /**
    * Optional leader characters before the tab stop.
    */
@@ -372,7 +368,7 @@ export interface TextStyleRule {
   /**
    * Font size (bare number = pt).
    */
-  fontSize?: UnitValue
+  fontSize?: AbsoluteLength
   /**
    * Italic toggle (canonical form). Use `italic?: boolean` for convenience.
    */
@@ -397,7 +393,7 @@ export interface TextStyleRule {
   /**
    * CSS-like character spacing with unit conversion.
    */
-  letterSpacing?: UnitValue
+  letterSpacing?: AbsoluteLength
   /**
    * Right-to-left run direction.
    */

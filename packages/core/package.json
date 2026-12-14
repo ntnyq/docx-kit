@@ -38,6 +38,7 @@
   "dependencies": {
     "@docxkit/errors": "workspace:*",
     "@docxkit/types": "workspace:*",
+    "color-name": "^2.1.1",
     "verkit": "^0.5.0"
   },
   "devDependencies": {

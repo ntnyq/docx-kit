@@ -15,7 +15,7 @@ const style = {
   color: '#333333',      // text color (hex or named)
   backgroundColor: '#fff3cd', // shading
   textAlign: 'center',   // 'left' | 'center' | 'right' | 'justify'
-  lineHeight: 1.5,       // multiplier or UnitValue
+  lineHeight: 1.5,       // multiplier or AbsoluteLength
   letterSpacing: 1,      // character spacing in pt
   underline: true,       // boolean | 'single' | 'double'
   strike: false,         // strikethrough
@@ -27,7 +27,7 @@ const style = {
 
 | 屬性 | 型別 | 說明 |
 |---|---|---|
-| `fontSize` | `UnitValue` | 字級，純數字單位為 pt |
+| `fontSize` | `AbsoluteLength` | 字級，純數字單位為 pt |
 | `fontWeight` | `FontWeight` | 字重：`'bold'`、`'normal'` 或 `100`–`900` |
 | `fontStyle` | `'italic' \| 'normal'` | 斜體開關 |
 | `fontFamily` | `LiteralUnion<'Arial' \| 'Calibri' \| 'Times New Roman'>` | 字型；DOCX 使用 CSS 備援字型棧中的第一個字型 |
@@ -36,18 +36,18 @@ const style = {
 | `highlight` | `HighlightColor` | 文字高亮（`'yellow'`、`'green'`、`'red'` 等） |
 | `textAlign` | `'left' \| 'center' \| 'right' \| 'justify'` | 水平對齊 |
 | `verticalAlign` | `'top' \| 'middle' \| 'bottom'` | 垂直對齊（表格儲存格） |
-| `lineHeight` | `number \| UnitValue` | 行高 |
-| `letterSpacing` | `UnitValue` | 字符間距 |
-| `textIndent` | `UnitValue` | 首行縮進 |
+| `lineHeight` | `AbsoluteLength` | 行高 |
+| `letterSpacing` | `AbsoluteLength` | 字符間距 |
+| `textIndent` | `AbsoluteLength` | 首行縮進 |
 | `underline` | `boolean \| 'single' \| 'double' \| 'dash' \| 'dotDash'` | 下劃線 |
 | `strike` | `boolean` | 刪除線 |
 | `allCaps` | `boolean` | 強制大寫 |
-| `margin` | `UnitValue \| 简写字符串` | CSS 風格外邊距簡寫 |
-| `marginTop/Bottom/Left/Right` | `UnitValue` | 各方向外邊距 |
+| `margin` | `MarginValue` | CSS 風格外邊距簡寫 |
+| `marginTop/Bottom/Left/Right` | `AbsoluteLength` | 各方向外邊距 |
 | `border` | `BorderRule` | 四邊邊框簡寫 |
 | `borderTop/Bottom/Left/Right` | `BorderRule` | 各方向邊框 |
 | `width` | `UnitValue` | 元素寬度 |
-| `height` | `UnitValue` | 元素高度 |
+| `height` | `AbsoluteLength` | 元素高度 |
 | `docx` | `Record<string, unknown>` | 直接透傳給 `docx` 構造函式 |
 
 ## 單位值
@@ -60,10 +60,12 @@ const style = {
   marginLeft: '20px',      // explicit px
   marginTop: '1cm',        // explicit cm
   marginBottom: '10mm',    // explicit mm
-  textIndent: '2em',       // ⚠️ not supported, use pt instead
+  textIndent: '24pt',
   width: '50%',            // percentage (tables)
 }
 ```
+
+字級、邊距和縮排使用絕對長度。表格、欄和儲存格的寬度支援百分比。`docx-kit` 匯出的 `toPtHalf('16px')` 回傳 24，單位為半點。文字、底紋和框線支援十六進位色碼、主題令牌及 `red`、`AliceBlue` 等 CSS 命名顏色。
 
 ### 單位約定
 

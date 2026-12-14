@@ -42,11 +42,14 @@ describe('nested annotation definitions', () => {
       plugins: new Map(),
     })
     const archive = await JSZip.loadAsync(await Packer.toBuffer(document))
+    expect(await archive.file('word/document.xml')?.async('string')).toContain(
+      '<w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r>',
+    )
     expect(await archive.file('word/comments.xml')?.async('string')).toContain(
       'Inner comment body',
     )
     expect(await archive.file('word/footnotes.xml')?.async('string')).toContain(
-      'w:commentReference w:id="1"',
+      '<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r>',
     )
   })
   it('exports comments registered while compiling footnote bodies', async () => {
@@ -75,7 +78,7 @@ describe('nested annotation definitions', () => {
     })
     const archive = await JSZip.loadAsync(await Packer.toBuffer(document))
     expect(await archive.file('word/footnotes.xml')?.async('string')).toContain(
-      'w:commentReference w:id="0"',
+      '<w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r>',
     )
     expect(await archive.file('word/comments.xml')?.async('string')).toContain(
       'Footnote comment body',

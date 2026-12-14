@@ -176,7 +176,7 @@ doc
 
 | 方法 | 回傳值 | 平臺 | 使用場景 |
 |---|---|---|---|
-| `.save(filename)` | `Promise<void>` | Node.js | 將 .docx 包流式寫入磁盤 |
+| `.save(filename)` | `Promise<void>` | Node.js | 以原子操作儲存 .docx 檔案 |
 | `.toStream()` | `Promise<Readable>` | Node.js | 將 .docx 包流式輸出到其他目標 |
 | `.toBlob()` | `Promise<Blob>` | 瀏覽器 | 透過 `URL.createObjectURL()` 下載 |
 | `.toBuffer()` | `Promise<Uint8Array>` | 兩者 | 適用於任意場景的原始位元組 |

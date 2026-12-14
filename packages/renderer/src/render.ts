@@ -25,7 +25,6 @@ import type { DocxInput, DocxPreviewOptions } from './types'
  */
 const DEFAULT_OPTIONS = {
   className: 'docx-kit-preview',
-  pageMode: 'paged' as const,
 } as const
 
 /**
@@ -69,7 +68,10 @@ export async function renderDocxPreview(
   container.innerHTML = ''
 
   // Map docx-kit's pageMode to docx-preview's breakPages
-  const breakPages = options.pageMode !== 'continuous'
+  const breakPages =
+    options.pageMode === undefined
+      ? (options.breakPages ?? docxPreviewDefaults.breakPages)
+      : options.pageMode === 'paged'
 
   // Build docx-preview options by merging defaults with user-provided options
   const renderOptions = {
@@ -87,12 +89,12 @@ export async function renderDocxPreview(
   try {
     const document: unknown = await parseAsync(blob, renderOptions)
     dispose = trackDocumentResources(document)
-    preparePageFields(document)
+    const sections = preparePageFields(document)
     const nodes = await renderDocument(document, renderOptions)
     container.replaceChildren(
       isolatePreviewStyles(nodes, container.ownerDocument),
     )
-    resolvePageFields(container, renderOptions.className)
+    resolvePageFields(container, renderOptions.className, sections)
     return dispose
   } catch (error) {
     dispose?.()

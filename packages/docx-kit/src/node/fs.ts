@@ -4,15 +4,16 @@
  * @module node/fs
  */
 
+import { Readable } from 'node:stream'
 import { Packer } from 'docx'
-import type { Readable } from 'node:stream'
+import { writeDocument } from '../../../../packages-internal/node/writeDocument'
 import type { Document } from 'docx'
 
 /**
  * Save a compiled document to a file on disk.
  *
- * Streams the generated package to disk without materializing an additional
- * complete output buffer. This function is **Node.js only**.
+ * Writes to a temporary file and replaces the destination after closing it.
+ * The destination must be a regular file or a new path. Node.js only.
  *
  * @param doc - — A compiled `docx` `Document` instance
  * @param filename - — Output file path (e.g. `"report.docx"`)
@@ -27,21 +28,20 @@ import type { Document } from 'docx'
  * ```
  */
 export async function saveDocument(doc: Document, filename: string) {
-  const [{ createWriteStream }, { pipeline }] = await Promise.all([
-    import('node:fs'),
-    import('node:stream/promises'),
-  ])
-  await pipeline(streamDocument(doc), createWriteStream(filename))
+  await writeDocument(filename, streamDocument(doc))
 }
 
 /**
- * Pack a compiled document as a Node.js stream.
+ * Pack a compiled document on first read. The packer produces a complete
+ * buffer, which the stream delivers as a single chunk.
  *
  * @param doc - — A compiled `docx` `Document` instance
  * @returns A readable stream containing the DOCX package
  */
 export function streamDocument(doc: Document): Readable {
-  // `docx` declares the least-specific Stream base class even though its
-  // packer returns a readable ZIP stream.
-  return Packer.toStream(doc) as Readable
+  async function* pack() {
+    yield await Packer.toBuffer(doc)
+  }
+
+  return Readable.from(pack(), { objectMode: false })
 }

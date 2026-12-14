@@ -27,5 +27,16 @@ export function mergeWithPreset(
         ...userConfig.defaults?.paragraph,
       },
     },
+    theme: {
+      ...presetConfig.theme,
+      ...userConfig.theme,
+      colors: { ...presetConfig.theme?.colors, ...userConfig.theme?.colors },
+      fonts: { ...presetConfig.theme?.fonts, ...userConfig.theme?.fonts },
+      spacing: { ...presetConfig.theme?.spacing, ...userConfig.theme?.spacing },
+      fontSize: {
+        ...presetConfig.theme?.fontSize,
+        ...userConfig.theme?.fontSize,
+      },
+    },
   }
 }

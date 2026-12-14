@@ -1,4 +1,5 @@
 /* eslint-disable vitest/no-conditional-expect */
+import { createRequire } from 'node:module'
 import { definePlugin, DocxKitError, ERROR_CODES } from '@docxkit/core'
 import { Paragraph, TextRun } from 'docx'
 import { describe, expect, it, vi } from 'vitest'
@@ -109,6 +110,41 @@ describe('createPluginTestContext', () => {
 })
 
 describe('assertRendersParagraph', () => {
+  const common: typeof import('docx') = createRequire(import.meta.url)('docx')
+
+  it('recognizes a CommonJS paragraph and checks its text', () => {
+    const paragraph = new common.Paragraph('Shared paragraph')
+    expect(() =>
+      assertRendersParagraph(paragraph, 'Shared paragraph'),
+    ).not.toThrow()
+    expect(() => assertRendersParagraph(paragraph, 'Missing')).toThrowError(
+      DocxKitError,
+    )
+  })
+
+  it.each([
+    new common.TextRun('Inline'),
+    new common.Table({ rows: [] }),
+    new common.Textbox({}),
+    { ...new common.Paragraph('Lost prototype') },
+    { fileChild: Symbol('fake'), rootKey: 'w:p', prepForXml() {} },
+  ])('rejects non-paragraph output %j', value => {
+    expect(() => assertRendersParagraph(value)).toThrowError(DocxKitError)
+  })
+
+  it('counts each occurrence of a shared text run', () => {
+    const run = new TextRun('A')
+    const paragraph = new Paragraph({ children: [run, run] })
+    expect(() => assertRendersParagraph(paragraph, 'AA')).not.toThrow()
+  })
+
+  it('skips cycles without skipping the remaining text', () => {
+    const paragraph = new Paragraph({ text: 'A' })
+    paragraph.addChildElement(paragraph)
+    paragraph.addChildElement(new TextRun('B'))
+    expect(() => assertRendersParagraph(paragraph, 'AB')).not.toThrow()
+  })
+
   it('passes for Paragraph output', () => {
     const paragraph = new Paragraph({ text: 'Hello' })
     expect(() => assertRendersParagraph(paragraph)).not.toThrow()

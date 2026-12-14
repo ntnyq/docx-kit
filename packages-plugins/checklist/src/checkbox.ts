@@ -1,4 +1,8 @@
-import { createImageRun, dataUrlToUint8Array } from '@docxkit/core'
+import {
+  createImageRun,
+  dataUrlToUint8Array,
+  normalizeHexColor,
+} from '@docxkit/core'
 import type { DocxTheme } from '@docxkit/core'
 
 // Grayscale SVGs and 4x indexed PNGs share foreground/background color masks.
@@ -63,11 +67,8 @@ function crc32(bytes: Uint8Array): number {
 }
 
 function normalizeColor(color: string | undefined, fallback: string): string {
-  const hex = color?.replace(/^#/, '')
-  if (!hex || !/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(hex)) {
-    return fallback
-  }
-  return `#${hex.length === 3 ? [...hex].map(value => value.repeat(2)).join('') : hex}`
+  const hex = normalizeHexColor(color)
+  return hex && /^[\da-f]{6}$/i.test(hex) ? `#${hex}` : fallback
 }
 
 /**

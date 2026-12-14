@@ -304,10 +304,10 @@ interface FigureOptions {
   alignment?: 'center' | 'left' | 'right' // default: center
   alt?: string
   caption?: string // literal text; no automatic numbering
-  height?: UnitValue
+  height?: AbsoluteLength
   imageType?: 'bmp' | 'gif' | 'jpeg' | 'jpg' | 'png'
   source?: string // literal credit; no prefix added
-  width?: UnitValue
+  width?: AbsoluteLength
 }
 ```
 

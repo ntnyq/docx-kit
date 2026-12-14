@@ -138,6 +138,8 @@ doc.table({
 })
 ```
 
+In AI and MCP table rows, keys of the form `_<columnKey>_style` are reserved for cell style objects. For example, `_price_style: { bold: true }` makes the price bold in that row. Omit the key to inherit the column style.
+
 ### Header Cell Styling
 
 ```ts

@@ -127,7 +127,7 @@ const preview = createDocxPreview(container, {
 
 ### Continuous Mode
 
-Single scrolling document, no page breaks.
+Continuous mode ignores explicit page breaks within a section. The DOM renderer can still start a new page at a section boundary or a paragraph with `pageBreakBefore`. By default, two sections render on separate preview pages and retain their own headers and footers.
 
 ```ts
 const preview = createDocxPreview(container, {
@@ -193,15 +193,17 @@ All options from `docx-preview` can be passed through:
 | `pageMode` | `'paged' \| 'continuous'` | `'paged'` | Page display mode |
 | `className` | `string` | `'docx-kit-preview'` | CSS class on container |
 | `inWrapper` | `boolean` | `true` | Add wrapper `<div>` around pages |
-| `breakPages` | `boolean` | `true` | Page breaks (overrides `pageMode`) |
-| `renderHeaders` | `boolean` | `false` | Render page headers |
-| `renderFooters` | `boolean` | `false` | Render page footers |
-| `renderFootnotes` | `boolean` | `false` | Render footnotes |
-| `renderEndnotes` | `boolean` | `false` | Render endnotes |
+| `breakPages` | `boolean` | `true` | Honor explicit page breaks when `pageMode` is omitted |
+| `renderHeaders` | `boolean` | `true` | Render page headers |
+| `renderFooters` | `boolean` | `true` | Render page footers |
+| `renderFootnotes` | `boolean` | `true` | Render footnotes |
+| `renderEndnotes` | `boolean` | `true` | Render endnotes |
 | `ignoreFonts` | `boolean` | `false` | Don't load web fonts |
 | `useBase64URL` | `boolean` | `false` | Use base64 images (vs ObjectURL) |
 | `renderAltChunks` | `boolean` | `false` | Render embedded HTML in inert sandboxed iframes |
 | `microsoftViewerUrl` | `string` | Office Online URL | Custom OOS server |
+
+The DOM renderer uses the section start number and its decimal, Roman numeral, or letter format for `PAGE`. The `NUMPAGES` field counts rendered pages. An explicit `pageMode` takes precedence over `breakPages`.
 
 ---
 

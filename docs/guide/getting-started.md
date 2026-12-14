@@ -6,7 +6,7 @@
 pnpm add docx-kit docx
 ```
 
-Install `docx` 9.15.0 or later in the 9.x series as a shared peer dependency. The builder, built-in plugins, and custom plugins must use the same `docx` instance.
+Install `docx` 9.15.0 or later in the 9.x series as a shared peer dependency. Plugins can return compatible native blocks from either CommonJS or ESM. Use `context.compileNode()` to create blocks with the host compiler.
 
 ### Optional Peer Dependencies
 

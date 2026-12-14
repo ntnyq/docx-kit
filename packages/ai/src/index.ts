@@ -9,13 +9,18 @@
 
 export { BUILTIN_PLUGIN_GUIDES } from './plugins'
 export { buildFreeformPrompt, buildPrompt } from './promptBuilder'
-export { STYLE_RULE_SCHEMA, UNIT_VALUE_SCHEMA } from './styleSchema'
+export { DOCUMENT_LAYOUT_SCHEMA, NODE_LAYOUT_SCHEMAS } from './layoutSchema'
 export { generateSchemaGuide, generateToolDefinitions } from './schemaGuide'
 export { toTemplateJsonSchema, validateTemplateData } from './templateSchema'
 export {
   referenceStyleSchemas,
   STYLE_SCHEMA_DEFINITIONS,
 } from './schemaDefinitions'
+export {
+  ABSOLUTE_LENGTH_SCHEMA,
+  STYLE_RULE_SCHEMA,
+  UNIT_VALUE_SCHEMA,
+} from './styleSchema'
 export {
   BUILTIN_PLUGIN_OPTION_SCHEMAS,
   BUILTIN_PLUGIN_SCHEMA_CONDITIONS,

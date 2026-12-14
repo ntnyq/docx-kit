@@ -146,6 +146,18 @@ const schema: AiTemplateSchema = {
   },
 }
 
+function formatExperienceDates(startDate?: string, endDate?: string) {
+  const start = startDate?.trim()
+  const end = endDate?.trim()
+  if (start && end) {
+    return ` (${start} – ${end})`
+  }
+  if (start) {
+    return ` (Start: ${start})`
+  }
+  return end ? ` (End: ${end})` : ''
+}
+
 /**
  * Generate a resume/CV DocxSchema from template parameters.
  *
@@ -199,10 +211,7 @@ function generate(params: ResumeParams): DocxSchema {
     for (const exp of params.experience) {
       const title = exp.role ?? 'Position'
       const company = exp.company ? ` — ${exp.company}` : ''
-      const dates =
-        exp.startDate && exp.endDate
-          ? ` (${exp.startDate} – ${exp.endDate})`
-          : ''
+      const dates = formatExperienceDates(exp.startDate, exp.endDate)
       content.push({
         level: 3,
         text: `${title}${company}${dates}`,

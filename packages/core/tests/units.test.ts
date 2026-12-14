@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import {
   parseShorthandTwip,
+  toPtEighth,
   toPtHalf,
   toPx,
   toTwip,
 } from '../src/compiler/units'
+
+it.each([toPtHalf, toPtEighth, toTwip, toPx, parseShorthandTwip])(
+  '%s rejects a percentage without a reference length',
+  convert => {
+    expect(() => convert('100%')).toThrow('Invalid length value')
+  },
+)
 
 describe('toPtHalf', () => {
   it('returns undefined for null/undefined', () => {

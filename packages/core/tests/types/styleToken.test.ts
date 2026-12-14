@@ -18,12 +18,31 @@
 import { describe, expect, it } from 'vitest'
 import type {
   DocxStyleRule,
+  DocxTheme,
   StyleToken,
   ThemeToken,
   UnitValue,
 } from '@docxkit/types'
 
 describe('theme token types', () => {
+  it('allows percentages for cell widths and requires absolute typography and spacing', () => {
+    const style: DocxStyleRule = {
+      // @ts-expect-error Font sizes have no percentage reference.
+      fontSize: '100%',
+      // @ts-expect-error Shorthand sides must also be absolute.
+      margin: '1pt 25%',
+      // @ts-expect-error Margins are absolute lengths.
+      marginLeft: '25%',
+      width: '50%',
+    }
+    const theme: DocxTheme = {
+      // @ts-expect-error The sm token is used for heading spacing.
+      spacing: { sm: '100%' },
+    }
+    expect(style.width).toBe('50%')
+    expect(theme.spacing?.sm).toBe('100%')
+  })
+
   it('UnitValue accepts theme tokens', () => {
     const values: UnitValue[] = [
       '$spacing.lg',

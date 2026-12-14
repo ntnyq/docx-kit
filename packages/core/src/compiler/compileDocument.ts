@@ -17,9 +17,8 @@ import {
   Document,
   Footer as DocxFooter,
   Header as DocxHeader,
-  Paragraph,
-  Table,
 } from 'docx'
+import { isParagraph, isTable } from '../../../../packages-internal/docxBlocks'
 import { resolveThemeTokens } from '../style/theme'
 import { compileNode } from './compileNode'
 import { compileBorderRule } from './compileStyle'
@@ -42,7 +41,7 @@ import type {
   SectionLineNumberConfig,
   StyleSheet,
 } from '@docxkit/types'
-import type { FileChild, ISectionOptions } from 'docx'
+import type { FileChild, ISectionOptions, Paragraph, Table } from 'docx'
 
 /**
  * Options for compiling a full document.
@@ -310,7 +309,7 @@ async function compileHeaderFooterChildren<TStyles extends StyleSheet>(
       // Tables are block children; nesting them inside paragraphs is invalid.
       const items = Array.isArray(compiled) ? compiled : [compiled]
       for (const child of items) {
-        if (child instanceof Paragraph || child instanceof Table) {
+        if (isParagraph(child) || isTable(child)) {
           result.push(child)
         } else {
           throw createDocxKitError('HEADER_FOOTER_INVALID_CONTENT', {})
@@ -543,12 +542,8 @@ function compilePageSize(
       height = preset.height
     }
   } else if (typeof size === 'object' && size !== null) {
-    const s = size as {
-      height: import('@docxkit/types').UnitValue
-      width: import('@docxkit/types').UnitValue
-    }
-    width = toTwip(s.width as number | string)
-    height = toTwip(s.height as number | string)
+    width = toTwip(size.width)
+    height = toTwip(size.height)
   }
 
   if (width == null || height == null) {

@@ -1,63 +1,16 @@
-import { STYLE_RULE_SCHEMA, UNIT_VALUE_SCHEMA } from './styles'
+import {
+  DOCUMENT_LAYOUT_SCHEMA,
+  referenceStyleSchemas,
+  STYLE_SCHEMA_DEFINITIONS,
+} from '@docxkit/ai'
 
 const nonEmptyString = { minLength: 1, type: 'string' }
-
-/**
- * Serializable page options shared by the resource and runtime validator.
- */
-export const PAGE_SCHEMA = {
-  type: 'object',
-  properties: {
-    footerDistance: UNIT_VALUE_SCHEMA,
-    gutter: UNIT_VALUE_SCHEMA,
-    headerDistance: UNIT_VALUE_SCHEMA,
-    margin: STYLE_RULE_SCHEMA.properties.margin,
-    orientation: { enum: ['landscape', 'portrait'], type: 'string' },
-    borders: {
-      type: 'object',
-      properties: {
-        bottom: STYLE_RULE_SCHEMA.properties.border,
-        display: { enum: ['allPages', 'firstPage', 'notFirstPage'] },
-        left: STYLE_RULE_SCHEMA.properties.border,
-        offsetFrom: { enum: ['page', 'text'] },
-        right: STYLE_RULE_SCHEMA.properties.border,
-        top: STYLE_RULE_SCHEMA.properties.border,
-        zOrder: { enum: ['back', 'front'] },
-      },
-    },
-    pageNumber: {
-      type: 'object',
-      properties: {
-        start: { minimum: 0, type: 'integer' },
-        format: {
-          enum: [
-            'decimal',
-            'lowerLetter',
-            'lowerRoman',
-            'upperLetter',
-            'upperRoman',
-          ],
-        },
-      },
-    },
-    size: {
-      anyOf: [
-        { enum: ['A3', 'A4', 'Legal', 'Letter'] },
-        {
-          properties: { height: UNIT_VALUE_SCHEMA, width: UNIT_VALUE_SCHEMA },
-          required: ['height', 'width'],
-          type: 'object',
-        },
-      ],
-    },
-  },
-}
 
 /**
  * External sources remain declarative; inline plugin instances are for
  * in-process callers and are not made executable by JSON validation.
  */
-export const PLUGIN_SOURCES_SCHEMA = {
+const PLUGIN_SOURCES_SCHEMA = {
   type: 'array',
   items: {
     oneOf: [
@@ -89,6 +42,10 @@ export const PLUGIN_SOURCES_SCHEMA = {
  * bounded by the node validator before traversing in-process cyclic objects.
  */
 export const DOCUMENT_OPTIONS_SCHEMA = {
-  properties: { page: PAGE_SCHEMA, plugins: PLUGIN_SOURCES_SCHEMA },
+  definitions: STYLE_SCHEMA_DEFINITIONS,
   type: 'object',
+  properties: {
+    ...referenceStyleSchemas(DOCUMENT_LAYOUT_SCHEMA.properties),
+    plugins: PLUGIN_SOURCES_SCHEMA,
+  },
 }

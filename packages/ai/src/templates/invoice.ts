@@ -7,6 +7,7 @@
  * @module ai/templates/invoice
  */
 
+import { calculateInvoice } from '../../../../packages-internal/invoice'
 import { validateTemplateData } from '../templateSchema'
 import type {
   BlockNode,
@@ -168,11 +169,6 @@ const schema: AiTemplateSchema = {
   },
 }
 
-function formatCents(cents: number): string {
-  const amount = BigInt(cents)
-  return `${amount / 100n}.${String(amount % 100n).padStart(2, '0')}`
-}
-
 /**
  * Generate an invoice DocxSchema from template parameters.
  *
@@ -208,25 +204,11 @@ function generate(params: InvoiceParams): DocxSchema {
   ]
 
   // Items table
-  const lineCents = params.items.map(item =>
-    toCents(item.unitPrice, item.quantity),
-  )
-  const subtotalCents = lineCents.reduce((sum, cents) => sum + cents, 0)
-  const taxRate = params.taxRate ?? 0
-  const taxCents = toCents(subtotalCents, taxRate, 0)
-  const totalCents = subtotalCents + taxCents
-  if (
-    !Number.isSafeInteger(subtotalCents)
-    || !Number.isSafeInteger(totalCents)
-  ) {
-    throw new RangeError('Invoice amount exceeds safe integer cents')
-  }
-
+  const invoice = calculateInvoice(params.items, params.taxRate, '$')
   const tableData: InvoiceTableRow[] = params.items.map((item, index) => ({
-    amount: `$${formatCents(lineCents[index])}`,
+    ...invoice.lines[index],
     description: item.description,
     quantity: String(item.quantity),
-    unitPrice: `$${formatCents(toCents(item.unitPrice))}`,
   }))
 
   const metadataTableNode: TableNode<Record<string, unknown>> = {
@@ -254,18 +236,18 @@ function generate(params: InvoiceParams): DocxSchema {
   }
 
   const subtotalNode: ParagraphNode = {
-    text: `Subtotal: $${formatCents(subtotalCents)}`,
+    text: `Subtotal: ${invoice.subtotal}`,
     type: 'paragraph',
   }
   const taxNode: ParagraphNode | undefined =
-    taxRate > 0
+    (params.taxRate ?? 0) > 0
       ? {
-          text: `Tax (${(taxRate * 100).toFixed(0)}%): $${formatCents(taxCents)}`,
+          text: `${invoice.taxLabel}: ${invoice.tax}`,
           type: 'paragraph',
         }
       : undefined
   const totalNode: ParagraphNode = {
-    text: `Total: $${formatCents(totalCents)}`,
+    text: `Total: ${invoice.total}`,
     type: 'paragraph',
   }
 
@@ -283,36 +265,6 @@ function generate(params: InvoiceParams): DocxSchema {
   return {
     content,
   }
-}
-
-/**
- * Multiply decimal inputs exactly, then round half away from zero.
- * Tax starts from integer cents, so it uses zero decimal places.
- */
-function toCents(value: number, multiplier = 1, decimalPlaces = 2): number {
-  const parts = [value, multiplier].map(input => {
-    if (!Number.isFinite(input)) {
-      throw new RangeError('Invoice amount must be finite')
-    }
-    const [mantissa, exponent = '0'] = Math.abs(input).toString().split('e')
-    const fractionDigits = mantissa.split('.')[1]?.length ?? 0
-    return {
-      coefficient: BigInt(mantissa.replace('.', '')),
-      exponent: Number(exponent) - fractionDigits,
-    }
-  })
-  const coefficient = parts[0].coefficient * parts[1].coefficient
-  const exponent = parts[0].exponent + parts[1].exponent + decimalPlaces
-  const divisor = 10n ** BigInt(Math.max(0, -exponent))
-  const rounded =
-    exponent >= 0
-      ? coefficient * 10n ** BigInt(exponent)
-      : (coefficient + divisor / 2n) / divisor
-  const cents = Math.sign(value) * Math.sign(multiplier) * Number(rounded)
-  if (!Number.isSafeInteger(cents)) {
-    throw new RangeError('Invoice amount exceeds safe integer cents')
-  }
-  return cents
 }
 
 export const invoiceTemplate: AiTemplate<InvoiceParams> = {

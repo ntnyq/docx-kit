@@ -106,11 +106,11 @@ interface DocxSchema<TStyles> {
 {
   type: 'image',
   data: string | Uint8Array | ArrayBuffer | Blob,
-  width?: UnitValue,
-  height?: UnitValue,
+  width?: AbsoluteLength,
+  height?: AbsoluteLength,
   alt?: string,
   imageType?: 'png' | 'jpeg' | 'jpg' | 'gif' | 'bmp',
-  floating?: boolean | { wrap?: string, x?: UnitValue, y?: UnitValue },
+  floating?: boolean | { wrap?: string, x?: AbsoluteLength, y?: AbsoluteLength },
   className?: string,
   style?: DocxStyleRule,
 }

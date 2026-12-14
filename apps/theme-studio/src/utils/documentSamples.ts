@@ -6,6 +6,7 @@ import {
   dataTablePlugin,
   modernPreset,
   propertyTablePlugin,
+  toPtHalf,
 } from 'docx-kit'
 import type { DocxKitConfig, DocxTheme } from 'docx-kit'
 
@@ -163,11 +164,11 @@ export function createThemeSampleConfig(
       theme.fontSize?.base
       ?? layout.preset.config.defaults?.paragraph?.fontSize,
   }
-  const paragraphIndent =
-    layout.preset.config.defaults?.paragraph?.textIndent
-    && typeof typography.fontSize === 'number'
-      ? typography.fontSize * 2
-      : layout.preset.config.defaults?.paragraph?.textIndent
+  const defaultIndent = layout.preset.config.defaults?.paragraph?.textIndent
+  // Two characters in points equal the rendered font size in half-points.
+  const paragraphIndent = defaultIndent
+    ? (toPtHalf(typography.fontSize) ?? defaultIndent)
+    : defaultIndent
   const layoutStyles = Object.fromEntries(
     Object.entries(layout.preset.config.styles ?? {}).map(([key, style]) => [
       key,
@@ -197,8 +198,12 @@ export function createThemeSampleConfig(
     theme,
     defaults: {
       ...layout.preset.config.defaults,
-      paragraph: { ...layout.preset.config.defaults?.paragraph, ...typography },
       text: { ...layout.preset.config.defaults?.text, ...typography },
+      paragraph: {
+        ...layout.preset.config.defaults?.paragraph,
+        ...typography,
+        textIndent: paragraphIndent,
+      },
     },
     styles: {
       ...layoutStyles,

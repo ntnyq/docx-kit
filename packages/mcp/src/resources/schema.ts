@@ -11,7 +11,7 @@ import {
   buildBlockNodeJsonSchemas,
   buildNestedNodeJsonSchemas,
 } from '../schema/blockNodes'
-import { PAGE_SCHEMA, PLUGIN_SOURCES_SCHEMA } from '../schema/document'
+import { DOCUMENT_OPTIONS_SCHEMA } from '../schema/document'
 import { STYLE_SCHEMA_DEFINITIONS } from '../schema/styles'
 
 /**
@@ -41,14 +41,14 @@ export const docxSchemaResource = {
       },
     },
     properties: {
-      page: { ...PAGE_SCHEMA, description: 'Page configuration' },
+      ...DOCUMENT_OPTIONS_SCHEMA.properties,
       content: {
         description: 'Ordered array of block nodes',
         items: { $ref: '#/definitions/blockNode' },
         type: 'array',
       },
       plugins: {
-        ...PLUGIN_SOURCES_SCHEMA,
+        ...DOCUMENT_OPTIONS_SCHEMA.properties.plugins,
         description: 'Plugin sources to load before rendering',
       },
       styles: {

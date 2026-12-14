@@ -18,8 +18,8 @@ import { figurePlugin, type FigureOptions } from 'docx-kit'
 | `caption` | `string` | — | 圖片下方的原樣題注 |
 | `source` | `string` | — | 題注下方的原樣來源，不添加前綴 |
 | `alt` | `string` | — | 無障礙圖片描述 |
-| `width` | `UnitValue` | 原始寬度 | 純數字按像素處理，支援 CSS 長度單位 |
-| `height` | `UnitValue` | 原始高度 | 僅提供一個維度時保持寬高比 |
+| `width` | `AbsoluteLength` | 原始寬度 | 純數字按像素處理，支援 CSS 長度單位 |
+| `height` | `AbsoluteLength` | 原始高度 | 僅提供一個維度時保持寬高比 |
 | `imageType` | `'bmp' \| 'gif' \| 'jpeg' \| 'jpg' \| 'png'` | 自動檢測 | 顯式圖片格式提示 |
 | `alignment` | `'center' \| 'left' \| 'right'` | `'center'` | 圖片、題注與來源的對齊方式 |
 

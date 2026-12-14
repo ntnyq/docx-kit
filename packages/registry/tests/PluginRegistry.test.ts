@@ -34,7 +34,38 @@ const MOCK_ENTRY: RegistryPluginEntry = {
 
 describe('PluginRegistry', () => {
   afterEach(() => {
+    vi.useRealTimers()
     vi.clearAllMocks()
+  })
+
+  it.each([0, -1])('stores no results with TTL %i', async cacheTTL => {
+    mockSearchPlugins.mockResolvedValue([MOCK_ENTRY])
+    mockGetPlugin.mockResolvedValue(MOCK_ENTRY)
+    const registry = new PluginRegistry({ cacheTTL })
+    await registry.get(MOCK_ENTRY.name)
+    await registry.search('chart')
+    expect(registry).toHaveProperty('cache.size', 0)
+  })
+
+  it('evicts expired unrelated keys and bounds live entries', async () => {
+    vi.useFakeTimers()
+    mockSearchPlugins.mockResolvedValue([])
+    mockGetPlugin.mockResolvedValue(MOCK_ENTRY)
+    const registry = new PluginRegistry({ cacheTTL: 100 })
+    await registry.get(MOCK_ENTRY.name)
+    await registry.search('chart')
+    vi.advanceTimersByTime(100)
+    await registry.search('table')
+    expect(registry).toHaveProperty('cache.size', 1)
+
+    await Promise.all(
+      Array.from({ length: 300 }, (_, index) => registry.search(String(index))),
+    )
+    expect(registry).toHaveProperty('cache.size', 256)
+    mockSearchPlugins.mockClear()
+    await registry.search('table')
+    await registry.search('299')
+    expect(mockSearchPlugins).toHaveBeenCalledExactlyOnceWith('table')
   })
 
   describe('search()', () => {

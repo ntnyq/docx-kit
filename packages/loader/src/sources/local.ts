@@ -22,8 +22,8 @@ import type { ExternalPluginLoadOptions } from './options'
  * Load a plugin from a local file path.
  *
  * In Node.js, dynamically imports from the filesystem.
- * In the browser, uses `fetch()` for `file://` URLs or
- * dynamic import for same-origin paths.
+ * The browser and cross-platform entries validate the source origin
+ * before passing an absolute module URL to this importer.
  *
  * @param path - — The file path to load
  * @param options - — Optional loading options

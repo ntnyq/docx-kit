@@ -22,6 +22,44 @@ async function renderPackage(nodes: BlockNode[], config: DocxKitConfig = {}) {
 }
 
 describe('reviewed document contracts', () => {
+  it('resolves CSS color names, theme colors and native automatic color', async () => {
+    const read = await renderPackage(
+      [
+        {
+          text: 'Named colors',
+          type: 'paragraph',
+          style: {
+            backgroundColor: 'AliceBlue',
+            borderBottom: { color: 'black', width: 1 },
+            color: '$colors.title',
+          },
+        },
+        { style: { color: 'auto' }, text: 'Auto', type: 'paragraph' },
+      ],
+      { theme: { colors: { title: 'red' } } },
+    )
+    const xml = await read()
+    expect(xml).toContain('<w:color w:val="FF0000"/>')
+    expect(xml).toContain('<w:color w:val="auto"/>')
+    expect(xml).toContain('w:fill="F0F8FF"')
+    expect(xml).toContain('w:color="000000"')
+  })
+
+  it('rejects a percentage width token used as a paragraph margin', async () => {
+    await expect(
+      renderPackage(
+        [
+          {
+            style: { marginBottom: '$spacing.column' },
+            text: 'Body',
+            type: 'paragraph',
+          },
+        ],
+        { theme: { spacing: { column: '25%' } } },
+      ),
+    ).rejects.toThrow('Invalid length value')
+  })
+
   it('exports shorthand text, shading, and border colors as six-digit hex', async () => {
     const read = await renderPackage([
       {

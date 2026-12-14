@@ -17,9 +17,11 @@ export type {
 
 // ---------- Utility types ----------
 export type {
+  AbsoluteLength,
   Dict,
   HexColor,
   LiteralUnion,
+  MarginValue,
   MaybePromise,
   StyleToken,
   StyleTokenCategory,

@@ -176,7 +176,7 @@ See the [Plugins guide](/guide/plugins) for more details.
 
 | Method | Returns | Platform | Use Case |
 |---|---|---|---|
-| `.save(filename)` | `Promise<void>` | Node.js | Stream a .docx package to disk |
+| `.save(filename)` | `Promise<void>` | Node.js | Save a .docx package atomically |
 | `.toStream()` | `Promise<Readable>` | Node.js | Stream a .docx package to another destination |
 | `.toBlob()` | `Promise<Blob>` | Browser | Download via `URL.createObjectURL()` |
 | `.toBuffer()` | `Promise<Uint8Array>` | Both | Raw bytes for any use case |

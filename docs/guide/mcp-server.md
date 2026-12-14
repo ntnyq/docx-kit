@@ -35,13 +35,14 @@ Create a new .docx document from a docx-kit JSON schema.
 
 **Returns:** The created file's absolute `filePath` and byte `size`.
 
-The 21 Node-compatible built-in plugins are registered automatically. ECharts
+Node-compatible built-in plugins are registered automatically. ECharts
 requires a browser and is not included in `list_plugins`. External plugin sources
 still require an explicitly configured `pluginLoader`.
 
 Files are restricted to `outputDirectory` (the working directory by default).
 Keep this directory and its ancestors under the server owner's control; do not
 allow untrusted local processes to replace directories while requests run.
+The server needs write access to the destination directory and any existing file. It writes a temporary file in that directory, then atomically replaces the destination. Symbolic link targets are rejected.
 
 ### `validate_schema`
 
@@ -74,7 +75,7 @@ Get usage help and examples for a specific plugin.
 **Parameters:**
 - `pluginName` (string): The plugin name
 
-**Returns:** Plugin help info with description, usage example, and option schema.
+**Returns:** Built-in plugin help includes a description, usage example, `available` flag, and `optionsSchema` when defined. Unknown names receive a generic example.
 
 ### `list_templates`
 
@@ -134,7 +135,7 @@ const info = buildPluginInfoList(plugins, 'code')  // Filtered by name
 console.log(info)  // [{ name: 'qrcode', description: '...' }]
 
 // Build plugin help
-const help = buildPluginHelp({ name: 'qrcode', render: () => 'qr' })
+const help = buildPluginHelp('qrcode')
 console.log(help.usageExample)  // '{ type: "plugin", name: "qrcode", ... }'
 
 // List templates

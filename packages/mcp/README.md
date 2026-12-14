@@ -5,14 +5,15 @@ MCP (Model Context Protocol) server for docx-kit. Exposes tools for AI assistant
 ## Installation
 
 ```bash
-npm install @docxkit/mcp
+npm install @docxkit/mcp @modelcontextprotocol/sdk zod
 ```
 
 ## Usage
 
 ```ts
 import { createDocxKitServer } from '@docxkit/mcp'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 
-const server = createDocxKitServer()
-// Connect to your MCP client
+const server = await createDocxKitServer()
+await server.connect(new StdioServerTransport())
 ```

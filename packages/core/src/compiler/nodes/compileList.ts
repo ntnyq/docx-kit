@@ -134,14 +134,18 @@ export async function compileNumberedList<TStyles extends StyleSheet>(
 ): Promise<Paragraph[]> {
   const format =
     FORMAT_MAP[node.numberingFormat ?? 'decimal'] ?? LevelFormat.DECIMAL
+  const rootLevel = normalizeListLevel(node.level)
   const ref = session.register('numbered', {
     levels: Array.from({ length: MAX_LIST_LEVEL + 1 }, (_, level) => ({
       alignment: AlignmentType.LEFT,
       format,
       level,
-      start: level === normalizeListLevel(node.level) ? (node.start ?? 1) : 1,
+      start: level === rootLevel ? (node.start ?? 1) : 1,
       style: createLevelStyle(level),
-      text: `${Array.from({ length: level + 1 }, (__, index) => `%${index + 1}`).join('.')}.`,
+      // An independently started list has no counters above its root.
+      text: `${Array.from({ length: level + 1 }, (__, index) => `%${index + 1}`)
+        .slice(Math.min(rootLevel, level))
+        .join('.')}.`,
     })),
   })
 

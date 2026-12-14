@@ -15,7 +15,7 @@ const style = {
   color: '#333333',      // text color (hex or named)
   backgroundColor: '#fff3cd', // shading
   textAlign: 'center',   // 'left' | 'center' | 'right' | 'justify'
-  lineHeight: 1.5,       // multiplier or UnitValue
+  lineHeight: 1.5,       // multiplier or AbsoluteLength
   letterSpacing: 1,      // character spacing in pt
   underline: true,       // boolean | 'single' | 'double'
   strike: false,         // strikethrough
@@ -27,7 +27,7 @@ const style = {
 
 | Property | Type | Description |
 |---|---|---|
-| `fontSize` | `UnitValue` | Font size (bare number = pt) |
+| `fontSize` | `AbsoluteLength` | Font size (bare number = pt) |
 | `fontWeight` | `FontWeight` | Font weight: `'bold'`, `'normal'`, or `100`–`900` |
 | `fontStyle` | `'italic' \| 'normal'` | Italic toggle |
 | `fontFamily` | `LiteralUnion<'Arial' \| 'Calibri' \| 'Times New Roman'>` | Font family; DOCX output uses the first family in a CSS fallback stack |
@@ -36,18 +36,18 @@ const style = {
 | `highlight` | `HighlightColor` | Text highlighting (`'yellow'`, `'green'`, `'red'`, etc.) |
 | `textAlign` | `'left' \| 'center' \| 'right' \| 'justify'` | Horizontal alignment |
 | `verticalAlign` | `'top' \| 'middle' \| 'bottom'` | Vertical alignment (table cells) |
-| `lineHeight` | `number \| UnitValue` | Line height |
-| `letterSpacing` | `UnitValue` | Character spacing |
-| `textIndent` | `UnitValue` | First-line indent |
+| `lineHeight` | `AbsoluteLength` | Line height |
+| `letterSpacing` | `AbsoluteLength` | Character spacing |
+| `textIndent` | `AbsoluteLength` | First-line indent |
 | `underline` | `boolean \| 'single' \| 'double' \| 'dash' \| 'dotDash'` | Underline |
 | `strike` | `boolean` | Strikethrough |
 | `allCaps` | `boolean` | Force uppercase |
-| `margin` | `UnitValue \| shorthand string` | CSS-like margin shorthand |
-| `marginTop/Bottom/Left/Right` | `UnitValue` | Individual margins |
+| `margin` | `MarginValue` | CSS-like margin shorthand |
+| `marginTop/Bottom/Left/Right` | `AbsoluteLength` | Individual margins |
 | `border` | `BorderRule` | All-sides border shorthand |
 | `borderTop/Bottom/Left/Right` | `BorderRule` | Individual borders |
 | `width` | `UnitValue` | Element width |
-| `height` | `UnitValue` | Element height |
+| `height` | `AbsoluteLength` | Element height |
 | `docx` | `Record<string, unknown>` | Raw passthrough to `docx` constructor |
 
 ## Unit Values
@@ -60,10 +60,12 @@ const style = {
   marginLeft: '20px',      // explicit px
   marginTop: '1cm',        // explicit cm
   marginBottom: '10mm',    // explicit mm
-  textIndent: '2em',       // ⚠️ not supported, use pt instead
+  textIndent: '24pt',
   width: '50%',            // percentage (tables)
 }
 ```
+
+Font sizes, margins, and indents require absolute lengths. Percentages are supported for table, column, and cell widths. `toPtHalf('16px')` from `docx-kit` returns 24 half-points. Text, shading, and border colors accept CSS names such as `red` and `AliceBlue`, hex colors, and theme tokens.
 
 ### Unit Conventions
 

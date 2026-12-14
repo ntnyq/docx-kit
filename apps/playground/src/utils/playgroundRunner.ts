@@ -1,4 +1,4 @@
-import type { DocxKitConfig } from 'docx-kit'
+import type { DocxKitConfig, DocxSchema, RenderDocxOptions } from 'docx-kit'
 
 export interface PlaygroundRuntimeOverrides {
   transformConfig?: (config: DocxKitConfig) => DocxKitConfig
@@ -27,16 +27,34 @@ export async function executePlaygroundCode(
 ): Promise<unknown> {
   const { docx, docxKit, prepareCode } = await loadPlaygroundRuntime()
   const source = prepareCode(raw)
-  const docxKitRuntime = {
-    ...docxKit,
-    ...(overrides.transformConfig
-      ? {
-          createDocx(config: DocxKitConfig = {}) {
-            return docxKit.createDocx(overrides.transformConfig!(config))
+  const { transformConfig } = overrides
+  const docxKitRuntime = transformConfig
+    ? {
+        ...docxKit,
+        // Preserve instanceof for builders returned by either factory.
+        DocxBuilder: new Proxy(docxKit.DocxBuilder, {
+          construct(target, [config = {}], newTarget) {
+            return Reflect.construct(
+              target,
+              [transformConfig(config)],
+              newTarget,
+            )
           },
-        }
-      : {}),
-  }
+        }),
+        createDocx(config: DocxKitConfig = {}) {
+          return docxKit.createDocx(transformConfig(config))
+        },
+        renderDocx(
+          { content, plugins, ...config }: DocxSchema,
+          options?: RenderDocxOptions,
+        ) {
+          return docxKit.renderDocx(
+            { ...transformConfig(config), content, plugins },
+            options,
+          )
+        },
+      }
+    : docxKit
 
   // eslint-disable-next-line no-new-func -- sandboxed evaluation is the point of a code playground
   const execute = new Function('docxKit', 'docx', source)

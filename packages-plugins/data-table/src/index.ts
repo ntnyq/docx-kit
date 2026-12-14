@@ -326,19 +326,20 @@ function formatValue(value: unknown, fmt?: ColFormat): string {
   if (value == null) {
     return ''
   }
-  if (fmt === 'currency') {
-    const n = typeof value === 'number' ? value : Number(value)
-    return Number.isFinite(n)
-      ? `\u{A5}${n.toLocaleString('zh-CN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`
-      : String(value)
-  }
-  if (fmt === 'number') {
-    const n = typeof value === 'number' ? value : Number(value)
-    return Number.isFinite(n) ? n.toLocaleString('zh-CN') : String(value)
-  }
-  if (fmt === 'percent') {
-    const n = typeof value === 'number' ? value : Number(value)
-    return Number.isFinite(n) ? `${(n * 100).toFixed(1)}%` : String(value)
+  if (fmt && ['currency', 'number', 'percent'].includes(fmt)) {
+    if (isBlank(value)) {
+      return ''
+    }
+    const n = numericValue(value)
+    if (n === undefined) {
+      return String(value)
+    }
+    if (fmt === 'currency') {
+      return `\u{A5}${n.toLocaleString('zh-CN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`
+    }
+    return fmt === 'percent'
+      ? `${(n * 100).toFixed(1)}%`
+      : n.toLocaleString('zh-CN')
   }
   if (fmt === 'date') {
     // A calendar date is not an instant. Preserve date-only input literally,
@@ -378,6 +379,10 @@ function inferAlignment(
   return isColumnNumeric(col, data) ? 'right' : 'left'
 }
 
+function isBlank(value: unknown) {
+  return typeof value === 'string' && value.trim() === ''
+}
+
 /**
  * Check whether all non-null values in a column are numeric.
  *
@@ -392,16 +397,20 @@ function isColumnNumeric(
   let hasNumeric = false
   for (const row of data) {
     const v = getOwnValue(row, col)
-    if (v == null || v === '') {
+    if (v == null || isBlank(v)) {
       continue
     }
-    if (typeof v === 'number') {
-      hasNumeric = true
-    } else if (typeof v === 'string' && Number.isFinite(Number(v))) {
-      hasNumeric = true
-    } else {
+    if (numericValue(v) === undefined) {
       return false
     }
+    hasNumeric = true
   }
   return hasNumeric
+}
+
+function numericValue(value: unknown) {
+  const number = typeof value === 'string' ? Number(value) : value
+  return typeof number === 'number' && Number.isFinite(number)
+    ? number
+    : undefined
 }

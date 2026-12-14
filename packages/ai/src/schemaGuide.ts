@@ -5,6 +5,7 @@
  * @module ai/schemaGuide
  */
 
+import { DOCUMENT_LAYOUT_SCHEMA, NODE_LAYOUT_SCHEMAS } from './layoutSchema'
 import { BUILTIN_PLUGIN_GUIDES } from './plugins'
 import {
   BUILTIN_PLUGIN_OPTION_SCHEMAS,
@@ -152,6 +153,14 @@ export function generateToolDefinitions(
     parameters: Record<string, unknown>
   }
 }> {
+  const nestedNodes = {
+    items: { anyOf: [{ type: 'string' }, { $ref: '#/definitions/blockNode' }] },
+    type: 'array',
+  }
+  const cellStyles = {
+    cellStyle: { $ref: '#/definitions/styleRule' },
+    headerCellStyle: { $ref: '#/definitions/styleRule' },
+  }
   const tools: Array<{
     type: 'function'
     function: {
@@ -174,42 +183,63 @@ export function generateToolDefinitions(
             ...STYLE_SCHEMA_DEFINITIONS,
             blockNode: referenceStyleSchemas({
               additionalProperties: true,
-              properties: { type: { type: 'string' } },
               type: 'object',
               allOf: [
                 ...BUILTIN_PLUGIN_SCHEMA_CONDITIONS,
                 SECTION_BREAK_SCHEMA_CONDITION,
+                {
+                  if: {
+                    properties: { type: { const: 'table' } },
+                    required: ['type'],
+                  },
+                  then: {
+                    properties: {
+                      data: {
+                        items: { $ref: '#/definitions/tableRowNode' },
+                        type: 'array',
+                      },
+                    },
+                  },
+                },
+                ...Object.entries(NODE_LAYOUT_SCHEMAS).map(
+                  ([type, layout]) => ({
+                    then: layout,
+                    if: {
+                      properties: { type: { const: type } },
+                      required: ['type'],
+                    },
+                  }),
+                ),
               ],
+              properties: {
+                ...cellStyles,
+                children: nestedNodes,
+                comment: nestedNodes,
+                content: nestedNodes,
+                items: nestedNodes,
+                style: { $ref: '#/definitions/styleRule' },
+                type: { type: 'string' },
+                columns: {
+                  items: { properties: cellStyles, type: 'object' },
+                  type: 'array',
+                },
+              },
             }),
           },
           description:
             'A docx-kit DocxSchema object defining the document content, styles, and configuration.',
           properties: {
+            ...referenceStyleSchemas(DOCUMENT_LAYOUT_SCHEMA.properties),
             content: {
               items: { $ref: '#/definitions/blockNode' },
               type: 'array',
               description:
                 'Ordered array of block nodes (headings, paragraphs, tables, etc.)',
             },
-            page: {
-              description: 'Page configuration (size, margins, orientation)',
-              type: 'object',
-              properties: {
-                margin: { type: 'string' },
-                size: { enum: ['A3', 'A4', 'Legal', 'Letter'], type: 'string' },
-                orientation: {
-                  enum: ['landscape', 'portrait'],
-                  type: 'string',
-                },
-              },
-            },
             styles: {
+              additionalProperties: { $ref: '#/definitions/styleRule' },
               description: 'Named stylesheet entries (className → style rule)',
               type: 'object',
-              additionalProperties: {
-                additionalProperties: true,
-                type: 'object',
-              },
             },
           },
         },

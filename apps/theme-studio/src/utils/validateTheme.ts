@@ -19,7 +19,8 @@ export function getTokenError(
   if (category === 'fonts') {
     return text ? undefined : 'fontRequired'
   }
-  return /^(?:\d+(?:\.\d+)?|\.\d+)(?:pt|px|cm|mm|in|%)?$/.test(text)
+  const length = /^(\d+(?:\.\d+)?|\.\d+)(?:pt|px|cm|mm|in)?$/.exec(text)
+  return length && Number.isFinite(Number(length[1]))
     ? undefined
     : 'invalidNumber'
 }

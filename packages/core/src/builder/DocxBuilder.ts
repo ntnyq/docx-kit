@@ -774,8 +774,9 @@ export class DocxBuilder<
    * ```
    */
   async toBase64(): Promise<string> {
+    const document = await this.toDocument()
     const { packToBase64String } = await import('../renderer/pack')
-    return packToBase64String(await this.toDocument())
+    return packToBase64String(document)
   }
 
   /**
@@ -788,8 +789,9 @@ export class DocxBuilder<
    * ```
    */
   async toBlob(): Promise<Blob> {
+    const document = await this.toDocument()
     const { packToBlob } = await import('../renderer/pack')
-    return packToBlob(await this.toDocument())
+    return packToBlob(document)
   }
 
   /**
@@ -819,13 +821,11 @@ export class DocxBuilder<
    * ```
    */
   async toDocument() {
-    await this.plugins.awaitSetups()
+    // Capture both collections before yielding to further builder calls.
+    const nodes = this.nodes.slice()
+    const plugins = await this.plugins.snapshot()
     const { compileDocument } = await import('../compiler/compileDocument')
-    return compileDocument({
-      config: this.config,
-      nodes: this.nodes,
-      plugins: this.plugins.toMap(),
-    })
+    return compileDocument({ config: this.config, nodes, plugins })
   }
 
   /**
@@ -859,8 +859,9 @@ export class DocxBuilder<
    * ```
    */
   async toUint8Array(): Promise<Uint8Array> {
+    const document = await this.toDocument()
     const { packToBuffer } = await import('../renderer/pack')
-    return packToBuffer(await this.toDocument())
+    return packToBuffer(document)
   }
 
   /**

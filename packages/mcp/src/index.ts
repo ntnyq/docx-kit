@@ -15,14 +15,16 @@ import { serializeDocxKitError } from '@docxkit/core'
  */
 
 import packageJson from '../package.json'
-import { findBuiltinPlugin } from './plugins/catalog'
 import { docxSchemaResource } from './resources/schema'
 import {
   applyTemplate,
   applyTemplateToolDefinition,
 } from './tools/applyTemplate'
 import { createDocument, createDocxToolDefinition } from './tools/createDocx'
-import { getPluginHelpToolDefinition } from './tools/getPluginHelp'
+import {
+  buildPluginHelp,
+  getPluginHelpToolDefinition,
+} from './tools/getPluginHelp'
 import {
   buildBuiltinPluginInfoList,
   listPluginsToolDefinition,
@@ -220,11 +222,7 @@ export async function createDocxKitServer(
       },
     },
     async (input: { pluginName: string }) => {
-      const helpInfo = findBuiltinPlugin(input.pluginName) ?? {
-        description: `Plugin: ${input.pluginName}`,
-        name: input.pluginName,
-        usageExample: `{ type: "plugin", name: "${input.pluginName}", options: { ... } }`,
-      }
+      const helpInfo = buildPluginHelp(input.pluginName)
 
       return {
         content: [

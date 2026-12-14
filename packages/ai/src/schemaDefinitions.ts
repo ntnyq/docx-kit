@@ -1,4 +1,5 @@
 import {
+  ABSOLUTE_LENGTH_SCHEMA,
   CELL_STYLE_SCHEMA,
   PARAGRAPH_STYLE_SCHEMA,
   STYLE_RULE_SCHEMA,
@@ -7,6 +8,7 @@ import {
 } from './styleSchema'
 
 const SHARED_STYLE_SCHEMAS = {
+  absoluteLength: ABSOLUTE_LENGTH_SCHEMA,
   cellStyle: CELL_STYLE_SCHEMA,
   paragraphStyle: PARAGRAPH_STYLE_SCHEMA,
   styleBorder: STYLE_RULE_SCHEMA.properties.border,
@@ -15,6 +17,12 @@ const SHARED_STYLE_SCHEMAS = {
   styleTabs: STYLE_RULE_SCHEMA.properties.tabStops,
   textStyle: TEXT_STYLE_SCHEMA,
   unitValue: UNIT_VALUE_SCHEMA,
+  tableRowNode: {
+    type: 'object',
+    patternProperties: {
+      '^_[\\s\\S]+_style$': STYLE_RULE_SCHEMA,
+    },
+  },
 }
 
 const STYLE_REFERENCES = new Map<object, string>(

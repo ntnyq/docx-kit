@@ -11,7 +11,21 @@
  * @packageDocumentation
  */
 
-export { loadLocalPlugin } from './sources/local'
+import { loadLocalPlugin as importLocalPlugin } from './sources/local'
+import { resolveLocalUrl } from './sources/localUrl'
+
+/** Preserve Node.js paths and require same-origin imports in browsers and workers. */
+export const loadLocalPlugin: typeof importLocalPlugin = async (
+  path,
+  options,
+) => {
+  const inBrowser =
+    globalThis.location !== undefined || typeof window !== 'undefined'
+  return importLocalPlugin(
+    inBrowser ? resolveLocalUrl(path).href : path,
+    options,
+  )
+}
 
 // Cross-platform source loaders
 export { loadInlinePlugin } from './sources/inline'

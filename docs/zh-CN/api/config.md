@@ -56,18 +56,15 @@ interface DocxKitConfig<TStyles extends StyleSheet = StyleSheet> {
 ```ts
 interface PageConfig {
   borders?: PageBorderConfig
-  footerDistance?: UnitValue
-  gutter?: UnitValue
-  headerDistance?: UnitValue
-  margin?:
-    | UnitValue
-    | `${string} ${string}`
-    | `${string} ${string} ${string} ${string}`
+  footerDistance?: AbsoluteLength
+  gutter?: AbsoluteLength
+  headerDistance?: AbsoluteLength
+  margin?: MarginValue
   pageNumber?: {
     format?: 'decimal' | 'lowerLetter' | 'lowerRoman' | 'upperLetter' | 'upperRoman'
     start?: number
   }
-  size?: PageSize | { width: UnitValue; height: UnitValue }
+  size?: PageSize | { width: AbsoluteLength; height: AbsoluteLength }
   orientation?: 'portrait' | 'landscape'
 }
 
@@ -98,14 +95,14 @@ interface DocxTheme {
   name?: string
   colors?: ThemeColors
   fonts?: ThemeFonts
-  fontSize?: ThemeFontSize
+  fontSize?: Record<string, AbsoluteLength>
   spacing?: ThemeSpacing
 }
 ```
 
 ### `ThemeColors`
 
-调色板令牌（名称 → 十六进制颜色）。
+调色板支持十六进制颜色和 CSS 命名颜色。
 
 ```ts
 type ThemeColors = Record<string, string>
@@ -119,20 +116,21 @@ type ThemeColors = Record<string, string>
 type ThemeFonts = Record<string, string>
 ```
 
-### `ThemeFontSize`
+### `fontSize`
 
-字号令牌（名称 → 以 pt 为单位的数值）。
+字号使用绝对长度，纯数字按 pt 处理。
 
 ```ts
-type ThemeFontSize = Record<string, number>
+type FontSizes = NonNullable<DocxTheme['fontSize']>
 ```
 
 ### `ThemeSpacing`
 
-间距令牌（名称 → 以 pt 为单位的数值）。
+内置间距使用绝对长度。表格和单元格宽度可引用自定义百分比值。
 
 ```ts
-type ThemeSpacing = Record<string, number>
+type ThemeSpacing = Record<string, UnitValue>
+  & Partial<Record<'lg' | 'md' | 'sm' | 'xl' | 'xs', AbsoluteLength>>
 ```
 
 ### 主题令牌语法
@@ -172,16 +170,16 @@ const minimal = useTheme('minimal') // Clean grayscale + blue accent
 interface SectionConfig {
   columns?: {
     count?: number
-    spacing?: UnitValue
+    spacing?: AbsoluteLength
     separator?: boolean
     equalWidth?: boolean
-    columns?: { width: UnitValue; spacing?: UnitValue }[]
+    columns?: { width: AbsoluteLength; spacing?: AbsoluteLength }[]
   }
   footer?: HeaderFooterConfig
   header?: HeaderFooterConfig
   lineNumbers?: {
     countBy?: number
-    distance?: UnitValue
+    distance?: AbsoluteLength
     restart?: 'continuous' | 'newPage' | 'newSection'
     start?: number
   }

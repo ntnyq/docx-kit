@@ -32,15 +32,16 @@ my-chart-plugin/
 {
   "name": "docx-kit-plugin-chart",
   "version": "1.0.0",
-  "docxKit": "^0.2.0",
+  "docxKit": "^0.8.0",
   "main": "./dist/index.js",
   "plugin": {
-    "name": "chart"
+    "name": "chart",
+    "description": "A chart plugin for docx-kit"
   },
-  "description": "A chart plugin for docx-kit",
   "types": "./dist/index.d.ts",
   "peerDependencies": {
-    "docx-kit": "^0.2.0"
+    "docx": "^9.15.0",
+    "docx-kit": "^0.8.0"
   }
 }
 ```
@@ -55,7 +56,7 @@ my-chart-plugin/
 | `plugin.name` | string | 插件短名称（用于 DSL） |
 | `main` | string | 入口文件路径 |
 
-可选字段：`description`、`types`、`dependencies`、`peerDependencies`、`exports`。
+可选字段：`plugin.description`、`types`、`dependencies`、`peerDependencies`、`exports`。
 
 从 npm、URL 或本地来源加载时，`PluginLoader` 会校验清单。有效清单可以确保兼容性，并为插件注册表提供元数据。
 
@@ -63,60 +64,32 @@ my-chart-plugin/
 
 `definePlugin()` 是恒等函数，为插件定义提供类型推断：
 
-```ts
-import { definePlugin } from 'docx-kit'
-import { Paragraph } from 'docx'
-
-interface ChartOptions {
-  data: number[]
-  title: string
-  type: 'bar' | 'line' | 'pie'
-}
-
-export function chartPlugin() {
-  return definePlugin<'chart', ChartOptions>({
-    name: 'chart',
-
-    // Optional: called once when the plugin is registered
-    setup(context) {
-      // Register types, load assets, configure defaults
-    },
-
-    // Required: called each time a plugin node is encountered
-    render(options, context) {
-      return new Paragraph({
-        children: [
-          new TextRun({ text: options.title, bold: true }),
-        ],
-      })
-    },
-  })
-}
-```
+<<< @/../packages/docx-kit/tests/fixtures/chart-plugin.ts
 
 ### 类型参数
 
-- **TName** — 插件名称的字符串字面量，作为 DSL 中节点的 `type`，并为构建器的 `.chart()` 提供自动补全。
-- **TOptions** — `render()` 接收的选项类型，使用者通过 `{ options: { ... } }` 传入。
+- **TName** 指定插件名称，对应 `.plugin('chart', options)` 的第一个参数和 JSON 节点的 `name` 字段。
+- **TOptions** 指定 `render()` 接收的选项类型。
 
 ### setup() 钩子
 
-可选的 `setup()` 钩子在 `builder.use(plugin)` 注册插件时调用一次，接收 `PluginRenderContext`，其中包含：
-
-- `builder` — DocxBuilder 实例
-- `config` — 文档配置
-- `styles` — 当前样式表
-
-适合注册辅助样式、预加载资源等一次性初始化。
+每次调用 `builder.use(plugin)` 注册插件时，构建器都会调用一次可选的无参数钩子 `setup()`。插件可以返回 Promise 预加载资源。导出时，构建器会等待导出开始时已注册的插件完成初始化。
 
 ### render() 函数
 
-每当编译器遇到 `type === pluginName` 的节点时，都会调用 `render()`，传入：
+编译器遇到 `{ type: 'plugin', name: 'chart', options }` 节点时调用 `render(options, context)`。上下文提供 `config`、`style`、`utils.image` 和 `compileNode`。
 
-1. `options` — DSL 节点中的 TOptions 对象
-2. `context` — 包含 builder、config 和 styles 的 `PluginRenderContext`
+返回值应为 `Paragraph`、`Table` 等 `docx` 块级对象（`FileChild`）或由这些对象组成的一维数组。将 `ImageRun` 等行内对象放入 `Paragraph`。请将兼容版本的 `docx` 声明为对等依赖，并在打包时将它设为外部依赖。也可以使用以下方法，由宿主将 DSL 节点编译成块级对象。
 
-必须返回 `docx` 文档子节点（Paragraph、Table、ImageRun 等）或子节点数组。
+```ts
+render(options, context) {
+  return context.compileNode({
+    type: 'paragraph',
+    text: options.title,
+    style: { bold: true },
+  })
+}
+```
 
 ## 插件渲染模式
 
@@ -169,6 +142,7 @@ async render(options, context) {
     children: [
       new ImageRun({
         data: imageData,
+        type: 'png',
         transformation: { width: options.width, height: options.height },
       }),
     ],
@@ -252,8 +226,8 @@ import { createDocx } from 'docx-kit'
 import { chartPlugin } from 'docx-kit-plugin-chart'
 
 const doc = createDocx()
-  .use(chartPlugin())               // Register the plugin
-  .chart({                           // Use the plugin DSL method
+  .use(chartPlugin())
+  .plugin('chart', {
     data: [10, 20, 30],
     title: 'Revenue Chart',
     type: 'bar',
@@ -264,6 +238,7 @@ const doc = createDocx()
 
 ```ts
 import { renderDocx } from 'docx-kit'
+import { chartPlugin } from 'docx-kit-plugin-chart'
 
 const builder = await renderDocx({
   plugins: [{ plugin: chartPlugin(), type: 'inline' }],
@@ -275,32 +250,29 @@ const builder = await renderDocx({
 
 ## 插件加载
 
-从 npm、URL 或本地文件加载外部插件：
+请按运行环境选择加载器和一个可信来源。Node.js 加载器支持 npm 包和本地目录，浏览器加载器支持同源本地路径和显式 URL。
 
 ```ts
-import { createPluginLoader } from 'docx-kit/loader/node'  // Node.js
-// import { createPluginLoader } from 'docx-kit/loader/browser'  // Browser
+import { createDocx } from 'docx-kit'
+import { createPluginLoader } from 'docx-kit/loader/node'
 
 const loader = createPluginLoader()
-
-// From npm
 const { plugin } = await loader.load({
   type: 'npm',
   package: 'docx-kit-plugin-chart',
+  // Local alternative: { type: 'local', path: './my-plugins/chart' }
 })
+const doc = createDocx().use(plugin)
+```
 
-// From URL (browser only)
+```ts
+import { createDocx } from 'docx-kit'
+import { createPluginLoader } from 'docx-kit/loader/browser'
+
+const loader = createPluginLoader()
 const { plugin } = await loader.load({
   type: 'url',
   url: 'https://cdn.example.com/docx-kit-plugin-chart/docx-kit.plugin.json',
 })
-
-// From local file
-const { plugin } = await loader.load({
-  type: 'local',
-  path: './my-plugins/chart.js',
-})
-
-// Then register
-doc.use(plugin)
+const doc = createDocx().use(plugin)
 ```

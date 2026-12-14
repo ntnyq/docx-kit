@@ -140,6 +140,40 @@ describe('markdownToNodes', () => {
     ])
   })
 
+  it('counts only parent items when resuming after a mixed list', () => {
+    const source = '3. parent\n   1. child\n4. second\n   - bullet\n5. last'
+    expect(markdownToNodes(source)).toMatchObject([
+      { items: [{}, { level: 1 }, {}], start: 3, type: 'numberedList' },
+      { level: 1, type: 'bulletList' },
+      { start: 5, type: 'numberedList' },
+    ])
+  })
+
+  it('preserves independent starts and transformed child list styles', () => {
+    const source =
+      '3. parent\n\n   2. explicit start\n4. next\n   1. styled child'
+    const nodes = markdownToNodes(source, {
+      transform(nodes) {
+        for (const node of nodes) {
+          if (
+            node.type === 'numberedList'
+            && node.level === 1
+            && node.start === 1
+          ) {
+            node.style = { bold: true }
+          }
+        }
+        return nodes
+      },
+    })
+    expect(nodes).toMatchObject([
+      { level: 0, start: 3 },
+      { level: 1, start: 2 },
+      { level: 0, start: 4 },
+      { level: 1, start: 1, style: { bold: true } },
+    ])
+  })
+
   it('retains loose list continuation blocks and code blocks', () => {
     const nodes = markdownToNodes(
       '- first\n\n  second\n\n  ```js\n  const n = 1\n  ```\n\n- last',

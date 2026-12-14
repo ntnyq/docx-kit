@@ -56,18 +56,15 @@ interface DocxKitConfig<TStyles extends StyleSheet = StyleSheet> {
 ```ts
 interface PageConfig {
   borders?: PageBorderConfig
-  footerDistance?: UnitValue
-  gutter?: UnitValue
-  headerDistance?: UnitValue
-  margin?:
-    | UnitValue
-    | `${string} ${string}`
-    | `${string} ${string} ${string} ${string}`
+  footerDistance?: AbsoluteLength
+  gutter?: AbsoluteLength
+  headerDistance?: AbsoluteLength
+  margin?: MarginValue
   pageNumber?: {
     format?: 'decimal' | 'lowerLetter' | 'lowerRoman' | 'upperLetter' | 'upperRoman'
     start?: number
   }
-  size?: PageSize | { width: UnitValue; height: UnitValue }
+  size?: PageSize | { width: AbsoluteLength; height: AbsoluteLength }
   orientation?: 'portrait' | 'landscape'
 }
 
@@ -98,14 +95,14 @@ interface DocxTheme {
   name?: string
   colors?: ThemeColors
   fonts?: ThemeFonts
-  fontSize?: ThemeFontSize
+  fontSize?: Record<string, AbsoluteLength>
   spacing?: ThemeSpacing
 }
 ```
 
 ### `ThemeColors`
 
-Color palette tokens (name → hex color).
+The palette accepts hex values and CSS named colors.
 
 ```ts
 type ThemeColors = Record<string, string>
@@ -119,20 +116,21 @@ Font family tokens (name → font family).
 type ThemeFonts = Record<string, string>
 ```
 
-### `ThemeFontSize`
+### `fontSize`
 
-Font size tokens (name → number in pt).
+Font size tokens use absolute lengths. Bare numbers are points.
 
 ```ts
-type ThemeFontSize = Record<string, number>
+type FontSizes = NonNullable<DocxTheme['fontSize']>
 ```
 
 ### `ThemeSpacing`
 
-Spacing tokens (name → number in pt).
+Standard spacing tokens use absolute lengths. Custom tokens can also express percentage widths for tables and cells.
 
 ```ts
-type ThemeSpacing = Record<string, number>
+type ThemeSpacing = Record<string, UnitValue>
+  & Partial<Record<'lg' | 'md' | 'sm' | 'xl' | 'xs', AbsoluteLength>>
 ```
 
 ### Theme Token Syntax
@@ -172,16 +170,16 @@ Multi-section document configuration.
 interface SectionConfig {
   columns?: {
     count?: number
-    spacing?: UnitValue
+    spacing?: AbsoluteLength
     separator?: boolean
     equalWidth?: boolean
-    columns?: { width: UnitValue; spacing?: UnitValue }[]
+    columns?: { width: AbsoluteLength; spacing?: AbsoluteLength }[]
   }
   footer?: HeaderFooterConfig
   header?: HeaderFooterConfig
   lineNumbers?: {
     countBy?: number
-    distance?: UnitValue
+    distance?: AbsoluteLength
     restart?: 'continuous' | 'newPage' | 'newSection'
     start?: number
   }

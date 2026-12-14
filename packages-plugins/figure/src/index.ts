@@ -5,6 +5,7 @@ import {
   normalizeHexColor,
 } from '@docxkit/core'
 import { Paragraph, TextRun } from 'docx'
+import { isParagraph } from '../../../packages-internal/docxBlocks'
 import type {
   ImageNode,
   ParagraphStyleRule,
@@ -109,7 +110,7 @@ export function figurePlugin(pluginConfig: FigureConfig = {}) {
         },
       })
 
-      if (!(image instanceof Paragraph)) {
+      if (!isParagraph(image)) {
         throw new DocxKitError(
           'PLUGIN_RENDER_FAILED',
           'Figure image compiler must return a Paragraph',

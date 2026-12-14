@@ -6,7 +6,12 @@
 
 import type { BlockNode } from './dsl/nodes.js'
 import type { BorderRule, DocxStyleRule, StyleSheet } from './style.js'
-import type { MaybePromise, UnitValue } from './utility.js'
+import type {
+  AbsoluteLength,
+  MarginValue,
+  MaybePromise,
+  UnitValue,
+} from './utility.js'
 
 /**
  * OOXML document properties shown in Word's File → Info panel.
@@ -153,7 +158,7 @@ export interface DocxPreset {
  */
 export interface DocxTheme {
   /**
-   * Color palette tokens (name → hex).
+   * Color palette tokens (name → hex or CSS named color).
    */
   colors?: ThemeColors
   /**
@@ -163,7 +168,7 @@ export interface DocxTheme {
   /**
    * Font size tokens (name → value).
    */
-  fontSize?: Record<string, UnitValue>
+  fontSize?: Record<string, AbsoluteLength>
   /**
    * Spacing tokens (name → value).
    */
@@ -267,15 +272,22 @@ export interface PageConfig {
   /**
    * Distance between the footer and the page edge.
    */
-  footerDistance?: UnitValue
+  footerDistance?: AbsoluteLength
   /**
    * Extra gutter width for binding.
    */
-  gutter?: UnitValue
+  gutter?: AbsoluteLength
   /**
    * Distance between the header and the page edge.
    */
-  headerDistance?: UnitValue
+  headerDistance?: AbsoluteLength
+  /**
+   * Page margin.
+   *
+   * Supports 1-value, 2-value, and 4-value shorthand
+   * (e.g. `"20mm"`, `"20mm 15mm"`, `"20mm 15mm 25mm 15mm"`).
+   */
+  margin?: MarginValue
   /**
    * Page orientation (`"portrait"` default).
    */
@@ -287,17 +299,7 @@ export interface PageConfig {
   /**
    * Page size: preset name or explicit dimensions.
    */
-  size?: PageSize | { height: UnitValue; width: UnitValue }
-  /**
-   * Page margin.
-   *
-   * Supports 1-value, 2-value, and 4-value shorthand
-   * (e.g. `"20mm"`, `"20mm 15mm"`, `"20mm 15mm 25mm 15mm"`).
-   */
-  margin?:
-    | `${string} ${string}`
-    | `${string} ${string} ${string} ${string}`
-    | UnitValue
+  size?: PageSize | { height: AbsoluteLength; width: AbsoluteLength }
 }
 
 /**
@@ -327,11 +329,11 @@ export interface SectionColumn {
   /**
    * Column width.
    */
-  width: UnitValue
+  width: AbsoluteLength
   /**
    * Space after this column.
    */
-  spacing?: UnitValue
+  spacing?: AbsoluteLength
 }
 
 /**
@@ -357,7 +359,7 @@ export interface SectionColumnsConfig {
   /**
    * Default spacing between columns.
    */
-  spacing?: UnitValue
+  spacing?: AbsoluteLength
 }
 
 /**
@@ -405,7 +407,7 @@ export interface SectionLineNumberConfig {
   /**
    * Distance between line numbers and text.
    */
-  distance?: UnitValue
+  distance?: AbsoluteLength
   /**
    * When line numbering restarts.
    */
@@ -437,8 +439,10 @@ export interface ThemeFonts {
 }
 
 /**
- * Theme spacing tokens — named spacing values.
+ * Built-in spacing tokens are absolute. Custom tokens can also describe
+ * percentage widths for tables and cells.
  */
-export interface ThemeSpacing {
-  [name: string]: UnitValue
-}
+export type ThemeSpacing = Partial<
+  Record<'lg' | 'md' | 'sm' | 'xl' | 'xs', AbsoluteLength>
+>
+  & Record<string, UnitValue>

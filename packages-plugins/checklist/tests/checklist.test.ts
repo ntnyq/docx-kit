@@ -229,6 +229,12 @@ describe('checklistPlugin', () => {
       colors: { accent: '#fff123', background: '#fed', muted: '#789' },
       unchecked: '#778899',
     },
+    {
+      background: '#F0F8FF',
+      checked: '#FF0000',
+      colors: { accent: 'red', background: 'AliceBlue', muted: 'navy' },
+      unchecked: '#000080',
+    },
   ])(
     'matches SVG and PNG checkbox colors to theme $colors',
     async ({ background, checked, colors, unchecked }) => {

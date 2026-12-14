@@ -66,7 +66,7 @@ const doc = createDocx()
 - `unitPrice` must be finite and non-negative.
 - `taxRate`, when provided, must stay in the inclusive range `0..1`.
 
-Line amounts are rounded to two decimal places before summing the subtotal. Tax is rounded separately, then added to the subtotal. Half-cent ties round away from zero. The AI invoice template uses the same rounding rules.
+Unit prices and tax rates retain their input precision, including prices below one cent. Line amounts are rounded to two decimal places before summing the subtotal. Tax is rounded separately, then added to the subtotal. Half-cent ties round away from zero. The AI invoice template uses the same rounding rules.
 
 ## Style customization
 

@@ -4,6 +4,7 @@ import type {
   BulletItem,
   DocxStyleRule,
   InlineNode,
+  NumberedListNode,
   TableNode,
   TextNode,
 } from '@docxkit/types'
@@ -34,6 +35,26 @@ export function convertBlocks(
  */
 function builtinTokens(tokens: Token[]): MarkedToken[] {
   return tokens as MarkedToken[]
+}
+
+// Keep a child separate when it needs its own start value or a transform
+// attached list-level metadata that cannot be represented on the parent.
+function canShareNumbering(
+  nodes: BlockNode[],
+  level: number,
+  options: MarkdownOptions,
+): nodes is [NumberedListNode] {
+  const [child] = nodes
+  return (
+    nodes.length === 1
+    && child.type === 'numberedList'
+    && child.level === level + 1
+    && child.start === 1
+    && child.className === options.classNames?.list
+    && !child.style
+    && !child.id
+    && !child.numberingFormat
+  )
 }
 
 function classFor(target: MarkdownStyleTarget, options: MarkdownOptions) {
@@ -197,8 +218,8 @@ function convertInline(
 }
 
 /**
- * Split lists around nested blocks so their document order is preserved.
- * Ordered runs resume at the next parent item number after each split.
+ * Keep nested ordered items in one Word numbering instance. Split at other
+ * blocks and resume using the number of parent items, excluding descendants.
  */
 function convertList(
   token: Tokens.List,
@@ -207,7 +228,8 @@ function convertList(
 ): BlockNode[] {
   const nodes: BlockNode[] = []
   let items: BulletItem[] = []
-  let start = typeof token.start === 'number' ? token.start : 1
+  const firstNumber = typeof token.start === 'number' ? token.start : 1
+  let start = firstNumber
   function flush() {
     if (!items.length) {
       return
@@ -223,11 +245,10 @@ function convertList(
           }
         : { ...classFor('list', options), items, level, type: 'bulletList' },
     )
-    start += items.length
     items = []
   }
 
-  for (const item of token.items) {
+  for (const [index, item] of token.items.entries()) {
     const blocks = builtinTokens(item.tokens).filter(
       block => block.type !== 'space',
     )
@@ -242,8 +263,26 @@ function convertList(
     })
     const remaining = hasInlineStart ? blocks.slice(1) : blocks
     if (remaining.length) {
-      flush()
-      nodes.push(...convertBlocks(remaining, options, Math.min(level + 1, 8)))
+      const nested = convertBlocks(remaining, options, Math.min(level + 1, 8))
+      if (
+        token.ordered
+        && remaining.length === 1
+        && remaining[0].type === 'list'
+        && canShareNumbering(nested, level, options)
+      ) {
+        const [child] = nested
+        for (const entry of child.items) {
+          items.push(
+            typeof entry === 'string'
+              ? { level: child.level, text: entry }
+              : { ...entry, level: entry.level ?? child.level },
+          )
+        }
+      } else {
+        flush()
+        nodes.push(...nested)
+        start = firstNumber + index + 1
+      }
     }
   }
   flush()

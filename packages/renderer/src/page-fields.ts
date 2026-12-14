@@ -1,14 +1,21 @@
 type PageField = 'NUMPAGES' | 'PAGE'
 
+interface SectionNumbering {
+  format?: string
+  start?: number
+}
+
 const FIELD_CLASS_PREFIX = 'docx-kit-page-field-'
+const SECTION_END_PREFIX = 'docx-kit-section-end-'
 
 /**
  * Adapt complex PAGE/NUMPAGES fields and cached REF/PAGEREF hyperlinks.
  * Only the parsed preview tree changes; exported DOCX fields stay dynamic.
  */
-export function preparePageFields(document: unknown) {
+export function preparePageFields(document: unknown): SectionNumbering[] {
+  const sections: SectionNumbering[] = []
   if (!isRecord(document) || !Array.isArray(document.parts)) {
-    return
+    return sections
   }
   for (const part of document.parts) {
     if (!isRecord(part)) {
@@ -16,32 +23,111 @@ export function preparePageFields(document: unknown) {
     }
     const root = part.body ?? part.rootElement
     if (isRecord(root)) {
+      if (part === document.documentPart) {
+        // Section properties live on the last paragraph of each section,
+        // except for the final section whose properties live on the body.
+        for (const paragraph of getChildren(root)) {
+          if (isRecord(paragraph.sectionProps)) {
+            addClass(paragraph, SECTION_END_PREFIX + sections.length)
+            sections.push(readNumbering(paragraph.sectionProps))
+          }
+        }
+        sections.push(readNumbering(root.props))
+      }
       prepareNode(root)
     }
   }
+  return sections
 }
 
 /**
  * Resolve fields after pagination, including repeated header/footer instances.
  * Values describe preview pages, whose pagination can differ from Word.
  */
-export function resolvePageFields(container: HTMLElement, className: string) {
+export function resolvePageFields(
+  container: HTMLElement,
+  className: string,
+  sections: SectionNumbering[],
+) {
   const pages = [...container.querySelectorAll(':scope section')].filter(page =>
     page.classList.contains(className),
   )
-  for (const [index, page] of pages.entries()) {
-    const values: Record<PageField, number> = {
-      NUMPAGES: pages.length,
-      PAGE: index + 1,
-    }
-    for (const field of ['PAGE', 'NUMPAGES'] as const) {
-      for (const element of page.querySelectorAll(
-        `.${FIELD_CLASS_PREFIX}${field}`,
-      )) {
-        element.textContent = String(values[field])
+  let section = 0
+  let pageNumber = sections[0]?.start ?? 1
+  let sectionEnded = false
+  for (const page of pages) {
+    // docx-preview may group several sections (articles) on a single page.
+    // The header follows the first article and the footer follows the last.
+    for (const block of page.children) {
+      if (
+        sectionEnded
+        && (block.localName === 'article' || block.localName === 'header')
+      ) {
+        pageNumber = sections[++section]?.start ?? pageNumber
+        sectionEnded = false
+      }
+      const values: Record<PageField, string> = {
+        NUMPAGES: String(pages.length),
+        PAGE: formatPageNumber(pageNumber, sections[section]?.format),
+      }
+      for (const field of ['PAGE', 'NUMPAGES'] as const) {
+        for (const element of block.querySelectorAll(
+          `.${FIELD_CLASS_PREFIX}${field}`,
+        )) {
+          element.textContent = values[field]
+        }
+      }
+      if (
+        block.localName === 'article'
+        && block.querySelector(`.${SECTION_END_PREFIX}${section}`)
+      ) {
+        sectionEnded = true
       }
     }
+    pageNumber++
   }
+}
+
+function addClass(node: Record<string, unknown>, name: string) {
+  node.className =
+    `${typeof node.className === 'string' ? node.className : ''} ${name}`.trim()
+}
+
+function formatPageNumber(value: number, format?: string) {
+  // Bound the number of repeated characters for untrusted section metadata.
+  if (value < 1 || value > 32_767) {
+    return String(value)
+  }
+  if (format === 'upperLetter' || format === 'lowerLetter') {
+    const alphabet =
+      format === 'upperLetter'
+        ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        : 'abcdefghijklmnopqrstuvwxyz'
+    return alphabet[(value - 1) % 26].repeat(Math.ceil(value / 26))
+  }
+  if (format === 'upperRoman' || format === 'lowerRoman') {
+    let result = ''
+    for (const [base, symbol] of [
+      [1000, 'M'],
+      [900, 'CM'],
+      [500, 'D'],
+      [400, 'CD'],
+      [100, 'C'],
+      [90, 'XC'],
+      [50, 'L'],
+      [40, 'XL'],
+      [10, 'X'],
+      [9, 'IX'],
+      [5, 'V'],
+      [4, 'IV'],
+      [1, 'I'],
+    ] as const) {
+      result += symbol.repeat(Math.floor(value / base))
+      value %= base
+    }
+    return format === 'upperRoman' ? result : result.toLowerCase()
+  }
+  return String(value)
 }
 
 function getChildren(node: Record<string, unknown>): Record<string, unknown>[] {
@@ -135,9 +221,22 @@ function prepareNode(node: Record<string, unknown>) {
       children[cursor].children = []
     }
     fieldRun.fieldRun = false
-    fieldRun.className =
-      `${typeof fieldRun.className === 'string' ? fieldRun.className : ''} ${FIELD_CLASS_PREFIX}${field}`.trim()
+    addClass(fieldRun, FIELD_CLASS_PREFIX + field)
     fieldRun.children = [{ text: '', type: 'text' }]
     index = end
+  }
+}
+
+function readNumbering(props: unknown): SectionNumbering {
+  if (!isRecord(props) || !isRecord(props.pageNumber)) {
+    return {}
+  }
+  const { format, start } = props.pageNumber
+  return {
+    format: typeof format === 'string' ? format : undefined,
+    start:
+      typeof start === 'number' && Number.isSafeInteger(start) && start >= 0
+        ? start
+        : undefined,
   }
 }

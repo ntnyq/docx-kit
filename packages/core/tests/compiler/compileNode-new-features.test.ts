@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  numberingConfigMap,
-  resetNumberingState,
-} from '../../src/compiler/compileNode'
+import { CompilationSession } from '../../src/compiler/compileNode'
 import {
   compileCellStyle,
   compileParagraphStyle,
@@ -160,9 +157,18 @@ describe('compileCellStyle - shading', () => {
 })
 
 describe('numbering state management', () => {
-  it('resets numbering counter correctly', () => {
-    // Verify reset clears state
-    resetNumberingState()
-    expect(numberingConfigMap.size).toBe(0)
+  it('isolates numbering definitions and counters per compilation', () => {
+    const first = new CompilationSession()
+    const second = new CompilationSession()
+    const entry = { levels: [{ level: 0, start: 3 }] }
+    expect(first.register('list', entry)).toBe('list-1')
+    expect(second.toArray()).toBeUndefined()
+    expect(second.register('list', { levels: [] })).toBe('list-1')
+    expect(first.register('list', entry)).toBe('list-2')
+    expect(first.toArray()?.map(item => item.levels)).toEqual([
+      entry.levels,
+      entry.levels,
+    ])
+    expect(second.toArray()).toEqual([{ levels: [], reference: 'list-1' }])
   })
 })

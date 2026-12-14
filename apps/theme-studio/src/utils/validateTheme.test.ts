@@ -17,7 +17,6 @@ describe('editable theme validation', () => {
       '2.54cm',
       '10mm',
       '1in',
-      '50%',
     ]) {
       expect(getTokenError('spacing', value)).toBeUndefined()
     }
@@ -29,9 +28,13 @@ describe('editable theme validation', () => {
       '12rem',
       '12em',
       'abc',
+      '50%',
+      '100%',
+      '9'.repeat(320),
       '1.2.3',
     ]) {
       expect(getTokenError('fontSize', value)).toBe('invalidNumber')
+      expect(getTokenError('spacing', value)).toBe('invalidNumber')
     }
   })
 

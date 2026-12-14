@@ -46,7 +46,7 @@ describe('invoicePlugin', () => {
     )
     const text = JSON.stringify(result)
     expect(text).toContain('Subtotal: 0.68')
-    expect(text).toContain('Tax: 0.07')
+    expect(text).toContain('Tax (10%): 0.07')
     expect(text).toContain('Total: 0.75')
   })
 

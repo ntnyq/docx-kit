@@ -7,6 +7,7 @@
  * @packageDocumentation
  */
 
+export { toPtHalf } from './compiler/units'
 // ---------- Cross-platform utilities ----------
 export { createImageRun } from './utils/image'
 // ---------- DSL and definition helpers ----------
@@ -66,6 +67,7 @@ export type {
 
 // Type exports
 export type {
+  AbsoluteLength,
   BaseNode,
   BlockNode,
   BookmarkNode,
@@ -97,6 +99,7 @@ export type {
   ImageNode,
   InlineNode,
   LiteralUnion,
+  MarginValue,
   MathExpression,
   MathFractionExpression,
   MathFunctionExpression,

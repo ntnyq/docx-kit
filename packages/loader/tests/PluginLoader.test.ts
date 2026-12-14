@@ -288,6 +288,7 @@ describe('PluginLoader', () => {
       expect(result.plugin.name).toBe('fixture')
       expect(fetchSpy).toHaveBeenCalledWith(
         new URL('./fixtures/node-plugin/docx-kit.plugin.json', import.meta.url),
+        { redirect: 'error' },
       )
       fetchSpy.mockRestore()
     })

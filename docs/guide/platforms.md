@@ -48,8 +48,9 @@ import { saveDocument, dataUrlToUint8Array } from 'docx-kit/node'
 
 #### Streaming output
 
-`save()` streams a compiled document directly to disk. Use `toStream()` or
-`streamDocument()` when another Node.js destination owns the writable side:
+`save()` and `saveDocument()` write a temporary file in the destination directory, then atomically replace the destination after the write succeeds. Use a new path or a regular file. Symbolic links are rejected. The process needs permission to create and rename files in the destination directory and to write the existing file, if any.
+
+`toStream()` and `streamDocument()` return a Node.js `Readable`. Packing starts on the first read and produces the full DOCX buffer in memory. The stream supports delayed consumption and asynchronous iteration.
 
 ```ts
 import { createDocx, saveDocument, streamDocument } from 'docx-kit/node'

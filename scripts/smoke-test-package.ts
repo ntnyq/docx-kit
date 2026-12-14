@@ -192,9 +192,11 @@ try {
         type: 'module',
         dependencies: {
           ...externalPeers,
+          '@docxkit/ai': overrides['@docxkit/ai'],
           '@docxkit/core': overrides['@docxkit/core'],
           '@docxkit/create-plugin': overrides['@docxkit/create-plugin'],
           '@docxkit/errors': overrides['@docxkit/errors'],
+          '@docxkit/mcp': overrides['@docxkit/mcp'],
           '@docxkit/types': overrides['@docxkit/types'],
           'docx-kit': overrides['docx-kit'],
         },
@@ -220,6 +222,17 @@ try {
     `import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
+import { buildPrompt, reportTemplate } from '@docxkit/ai'
+import { createDocxKitServer } from '@docxkit/mcp'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+
+const prompt = buildPrompt(reportTemplate, 'Use the title "Q4 Report".')
+if (!prompt.includes('Q4 Report') || prompt.includes('[object Object]')) {
+  throw new Error('Report prompt did not include the requested title')
+}
+const server = await createDocxKitServer()
+await server.connect(new StdioServerTransport())
+await server.close()
 
 const expectedExports = [
   ['@docxkit/core', 'definePlugin'],

@@ -14,6 +14,7 @@ import {
   TextRun,
   WidthType,
 } from 'docx'
+import { calculateInvoice } from '../../../packages-internal/invoice'
 import type {
   CellStyleRule,
   ParagraphStyleRule,
@@ -187,19 +188,12 @@ export function invoicePlugin(pluginConfig: InvoiceConfig = {}) {
       const primary = normalizeHexColor(colors?.primary) ?? '1B2A4A'
       validateInvoiceOptions(options)
 
-      const currency = options.currency ?? ''
-      const lineCents = options.items.map(item =>
-        toCents(item.unitPrice, item.quantity),
+      const invoice = calculateInvoice(
+        options.items,
+        options.taxRate ?? 0,
+        options.currency ? `${options.currency} ` : '',
+        true,
       )
-      const subtotalCents = lineCents.reduce((sum, cents) => sum + cents, 0)
-      const taxCents = toCents(subtotalCents, options.taxRate ?? 0, 0)
-      const totalCents = subtotalCents + taxCents
-      if (
-        !Number.isSafeInteger(subtotalCents)
-        || !Number.isSafeInteger(totalCents)
-      ) {
-        throw new RangeError('Invoice amount exceeds safe integer cents')
-      }
 
       const header = new Paragraph(
         titleParagraphStyle.paragraph({
@@ -237,14 +231,13 @@ export function invoicePlugin(pluginConfig: InvoiceConfig = {}) {
       )
 
       const itemRows = options.items.map((item, index) => {
-        const lineTotal = lineCents[index]
         return new TableRow({
           cantSplit: true,
           children: [
             item.description,
             String(item.quantity),
-            formatCurrency(toCents(item.unitPrice), currency),
-            formatCurrency(lineTotal, currency),
+            invoice.lines[index].unitPrice,
+            invoice.lines[index].amount,
           ].map(
             (value, index) =>
               new TableCell(
@@ -318,20 +311,20 @@ export function invoicePlugin(pluginConfig: InvoiceConfig = {}) {
           children: [
             new TextRun(
               subtotalStyle.text({
-                text: `Subtotal: ${formatCurrency(subtotalCents, currency)}`,
+                text: `Subtotal: ${invoice.subtotal}`,
               }),
             ),
             new TextRun(
               taxStyle.text({
                 break: 1,
-                text: `Tax: ${formatCurrency(taxCents, currency)}`,
+                text: `${invoice.taxLabel}: ${invoice.tax}`,
               }),
             ),
             new TextRun(
               totalStyle.text({
                 bold: true,
                 break: 1,
-                text: `Total: ${formatCurrency(totalCents, currency)}`,
+                text: `Total: ${invoice.total}`,
               }),
             ),
           ],
@@ -376,12 +369,6 @@ export function invoicePlugin(pluginConfig: InvoiceConfig = {}) {
   })
 }
 
-function formatCurrency(cents: number, currency: string) {
-  const amount = BigInt(cents)
-  const formatted = `${(amount / 100n).toLocaleString('en-US')}.${String(amount % 100n).padStart(2, '0')}`
-  return currency ? `${currency} ${formatted}` : formatted
-}
-
 function partyLines(
   label: string,
   party: InvoiceParty,
@@ -399,36 +386,6 @@ function partyLines(
       ],
     }),
   )
-}
-
-/**
- * Multiply decimal inputs exactly, then round half away from zero.
- * Tax starts from integer cents, so it uses zero decimal places.
- */
-function toCents(value: number, multiplier = 1, decimalPlaces = 2): number {
-  const parts = [value, multiplier].map(input => {
-    if (!Number.isFinite(input)) {
-      throw new RangeError('Invoice amount must be finite')
-    }
-    const [mantissa, exponent = '0'] = Math.abs(input).toString().split('e')
-    const fractionDigits = mantissa.split('.')[1]?.length ?? 0
-    return {
-      coefficient: BigInt(mantissa.replace('.', '')),
-      exponent: Number(exponent) - fractionDigits,
-    }
-  })
-  const coefficient = parts[0].coefficient * parts[1].coefficient
-  const exponent = parts[0].exponent + parts[1].exponent + decimalPlaces
-  const divisor = 10n ** BigInt(Math.max(0, -exponent))
-  const rounded =
-    exponent >= 0
-      ? coefficient * 10n ** BigInt(exponent)
-      : (coefficient + divisor / 2n) / divisor
-  const cents = Math.sign(value) * Math.sign(multiplier) * Number(rounded)
-  if (!Number.isSafeInteger(cents)) {
-    throw new RangeError('Invoice amount exceeds safe integer cents')
-  }
-  return cents
 }
 
 function validateInvoiceOptions(options: InvoiceOptions) {

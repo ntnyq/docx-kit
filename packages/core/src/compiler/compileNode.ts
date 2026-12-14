@@ -27,11 +27,7 @@ import {
   compileThematicBreak,
 } from './nodes/compileSemantic'
 import { compileTable } from './nodes/compileTable'
-import {
-  CompilationSession,
-  numberingConfigMap,
-  resetNumberingState,
-} from './numbers'
+import { CompilationSession } from './numbers'
 import { NodeCompilerRegistry } from './registry'
 import type {
   BlockNode,
@@ -60,7 +56,7 @@ import type { FileChild, ParagraphChild } from 'docx'
 /**
  * Re-export for backward compatibility.
  */
-export { CompilationSession, numberingConfigMap, resetNumberingState }
+export { CompilationSession }
 
 // -----------------------------------------------------------------
 // Node Compiler Registry

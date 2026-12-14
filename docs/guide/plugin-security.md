@@ -19,6 +19,8 @@ Built-in plugins (callout, watermark, echarts, qrcode, etc.) are compiled and te
 
 The `PluginLoader` provides two security hooks that let consumers control what gets loaded and executed:
 
+In the browser loader, `local` sources must resolve to the page's HTTP or HTTPS origin. Use `url` for explicitly trusted remote sources. Manifest requests reject redirects. Only authorize servers that you trust to serve the module and its dependencies.
+
 ### `allowLoad(source)`
 
 Called **before** loading begins. Receives the `PluginSource` descriptor. Return `false` to block the load entirely.

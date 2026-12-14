@@ -18,41 +18,20 @@ import type {
  * Manages plugin registration, setup lifecycle, and plugin node creation.
  *
  * Separated from `DocxBuilder` to keep the builder focused on content DSL
- * and output. Plugins are registered via `register()`, setup hooks are
- * collected into `pendingSetups`, and plugin nodes are created via `createNode()`.
+ * and output. Each registration pairs a plugin with its own setup task.
  *
  * @template TPlugins — Accumulated plugin registry (built via `.register()`)
  */
 export class PluginManager<
   TPlugins extends PluginRegistry = Record<never, never>,
 > {
-  private readonly _map = new Map<string, DocxPlugin>()
-  private readonly _pendingSetups = new Set<
-    Promise<PromiseSettledResult<void>>
-  >()
-
-  /**
-   * Await all pending plugin setup hooks.
-   *
-   * @returns A promise that resolves after all pending setup hooks succeed
-   * @throws Propagates the original rejection reason if a plugin setup hook fails
-   */
-  async awaitSetups() {
-    while (this._pendingSetups.size > 0) {
-      const pending = [...this._pendingSetups]
-      const results = await Promise.all(pending)
-      for (const result of results) {
-        if (result.status === 'rejected') {
-          throw result.reason
-        }
-      }
-      // Delete by identity: another export may be awaiting the same batch,
-      // and setup hooks can register additional plugins while we wait.
-      for (const setup of pending) {
-        this._pendingSetups.delete(setup)
-      }
+  private readonly registrations = new Map<
+    string,
+    {
+      plugin: DocxPlugin
+      setup?: Promise<[PromiseSettledResult<void>]>
     }
-  }
+  >()
 
   /**
    * Create a plugin invocation node for the builder DSL.
@@ -88,42 +67,38 @@ export class PluginManager<
   register<TName extends string, TOptions>(
     plugin: DocxPlugin<TName, TOptions, unknown>,
   ): PluginManager<Record<TName, TOptions> & TPlugins> {
-    if (this._map.has(plugin.name)) {
+    if (this.registrations.has(plugin.name)) {
       console.warn(
         `[docx-kit] Plugin "${plugin.name}" is already registered and will be overwritten. `
           + `Ensure each plugin has a unique name.`,
       )
     }
-    this._map.set(plugin.name, plugin as DocxPlugin)
-    if (plugin.setup) {
-      // Observe failures now, even if this builder is exported much later.
-      this._pendingSetups.add(
-        Promise.resolve(plugin.setup())
-          .then(
-            () =>
-              ({
-                status: 'fulfilled',
-                value: undefined,
-              }) as const,
-          )
-          .catch(
-            error =>
-              ({
-                reason: error,
-                status: 'rejected',
-              }) as const,
-          ),
-      )
-    }
+    // Observe rejections immediately, even if no export starts until later.
+    const setup = plugin.setup
+      ? Promise.allSettled([plugin.setup()])
+      : undefined
+    this.registrations.set(plugin.name, { plugin: plugin as DocxPlugin, setup })
     return this as unknown as PluginManager<Record<TName, TOptions> & TPlugins>
   }
 
   /**
-   * Get the raw plugin map for the compiler.
-   *
-   * @returns The live map of registered plugin names to plugin instances
+   * Capture current plugins and await only their setup tasks. Re-registering
+   * a name cannot replace the plugin or the setup observed by an earlier export.
    */
-  toMap(): Map<string, DocxPlugin> {
-    return this._map
+  async snapshot(): Promise<Map<string, DocxPlugin>> {
+    const plugins = new Map<string, DocxPlugin>()
+    const setups = []
+    for (const [name, entry] of this.registrations) {
+      plugins.set(name, entry.plugin)
+      if (entry.setup) {
+        setups.push(entry.setup)
+      }
+    }
+    for (const [result] of await Promise.all(setups)) {
+      if (result.status === 'rejected') {
+        throw result.reason
+      }
+    }
+    return plugins
   }
 }

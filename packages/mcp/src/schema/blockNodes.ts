@@ -1,12 +1,10 @@
 import {
   BUILTIN_PLUGIN_SCHEMA_CONDITIONS,
+  NODE_LAYOUT_SCHEMAS,
   SECTION_BREAK_SCHEMA_CONDITION,
-} from '@docxkit/ai'
-import {
-  referenceStyleSchemas,
-  STYLE_RULE_SCHEMA,
   UNIT_VALUE_SCHEMA,
-} from './styles'
+} from '@docxkit/ai'
+import { referenceStyleSchemas, STYLE_RULE_SCHEMA } from './styles'
 
 export interface BlockNodeDefinition {
   fields: Record<string, SchemaFieldRule>
@@ -267,7 +265,6 @@ export function buildBlockNodeJsonSchemas(): Record<string, unknown>[] {
 export function buildNestedNodeJsonSchemas(): Record<string, unknown> {
   const text = buildNodeJsonSchema(TEXT_NODE_DEFINITION, 'text')
   return {
-    tableRowNode: { type: 'object' },
     textNode: { anyOf: [{ type: 'string' }, text] },
     inlineNode: {
       oneOf: [
@@ -325,8 +322,9 @@ function buildNodeJsonSchema(
     schema.allOf = [SECTION_BREAK_SCHEMA_CONDITION]
   }
 
-  if (type === 'textBox') {
-    properties.box = { required: ['width'], type: 'object' }
+  if (type && Object.hasOwn(NODE_LAYOUT_SCHEMAS, type)) {
+    const layout = NODE_LAYOUT_SCHEMAS[type as keyof typeof NODE_LAYOUT_SCHEMAS]
+    Object.assign(properties, layout.properties)
   }
 
   if (type === 'table') {

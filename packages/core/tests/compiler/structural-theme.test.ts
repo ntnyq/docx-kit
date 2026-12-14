@@ -2,7 +2,7 @@ import { Packer } from 'docx'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { compileDocument } from '../../src/compiler/compileDocument'
-import type { BlockNode, DocxKitConfig, UnitValue } from '@docxkit/types'
+import type { AbsoluteLength, BlockNode, DocxKitConfig } from '@docxkit/types'
 
 const imageData =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
@@ -106,7 +106,7 @@ describe('structural theme tokens', () => {
     expect(xml).not.toContain('NaN')
   })
 
-  it.each<UnitValue>([NaN, Infinity, '$spacing.missing'])(
+  it.each<AbsoluteLength>([NaN, Infinity, '$spacing.missing'])(
     'rejects non-finite or unresolved image dimensions: %s',
     async width => {
       await expect(

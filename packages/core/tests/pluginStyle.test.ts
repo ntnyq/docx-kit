@@ -1,4 +1,5 @@
-import { Paragraph, UnderlineType } from 'docx'
+import { Document, Packer, PageNumber, Paragraph, UnderlineType } from 'docx'
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { createPluginStyle } from '../src/style/pluginStyle'
 
@@ -45,6 +46,32 @@ describe('plugin style adapter', () => {
       color: 'ABCDEF',
       text: 'Styled',
     })
+  })
+
+  it('protects text, fields and breaks from native style overrides', async () => {
+    const styles = createPluginStyle(
+      { docx: { break: 9, children: ['Injected'], text: '0.00' } },
+      {
+        overrides: [{ color: '#123456', docx: { bold: false }, fontSize: 12 }],
+      },
+    )
+    expect(
+      styles.text({ bold: true, break: 2, children: [PageNumber.CURRENT] }),
+    ).toEqual({
+      bold: false,
+      break: 2,
+      children: [PageNumber.CURRENT],
+      color: '123456',
+      size: 24,
+    })
+    expect(styles.text({ text: '4.00' }).text).toBe('4.00')
+    const paragraph = new Paragraph(styles.paragraph({ text: '4.00' }))
+    const document = new Document({ sections: [{ children: [paragraph] }] })
+    const archive = await JSZip.loadAsync(await Packer.toBuffer(document))
+    const xml = await archive.file('word/document.xml')?.async('string')
+    expect(xml).toContain('>4.00</w:t>')
+    expect(xml).toContain('<w:color w:val="123456"/>')
+    expect(xml).not.toMatch(/0\.00|Injected|<w:br/)
   })
 
   it('keeps explicit docx typography through every cascade layer', () => {

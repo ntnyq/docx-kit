@@ -88,9 +88,10 @@ export interface DocxPreviewOptions extends Partial<DocxPreviewOptionsBase> {
   /**
    * Pagination mode.
    * - `'paged'` (default) — Each page rendered as a discrete page (white box, shadow)
-   * - `'continuous'` — Single scrolling document
+   * - `'continuous'` — Ignore explicit page breaks within a section. Section
+   *   boundaries and paragraphs with `pageBreakBefore` can still start new pages.
    *
-   * Internally mapped to `docx-preview`'s `breakPages` option.
+   * Takes precedence over `breakPages`. When omitted, `breakPages` defaults to true.
    */
   pageMode?: 'continuous' | 'paged'
 

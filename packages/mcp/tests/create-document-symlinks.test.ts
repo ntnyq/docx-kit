@@ -8,19 +8,11 @@ import {
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import process from 'node:process'
+import { describe, expect, it } from 'vitest'
 import { createDocument } from '../src/tools/createDocx'
 
-vi.mock(import('node:fs'), async importOriginal => {
-  const original = await importOriginal()
-  return {
-    ...original,
-    // Zero simulates the absent Windows flag. Keep filesystem operations real.
-    constants: { ...original.constants, O_NOFOLLOW: 0 },
-  }
-})
-
-describe('createDocument without O_NOFOLLOW', () => {
+describe('createDocument output paths', () => {
   it.each([
     { location: 'inside', targetExists: true },
     { location: 'outside', targetExists: true },
@@ -65,6 +57,24 @@ describe('createDocument without O_NOFOLLOW', () => {
           rm(directory, { force: true, recursive: true }),
           rm(outside, { force: true, recursive: true }),
         ])
+      }
+    },
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'keeps server output private on replacement',
+    async () => {
+      const directory = await mkdtemp(path.join(tmpdir(), 'docx-kit-mcp-'))
+      try {
+        const filePath = path.join(directory, 'result.docx')
+        await writeFile(filePath, 'old', { mode: 0o644 })
+        await createDocument(
+          { outputPath: 'result.docx', schema: { content: [] } },
+          { outputDirectory: directory },
+        )
+        expect((await lstat(filePath)).mode & 0o077).toBe(0)
+      } finally {
+        await rm(directory, { force: true, recursive: true })
       }
     },
   )

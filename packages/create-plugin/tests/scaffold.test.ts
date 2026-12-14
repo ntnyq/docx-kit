@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import packageJson from '../package.json'
 import { createPlugin } from '../src/commands/create-plugin'
 
@@ -17,24 +18,35 @@ vi.mock('prompts', () => ({
 }))
 
 describe('createPlugin', () => {
-  const tmpDir = path.join(process.cwd(), '__test_scaffold__')
+  let tmpDir: string
 
-  afterEach(async () => {
-    vi.restoreAllMocks()
-    // Clean up test directories
-    await fs.rm(tmpDir, { force: true, recursive: true }).catch(() => {})
-    await fs
-      .rm(path.join(process.cwd(), 'test-answer'), {
-        force: true,
-        recursive: true,
-      })
-      .catch(() => {})
+  beforeEach(async () => {
+    const directory = await fs.mkdtemp(
+      path.join(tmpdir(), 'docx-kit-scaffold-'),
+    )
+    tmpDir = directory
+    const markers = ['__test_scaffold__', 'test-answer'].map(name =>
+      path.join(directory, name, 'marker'),
+    )
+    for (const marker of markers) {
+      await fs.mkdir(path.dirname(marker))
+      await fs.writeFile(marker, 'existing')
+    }
+    vi.spyOn(process, 'cwd').mockReturnValue(directory)
+
+    return async () => {
+      vi.restoreAllMocks()
+      try {
+        for (const marker of markers) {
+          expect(await fs.readFile(marker, 'utf8')).toBe('existing')
+        }
+      } finally {
+        await fs.rm(directory, { force: true, recursive: true })
+      }
+    }
   })
 
   it('creates plugin project directory with all files', async () => {
-    // Override cwd for testing
-    vi.spyOn(process, 'cwd').mockReturnValue(tmpDir)
-
     await createPlugin('docx-kit-plugin-test')
 
     // Check all expected files exist
@@ -78,10 +90,7 @@ describe('createPlugin', () => {
 
   it('does not overwrite existing directory', async () => {
     // Create an existing directory
-    await fs.mkdir(tmpDir, { recursive: true })
     await fs.mkdir(path.join(tmpDir, 'existing-project'), { recursive: true })
-
-    vi.spyOn(process, 'cwd').mockReturnValue(tmpDir)
 
     const consoleErrorSpy = vi
       .spyOn(console, 'error')
@@ -96,7 +105,6 @@ describe('createPlugin', () => {
   })
 
   it('uses the selected license in both package metadata and README', async () => {
-    vi.spyOn(process, 'cwd').mockReturnValue(tmpDir)
     const promptsModule = await import('prompts')
     vi.mocked(promptsModule.default).mockResolvedValueOnce({
       author: 'Author',
@@ -114,7 +122,6 @@ describe('createPlugin', () => {
   })
 
   it('allows only one concurrent scaffold to claim a directory', async () => {
-    vi.spyOn(process, 'cwd').mockReturnValue(tmpDir)
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     const writes = vi.spyOn(fs, 'writeFile')
     await Promise.all([createPlugin('concurrent'), createPlugin('concurrent')])
@@ -123,10 +130,8 @@ describe('createPlugin', () => {
   })
 
   it('treats a dangling symbolic link as an existing target', async () => {
-    await fs.mkdir(tmpDir, { recursive: true })
     const target = path.join(tmpDir, 'linked-project')
     await fs.symlink(path.join(tmpDir, 'missing-project'), target, 'dir')
-    vi.spyOn(process, 'cwd').mockReturnValue(tmpDir)
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     await expect(createPlugin('linked-project')).resolves.toBeUndefined()
     expect(errors).toHaveBeenCalledOnce()

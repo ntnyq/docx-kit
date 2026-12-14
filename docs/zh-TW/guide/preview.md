@@ -127,7 +127,7 @@ const preview = createDocxPreview(container, {
 
 ### 連續模式
 
-呈現為連續滾動的文件，不顯示分頁。
+連續模式忽略節內的明確分頁符號。DOM 呈現器仍可在分節處或設定了 `pageBreakBefore` 的段落前分頁。預設情況下，兩節內容分別顯示在兩個預覽頁面中，各自保留頁首和頁尾。
 
 ```ts
 const preview = createDocxPreview(container, {
@@ -193,15 +193,17 @@ preview.destroy()
 | `pageMode` | `'paged' \| 'continuous'` | `'paged'` | 頁面顯示模式 |
 | `className` | `string` | `'docx-kit-preview'` | 容器 CSS 類名 |
 | `inWrapper` | `boolean` | `true` | 在頁面外添加 `<div>` 包裝 |
-| `breakPages` | `boolean` | `true` | 啟用分頁，覆蓋 `pageMode` |
-| `renderHeaders` | `boolean` | `false` | 呈現頁眉 |
-| `renderFooters` | `boolean` | `false` | 呈現頁腳 |
-| `renderFootnotes` | `boolean` | `false` | 呈現腳註 |
-| `renderEndnotes` | `boolean` | `false` | 呈現尾註 |
+| `breakPages` | `boolean` | `true` | 省略 `pageMode` 時控制是否依明確分頁符號分頁 |
+| `renderHeaders` | `boolean` | `true` | 呈現頁眉 |
+| `renderFooters` | `boolean` | `true` | 呈現頁腳 |
+| `renderFootnotes` | `boolean` | `true` | 呈現腳註 |
+| `renderEndnotes` | `boolean` | `true` | 呈現尾註 |
 | `ignoreFonts` | `boolean` | `false` | 不載入網頁字型 |
 | `useBase64URL` | `boolean` | `false` | 使用 base64 圖片，替代 ObjectURL |
 | `renderAltChunks` | `boolean` | `false` | 在受限沙箱 iframe 中呈現嵌入 HTML |
 | `microsoftViewerUrl` | `string` | Office Online URL | 自訂 OOS 伺服器端 |
+
+DOM 預覽依各節設定 `PAGE` 的起始頁碼與格式，支援阿拉伯數字、羅馬數字與英文字母。`NUMPAGES` 顯示預覽的總頁數。同時指定 `pageMode` 與 `breakPages` 時，以 `pageMode` 為準。
 
 ---
 

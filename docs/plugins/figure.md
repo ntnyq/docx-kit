@@ -18,8 +18,8 @@ The standalone package exports the same factory and type from `@docxkit/plugin-f
 | `caption` | `string` | — | Literal caption below the image |
 | `source` | `string` | — | Literal credit below the caption; no prefix is added |
 | `alt` | `string` | — | Accessible image description |
-| `width` | `UnitValue` | Intrinsic width | Bare numbers are pixels; CSS length units are supported |
-| `height` | `UnitValue` | Intrinsic height | One supplied dimension preserves the image's aspect ratio |
+| `width` | `AbsoluteLength` | Intrinsic width | Bare numbers are pixels; CSS length units are supported |
+| `height` | `AbsoluteLength` | Intrinsic height | One supplied dimension preserves the image's aspect ratio |
 | `imageType` | `'bmp' \| 'gif' \| 'jpeg' \| 'jpg' \| 'png'` | Detected | Explicit image format hint |
 | `alignment` | `'center' \| 'left' \| 'right'` | `'center'` | Alignment of the image, caption, and credit |
 
