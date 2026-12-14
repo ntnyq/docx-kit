@@ -26,6 +26,19 @@ let model: Monaco.editor.ITextModel | undefined
 let monacoInstance: typeof Monaco | undefined
 let disposed = false
 
+// Monaco commands run before the window listener and omit the keyboard event.
+function onEditorEnter(event: KeyboardEvent) {
+  if (!event.ctrlKey && !event.metaKey) {
+    return
+  }
+  if (event.isComposing) {
+    event.stopPropagation()
+  } else if (event.repeat) {
+    event.stopPropagation()
+    event.preventDefault()
+  }
+}
+
 function resolveEditorTheme(monaco: typeof Monaco) {
   if (colorMode.state.value !== 'dark') {
     return 'vs'
@@ -156,6 +169,7 @@ onBeforeUnmount(() => {
     </p>
     <div class="relative min-h-0 flex-1">
       <div
+        @keydown.enter.capture="onEditorEnter"
         ref="editorContainer"
         :class="ready ? '' : 'invisible'"
         class="absolute inset-0"

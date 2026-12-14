@@ -80,6 +80,8 @@ useEventListener(window, 'keydown', event => {
   if (
     event.key === 'Enter'
     && (event.metaKey || event.ctrlKey)
+    && !event.isComposing
+    && !event.repeat
     && !event.defaultPrevented
     && !loading.value
   ) {
