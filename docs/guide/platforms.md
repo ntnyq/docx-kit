@@ -53,6 +53,7 @@ import { saveDocument, dataUrlToUint8Array } from 'docx-kit/node'
 `toStream()` and `streamDocument()` return a Node.js `Readable`. Packing starts on the first read and produces the full DOCX buffer in memory. The stream supports delayed consumption and asynchronous iteration.
 
 ```ts
+import { pipeline } from 'node:stream/promises'
 import { createDocx, saveDocument, streamDocument } from 'docx-kit/node'
 
 const doc = createDocx()
@@ -62,14 +63,13 @@ const doc = createDocx()
 // Method 1: save() shortcut (uses saveDocument internally)
 await doc.save('output.docx')
 
-// Method 2: pipe the builder output elsewhere
-const stream = await doc.toStream()
-stream.pipe(uploadDestination)
+// Method 2: upload to a Node.js writable stream
+await pipeline(await doc.toStream(), uploadDestination)
 
 // Method 3: work with a compiled Document
 const compiled = await doc.toDocument()
 await saveDocument(compiled, 'output.docx')
-streamDocument(compiled).pipe(uploadDestination)
+await pipeline(streamDocument(compiled), compiledUploadDestination)
 ```
 
 #### `dataUrlToUint8Array(dataUrl)`

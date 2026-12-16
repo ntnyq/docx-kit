@@ -200,16 +200,17 @@ URL.revokeObjectURL(url)
 ### Node.js Save Example
 
 ```ts
-// In Node.js
+import { pipeline } from 'node:stream/promises'
 import { createDocx } from 'docx-kit/node'
 
 const doc = createDocx()
 await doc.save('output.docx')
 
-// Or pipe to another Node.js destination
-const stream = await doc.toStream()
-stream.pipe(uploadDestination)
+// Or upload to a Node.js writable stream
+await pipeline(await doc.toStream(), uploadDestination)
 ```
+
+For uploads, pass a Node.js `Writable` as `uploadDestination`. The promise returned by `pipeline()` resolves when the write finishes and rejects if packing or writing fails. Packing starts on the first read and [buffers the entire DOCX in memory](/guide/platforms#streaming-output).
 
 ## Plugin Registration (use)
 

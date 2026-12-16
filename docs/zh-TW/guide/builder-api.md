@@ -200,16 +200,17 @@ URL.revokeObjectURL(url)
 ### Node.js 儲存範例
 
 ```ts
-// In Node.js
+import { pipeline } from 'node:stream/promises'
 import { createDocx } from 'docx-kit/node'
 
 const doc = createDocx()
 await doc.save('output.docx')
 
-// Or pipe to another Node.js destination
-const stream = await doc.toStream()
-stream.pipe(uploadDestination)
+// Or upload to a Node.js writable stream
+await pipeline(await doc.toStream(), uploadDestination)
 ```
+
+上傳時，使用 Node.js 可寫串流（`Writable`）作為 `uploadDestination`。用 `await pipeline(...)` 等待寫入完成，打包或寫入失敗時會拋出錯誤。首次讀取時才開始打包，並在[記憶體中緩衝整個 DOCX 檔案](/zh-TW/guide/platforms#流式輸出)。
 
 ## 外掛註冊（use）
 
